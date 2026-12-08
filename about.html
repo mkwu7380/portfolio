@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Michael Chun Kin Wu, Software Engineer</title>
+<meta name="description" content="Experience, engineering stack, the multi-agent routing system, and education — from Michael Chun Kin Wu, a software engineer in Hong Kong.">
+<meta name="author" content="Michael Chun Kin Wu">
+<meta name="theme-color" content="#f7f5f0">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="About — Michael Chun Kin Wu, Software Engineer">
+<meta property="og:description" content="Experience, engineering stack, the multi-agent routing system, and education — from Michael Chun Kin Wu, a software engineer in Hong Kong.">
+<meta property="og:image" content="https://mkwu7380.github.io/portfolio/assets/img/og.png">
+<meta property="og:url" content="https://mkwu7380.github.io/portfolio/about.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Michael Chun Kin Wu — Software Engineer">
+<meta name="twitter:description" content="Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.">
+<meta name="twitter:image" content="https://mkwu7380.github.io/portfolio/assets/img/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/extensions.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2316150f'/><text x='50' y='68' font-family='Georgia,serif' font-size='52' fill='%23f7f5f0' text-anchor='middle'>M</text></svg>">
+
+<script>
+/* Paints a flat paper panel before the first frame when a transition is
+   incoming, so the new page never flashes underneath the sheet. The class
+   goes on the root element because this runs before the body exists. */
+(function () {
+  try {
+    if (!sessionStorage.getItem('mk-pt')) return;
+    sessionStorage.removeItem('mk-pt');
+    window.__ptArrive = true;
+    document.documentElement.classList.add('pt-boot');
+  } catch (e) {}
+})();
+</script>
+</head>
+  <body data-page="about">
+    <a class="skip-link" href="#main">Skip to content</a>
+<!-- =+ NAV =+ -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="Michael Chun Kin Wu — home">
+        <span class="brand-mark">MK</span>
+        <span class="brand-name">Michael Chun Kin Wu</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="work.html" data-nav="work">Work</a>
+        <a href="about.html" data-nav="about">About</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+        <button class="nav-search" id="navSearch" type="button" aria-label="Search projects and pages">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+          <span class="nav-search-text">Search</span>
+          <kbd class="nav-search-hint" id="navSearchHint">⌘K</kbd>
+        </button>
+      </div>
+      <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="nav-cta" download>CV.pdf</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+    <main id="main">
+      <!-- =+ PAGE HEAD =+ -->
+      <section class="page-head">
+        <div class="wrap">
+          <p class="kicker">About</p>
+          <h1 class="page-title">Engineer first, iOS specialist second</h1>
+          <p class="page-lede">Three years across fintech and client teams, now working across mobile, backend, AI automation and real-time 3D. Here is the path, the stack, and how the agent system routes work.</p>
+        </div>
+      </section>
+
+<section class="section" id="experience">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">01 / Experience</div>
+      <h2>Where the work has been</h2>
+      <p class="sec-sub">
+        Three years across fintech, seconded into client teams. The through-line is
+        shipping mobile features that survive contact with production traffic — and
+        keeping the Android counterpart in step.
+      </p>
+    </div>
+
+    <div class="tl">
+
+      <article class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Sep 2024 — Jun 2026</span>
+          <span class="tl-badge">Secondment</span>
+        </div>
+        <div>
+          <h3>Software Developer <span class="tl-org">· Octopus Cards Limited, via Appnovation</span></h3>
+          <ul>
+            <li>Architected and shipped native <b>iOS (Swift)</b> features for the Octopus app, aligning architecture, logic and UX with the Android (Kotlin) team to keep feature parity across platforms.</li>
+            <li>Integrated <b>iAM Smart OAuth 2.0</b> — HKSAR digital identity — including app-to-app redirect, authorization-code exchange and secure token storage in the Keychain.</li>
+            <li>Designed the <b>web-to-native architecture</b>: React web components embedded in native WebViews, with a JavaScript bridge for secure data exchange, deep linking and navigation.</li>
+            <li>Developed React JS front-end modules backed by <b>Node.js services</b> and REST APIs powering in-app web journeys.</li>
+            <li>Managed sprints in Jira, automated builds via CI/CD, and coordinated with PMs and third-party vendors.</li>
+          </ul>
+          <div class="tags"><span>Swift</span><span>React</span><span>Node.js</span><span>iAM Smart OAuth 2.0</span><span>WebView bridge</span><span>Kotlin</span><span>Jira</span><span>CI/CD</span></div>
+        </div>
+      </article>
+
+      <article class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Aug 2023 — Sep 2024</span>
+          <span class="tl-badge">Secondment</span>
+        </div>
+        <div>
+          <h3>Software Developer <span class="tl-org">· Hang Seng Bank, via GreenTomato</span></h3>
+          <ul>
+            <li>Created the <b>iOS POC from scratch in SwiftUI</b>, architected with MVVM and clean-architecture principles under banking design guidelines.</li>
+            <li>Aligned architecture, business logic and UI behaviour with the Android (Kotlin) team so the two apps stayed consistent.</li>
+            <li>Implemented comprehensive unit testing reaching <b>85% code coverage</b>; strengthened UI and E2E testing to reduce defects.</li>
+            <li>Delivered <b>three major releases on schedule</b>, coordinated with the Android team.</li>
+            <li>Resolved concurrency issues in cloud-deployed workflows — thread safety, race conditions and deadlocks.</li>
+            <li>Streamlined iOS build and deployment with <b>Jenkins</b> CI/CD pipelines.</li>
+          </ul>
+          <div class="tags"><span>SwiftUI</span><span>MVVM</span><span>Clean Architecture</span><span>XCTest</span><span>E2E testing</span><span>Jenkins</span><span>AWS</span></div>
+        </div>
+      </article>
+
+      <article class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Apr 2023 — Aug 2023</span>
+        </div>
+        <div>
+          <h3>iOS Developer <span class="tl-org">· GreenTomato</span></h3>
+          <ul>
+            <li>Built an enterprise iOS app in <b>UIKit with MVVM</b>, integrating RESTful APIs with data caching in an Agile team.</li>
+            <li>Explored <b>Kotlin Multiplatform Mobile</b> to shorten the cross-platform learning curve.</li>
+          </ul>
+          <div class="tags"><span>UIKit</span><span>MVVM</span><span>KMM</span><span>REST</span><span>Caching</span></div>
+        </div>
+      </article>
+
+      <article class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Project</span>
+        </div>
+        <div>
+          <h3>Movie6 Mobile App <span class="tl-org">· GreenTomato</span></h3>
+          <ul>
+            <li>Fixed UI and logic defects using RxSwift and integrated AI-driven recommendation features with the product manager.</li>
+            <li>Improved test coverage and refactored legacy code.</li>
+          </ul>
+          <div class="tags"><span>RxSwift</span><span>XCTest</span></div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="stack">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">03 / Stack</div>
+      <h2>What I reach for</h2>
+      <p class="sec-sub">
+        Tools picked for being boring in the right way — stable, well documented, and
+        easy for the next person to pick up.
+      </p>
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-card reveal">
+        <h3>Mobile</h3>
+        <p>Swift and SwiftUI for production apps, UIKit where a legacy codebase demands it, HealthKit and Core Motion, watchOS, and enough Kotlin to keep an Android team in sync.</p>
+      </div>
+      <div class="stack-card reveal">
+        <h3>Backend &amp; web</h3>
+        <p>Python for automation and services, Django and DRF for REST APIs, Node.js and Express for front-end-adjacent services, React for the browser, PostgreSQL for storage.</p>
+      </div>
+      <div class="stack-card reveal">
+        <h3>AI &amp; automation</h3>
+        <p>LLM agents with provider failover, OAuth and API auth lifecycle, ComfyUI and open-source diffusion models on self-hosted GPUs, scheduled jobs and Telegram delivery.</p>
+      </div>
+      <div class="stack-card reveal">
+        <h3>3D &amp; graphics</h3>
+        <p>Three.js and WebGL for real-time browser graphics, parametric geometry, Canvas 2D rendering, Blender rigging and lip-sync pipelines.</p>
+      </div>
+      <div class="stack-card reveal">
+        <h3>Delivery</h3>
+        <p>Jenkins and Fastlane pipelines, AWS, Docker, Kubernetes, GitHub Actions. Automated testing and linting wired into CI so regressions surface before review does.</p>
+      </div>
+      <div class="stack-card reveal">
+        <h3>Practice</h3>
+        <p>Test-driven development, code review, structured root-cause debugging — read the logs, form a hypothesis, prove it. Keeping the master CV as the single source of truth for every claim.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="agents">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">04 / Agent group</div>
+      <h2>Five specialists, one router</h2>
+      <p class="sec-sub">
+        The multi-agent system is real infrastructure I run daily, not a demo. Each
+        profile owns a domain with its own tools, memory and skills, and the router
+        dispatches by intent — so a mobile question never lands on a trading agent.
+      </p>
+    </div>
+
+    <div class="agents">
+      <article class="agent reveal">
+        <div class="agent-num">01</div>
+        <div>
+          <h3>Claw</h3>
+          <div class="agent-role">Router · personal</div>
+        </div>
+        <p>Receives every message and dispatches by intent. Owns personal tasks, research and scheduling, and holds the model-provider failover chain.</p>
+      </article>
+
+      <article class="agent reveal">
+        <div class="agent-num">02</div>
+        <div>
+          <h3>Coding Bot</h3>
+          <div class="agent-role">iOS · watchOS · mobile</div>
+        </div>
+        <p>The lane this portfolio is built from — Swift, Xcode, TestFlight, HealthKit and the mobile CI pipelines behind them.</p>
+      </article>
+
+      <article class="agent reveal">
+        <div class="agent-num">03</div>
+        <div>
+          <h3>Company Bot</h3>
+          <div class="agent-role">Operations · business</div>
+        </div>
+        <p>Runs the business side: the automation site, lead handling, service delivery and the reporting that keeps it honest.</p>
+      </article>
+
+      <article class="agent reveal">
+        <div class="agent-num">04</div>
+        <div>
+          <h3>Kai</h3>
+          <div class="agent-role">Trading · markets</div>
+        </div>
+        <p>Owns market work — the IBKR connector, backtesting, strategy validation and the risk rules that sit underneath them.</p>
+      </article>
+
+      <article class="agent reveal">
+        <div class="agent-num">05</div>
+        <div>
+          <h3>Sports Bot</h3>
+          <div class="agent-role">Volleyball · training</div>
+        </div>
+        <p>Training science and volleyball: drill design, match analysis and the coaching knowledge base behind the Sports Bot's answers.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =+ ROUTER SIM =+ -->
+      <section class="section" id="router">
+        <div class="wrap">
+          <header class="sec-head reveal">
+            <p class="kicker">Router</p>
+            <h2>Which agent would handle it?</h2>
+            <p class="sec-sub">
+              The real Claw router dispatches by intent, so a mobile question never
+              lands on a trading agent. This runs the same lane rules over your
+              message and shows the routing decision — it is a demo of the logic,
+              not the live system.
+            </p>
+          </header>
+
+          <div class="sim reveal">
+            <form class="sim-form" id="simForm">
+              <label class="sim-label" for="simInput">Describe a request</label>
+              <div class="sim-row">
+                <input type="text" id="simInput" class="sim-input" autocomplete="off" spellcheck="false"
+                       placeholder="e.g. fix a crash in the SwiftUI watch app"
+                       aria-describedby="simHint">
+                <button type="submit" class="btn">Route it</button>
+              </div>
+              <p class="sim-hint" id="simHint">Try a few — the examples below are real cases from the system.</p>
+            </form>
+
+            <div class="sim-examples" aria-label="Example requests">
+              <button type="button" class="chip sim-example" data-q="Fix a crash in the watchOS app">watchOS bug</button>
+              <button type="button" class="chip sim-example" data-q="Backtest a moving average strategy on real price data">Backtest a strategy</button>
+              <button type="button" class="chip sim-example" data-q="Design a volleyball drill for the youth team">Volleyball drill</button>
+              <button type="button" class="chip sim-example" data-q="Handle a new client lead and send the proposal">New client lead</button>
+              <button type="button" class="chip sim-example" data-q="What is the weather in Hong Kong tomorrow">Weather</button>
+            </div>
+
+            <div class="sim-result" id="simResult" hidden aria-live="polite">
+              <div class="sim-verdict">
+                <span class="sim-verdict-label">Routed to</span>
+                <strong class="sim-agent" id="simAgent">—</strong>
+                <span class="sim-role" id="simRole">—</span>
+              </div>
+              <div class="sim-track" id="simTrack" aria-hidden="true"></div>
+              <ul class="sim-why" id="simWhy"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<section class="section" id="education">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">05 / Education</div>
+      <h2>Background</h2>
+    </div>
+
+    <div class="edu">
+      <div class="edu-item reveal">
+        <span class="card-tag">2018 — 2021</span>
+        <h3>BSc Computer Science</h3>
+        <p>University of York</p>
+      </div>
+      <div class="edu-item reveal">
+        <span class="card-tag">2021 — 2022</span>
+        <h3>MSc Project Management, Finance and Risk</h3>
+        <p>City, University of London</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <!-- =+ CTA =+ -->
+      <section class="cta-band">
+        <div class="wrap cta-inner">
+          <div class="cta-copy">
+            <h2 class="cta-title">Want the dates and the detail?</h2>
+            <p class="cta-text">The CV covers every role with scope and outcomes, three pages long.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
+            <a class="btn" href="contact.html">Get in touch</a>
+          </div>
+        </div>
+      </section>
+    </main>
+<!-- =+ FOOTER =+ -->
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© <span class="year">2026</span> Michael Chun Kin Wu · Hong Kong Permanent Resident · No visa sponsorship required</p>
+      <p class="footer-pages">
+        <a href="index.html">Home</a>
+        <a href="work.html">Work</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
+      </p>
+      <p>Built with plain HTML, CSS and JS · Gait rig rendered with Three.js</p>
+    </div>
+  </footer>
+
+    <script type="module" src="assets/js/main.js"></script>
+  </body>
+</html>

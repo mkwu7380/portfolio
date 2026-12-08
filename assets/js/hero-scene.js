@@ -333,6 +333,7 @@ export function createGaitScene(container, opts = {}) {
   const state = {
     cycleRate: 0.62,        // cycles per second
     phase: 0,
+    paused: false,
     showOverlay: false,
     dragging: false,
     lastX: 0, lastY: 0,
@@ -408,9 +409,11 @@ export function createGaitScene(container, opts = {}) {
     // Match the CSS breakpoint at which the readout becomes a full-width bar
     // across the bottom of the stage.
     const narrow = window.matchMedia('(max-width: 620px)').matches;
+    // The telemetry readout sits over the bottom of the stage, so the rig is
+    // framed slightly high and a little further back to keep the feet clear.
     return {
-      targetY: narrow ? 0.78 : 0.95,
-      dist: narrow ? 4.25 : 3.95,
+      targetY: narrow ? 0.72 : 0.88,
+      dist: narrow ? 4.35 : 4.1,
     };
   }
 
@@ -458,7 +461,7 @@ export function createGaitScene(container, opts = {}) {
 
     /* ---- walk cycle ---- */
     const rate = reduced ? 0.35 : state.cycleRate;
-    state.phase = (state.phase + dt * rate) % 1;
+    if (!state.paused) state.phase = (state.phase + dt * rate) % 1;
     const p = state.phase * Math.PI * 2;
 
     // pelvis bob: two dips per cycle (one per step)
@@ -574,6 +577,7 @@ export function createGaitScene(container, opts = {}) {
         cadence: Math.round(cadence),
         stride: Math.round(stride * 100),
         steps: state.stepCount,
+        phase: state.phase,
         contact: state.footDown[0] || state.footDown[1] ? 'CONTACT' : 'SWING',
         speed: (cadence * stride / 60 * 100).toFixed(0),
       });
@@ -622,6 +626,51 @@ export function createGaitScene(container, opts = {}) {
       ro.disconnect();
       renderer.dispose();
       el.remove();
+    },
+
+    /* ---- control surface, used by the hero console ---- */
+
+    // Pause / resume the walk cycle.
+    setPaused(paused) {
+      state.paused = !!paused;
+      requestRender();
+      return state.paused;
+    },
+    isPaused() {
+      return state.paused;
+    },
+
+    // Cadence in steps per minute. The rig runs at two steps per cycle.
+    setCadence(spm) {
+      const steps = clamp(spm, 30, 200);
+      state.cycleRate = steps / 120;
+      requestRender();
+      return steps;
+    },
+    getCadence() {
+      return Math.round(state.cycleRate * 120);
+    },
+
+    // Scrub to a point in the walk cycle (0 = 1, 1 = just before 1).
+    setPhase(phase) {
+      state.phase = ((phase % 1) + 1) % 1;
+      requestRender();
+      return state.phase;
+    },
+    getPhase() {
+      return state.phase;
+    },
+
+    // Show or hide the analysis overlay.
+    setOverlay(on) {
+      state.showOverlay = !!on;
+      overlay.visible = state.showOverlay;
+      el.style.cursor = state.showOverlay ? 'crosshair' : 'grab';
+      requestRender();
+      return state.showOverlay;
+    },
+    isOverlay() {
+      return state.showOverlay;
     },
   };
 }

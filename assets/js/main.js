@@ -1,181 +1,223 @@
-// Portfolio — Michael Chun Kin Wu
-// Nav state, mobile menu, filters, scroll-spy, reveal, and the Three.js hero.
+/* Portfolio — Michael Chun Kin Wu
+ *
+ * Shared behaviour for every page. Each page declares itself with
+ * <body data-page="..."> and every module checks that before wiring up,
+ * so nothing assumes another page exists.
+ */
 
-(function () {
-  'use strict';
+import { initTransition } from './page-transition.js';
+import { initPalette } from './palette.js';
+import { initWork } from './work.js';
+import { initSimulator } from './simulator.js';
+import { initFitForm } from './fit-form.js';
 
-  /* ---------- Nav scrolled state ---------- */
-  var nav = document.getElementById('nav');
-  function onScroll() {
-    if (nav) nav.classList.toggle('is-stuck', window.scrollY > 12);
-  }
+const page = document.body.dataset.page || 'index';
+
+/* ------------------------------------------------------------------ nav */
+function initNav() {
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  if (!toggle || !links) return;
+
+  const setOpen = (open) => {
+    links.classList.toggle('open', open);
+    toggle.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    document.body.classList.toggle('nav-open', open);
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(!links.classList.contains('open'));
+  });
+
+  links.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && links.classList.contains('open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // The mobile panel must not survive a resize to desktop.
+  const mq = window.matchMedia('(min-width: 861px)');
+  const onChange = () => { if (mq.matches) setOpen(false); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange);
+  else mq.addListener(onChange);
+}
+
+/* The fixed nav gains a hairline once the page scrolls. */
+function initNavStuck() {
+  const nav = document.getElementById('nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 12);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+}
 
-  /* ---------- Skip link ----------
-     :focus can be unreliable in headless/embedded webviews, so the
-     visible state is also driven explicitly by focus/blur. */
-  var skip = document.querySelector('.skip-link');
-  if (skip) {
-    skip.addEventListener('focus', function () { skip.classList.add('is-focused'); });
-    skip.addEventListener('blur', function () { skip.classList.remove('is-focused'); });
+/* Mark the current page in the nav. The body carries the file name while
+   the nav uses a shorter key, so they are mapped here. */
+function initActiveNav() {
+  const key = page === 'index' ? 'home' : page;
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    if (a.dataset.nav === key) {
+      a.setAttribute('aria-current', 'page');
+      a.classList.add('is-active');
+    }
+  });
+}
+
+/* --------------------------------------------------------------- reveals */
+function initReveals() {
+  const items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = (el) => el.classList.add('in');
+
+  if (reduced) {
+    items.forEach(show);
+    return;
   }
 
-  /* ---------- Mobile nav ---------- */
-  var toggle = document.getElementById('navToggle');
-  var links = document.getElementById('navLinks');
-  function closeMenu() {
-    if (!links || !toggle) return;
-    links.classList.remove('open');
-    toggle.classList.remove('is-open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-  if (toggle && links) {
-    toggle.addEventListener('click', function () {
-      var open = links.classList.toggle('open');
-      toggle.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    links.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') closeMenu();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeMenu();
-    });
-  }
+  // Progressive enhancement: the markup only hides when JS is on, so a
+  // failed script can never leave content permanently invisible.
+  document.documentElement.classList.add('js');
 
-  /* ---------- Scroll spy — mark the current section in the nav ---------- */
-  var navAnchors = Array.prototype.slice.call(
-    document.querySelectorAll('.nav-links a[href^="#"]')
-  );
-  var spyTargets = navAnchors
-    .map(function (a) {
-      var id = a.getAttribute('href').slice(1);
-      var el = document.getElementById(id);
-      return el ? { link: a, el: el } : null;
-    })
-    .filter(Boolean);
+  const showAll = () => items.forEach(show);
 
-  if (spyTargets.length && 'IntersectionObserver' in window) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        navAnchors.forEach(function (a) { a.classList.remove('is-active'); });
-        var match = spyTargets.filter(function (s) { return s.el === entry.target; })[0];
-        if (match) match.link.classList.add('is-active');
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    spyTargets.forEach(function (s) { spy.observe(s.el); });
-  }
+  if (!('IntersectionObserver' in window)) { showAll(); return; }
 
-  /* ---------- Project filters ---------- */
-  var filterBar = document.getElementById('filters');
-  var cardsWrap = document.getElementById('cards');
-  if (filterBar && cardsWrap) {
-    var chips = filterBar.querySelectorAll('.chip');
-    var cards = cardsWrap.querySelectorAll('.card');
-
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        chips.forEach(function (c) { c.classList.remove('is-active'); });
-        chip.classList.add('is-active');
-
-        var want = chip.getAttribute('data-filter');
-        cards.forEach(function (card) {
-          var cats = (card.getAttribute('data-cat') || '').split(/\s+/);
-          var show = (want === 'all') || cats.indexOf(want) !== -1;
-          card.classList.toggle('hidden', !show);
-        });
-      });
-    });
-  }
-
-  /* ---------- Scroll reveal ----------
-     The markup already carries .reveal on every animatable block, so this
-     just adds .in when it scrolls into view. */
-  var revealTargets = document.querySelectorAll('.reveal');
-
-  function showAll() {
-    revealTargets.forEach(function (el) { el.classList.add('in', 'force'); });
-  }
-
-  if ('IntersectionObserver' in window) {
-    revealTargets.forEach(function (el, i) {
-      el.classList.add('reveal');
-      var row = Math.floor(i / 2);
-      el.style.transitionDelay = (row % 2 === 0 ? 0 : 60) + 'ms';
-    });
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-    revealTargets.forEach(function (el) { io.observe(el); });
-
-    /* A background/hidden tab never runs IntersectionObserver callbacks, which
-       would leave the page blank. Reveal on the spot once the tab is visible. */
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) {
-        revealTargets.forEach(function (el) {
-          var r = el.getBoundingClientRect();
-          if (r.top < window.innerHeight && r.bottom > 0) {
-            el.classList.add('in');
-            io.unobserve(el);
-          }
-        });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        show(entry.target);
+        io.unobserve(entry.target);
       }
     });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
-    /* Final safety net: never leave content hidden. */
-    window.setTimeout(showAll, 4000);
-  } else {
-    revealTargets.forEach(function (el) { el.classList.add('in'); });
-  }
+  items.forEach((el) => io.observe(el));
 
-  /* ---------- Three.js hero ---------- */
-  var stage = document.getElementById('heroStage');
-  if (stage) {
-    var outCadence = document.getElementById('outCadence');
-    var fallback = document.getElementById('stageFallback');
+  // A hidden tab never runs IntersectionObserver callbacks, so anything
+  // scrolled past in the background would stay hidden.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) showAll();
+  });
 
-    // No WebGL (or the module failed to load): swap the interactive rig for
-    // a static readout rather than leaving a dead box.
-    function showFallback() {
-      stage.setAttribute('data-fallback', '1');
-      var labels = stage.querySelectorAll('.stage-label, .stage-readout');
-      for (var i = 0; i < labels.length; i++) labels[i].style.display = 'none';
-      if (fallback) fallback.hidden = false;
-    }
-    var outStride = document.getElementById('outStride');
-    var outContact = document.getElementById('outContact');
+  // Final safety net: never leave content hidden.
+  window.setTimeout(showAll, 3000);
+}
 
-    import('./hero-scene.js')
-      .then(function (mod) {
-        var scene = mod.createGaitScene(stage, {
-          onTelemetry: function (t) {
-            if (outCadence) outCadence.textContent = t.cadence;
-            if (outStride) outStride.textContent = t.stride;
-            if (outContact) {
-              outContact.textContent = t.contact;
-              outContact.style.color = t.contact === 'CONTACT' ? 'var(--accent)' : '';
-            }
-          },
-        });
-        if (!scene) {
-          showFallback();
-        } else {
-          stage.setAttribute('data-ready', '1');
+/* ------------------------------------------------------------ skip link */
+function initSkipLink() {
+  const link = document.querySelector('.skip-link');
+  if (!link) return;
+  // :focus can be unreliable in headless/embedded webviews, so the visible
+  // state is driven explicitly as well.
+  link.addEventListener('focus', () => link.classList.add('is-focused'));
+  link.addEventListener('blur', () => link.classList.remove('is-focused'));
+}
+
+/* ---------------------------------------------------------------- footer */
+function initFooterYear() {
+  const y = document.querySelector('.footer-inner .year');
+  if (y) y.textContent = String(new Date().getFullYear());
+}
+
+/* ------------------------------------------------------------- copy bits */
+/* Copy-to-clipboard on any [data-copy] button. Used on the contact page. */
+function initCopyButtons() {
+  // The fallback message has to name the right modifier key.
+  const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  const modKey = mac ? '\u2318' : 'Ctrl';
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    const value = btn.dataset.copy;
+    // The button carries the label itself; a nested label element wins
+    // when one is present.
+    const label = btn.querySelector('[data-copy-label]') || btn;
+    const original = label.textContent;
+
+    btn.addEventListener('click', async (e) => {
+      // The button can sit inside a link, so the click must not also
+      // activate the link.
+      e.preventDefault();
+      e.stopPropagation();
+
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          ok = true;
         }
-      })
-      .catch(showFallback);
-  }
+      } catch (_) { ok = false; }
 
-  /* ---------- Footer year ---------- */
-  var footYear = document.querySelector('.footer-inner .year');
-  if (footYear) footYear.textContent = new Date().getFullYear();
-})();
+      if (!ok) {
+        // Fall back to a selection copy. If even that is refused, leave
+        // the value selected so the visitor can copy it by hand.
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = value;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          ok = document.execCommand('copy');
+          if (!ok) {
+            // Keep the selection alive for a manual copy.
+            window.getSelection().removeAllRanges();
+            const range = document.createRange();
+            range.selectNodeContents(ta);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          document.body.removeChild(ta);
+        } catch (_) { ok = false; }
+      }
+
+      label.textContent = ok ? 'Copied' : `Press ${modKey}C`;
+      btn.classList.add(ok ? 'is-copied' : 'is-failed');
+      btn.setAttribute('title', ok ? 'Copied' : `Copy failed \u2014 select the text and press ${modKey}C`);
+      window.setTimeout(() => {
+        label.textContent = original;
+        btn.classList.remove('is-copied', 'is-failed');
+        btn.removeAttribute('title');
+      }, 1800);
+    });
+  });
+}
+
+/* --------------------------------------------------------------- search */
+function initSearchHint() {
+  const hint = document.getElementById('navSearchHint');
+  if (!hint) return;
+  const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  hint.textContent = mac ? '⌘K' : 'Ctrl K';
+}
+
+/* ------------------------------------------------------------------ boot */
+initNav();
+initNavStuck();
+initActiveNav();
+initReveals();
+initSkipLink();
+initFooterYear();
+initCopyButtons();
+initSearchHint();
+initPalette({ page });
+initTransition();
+
+// Page-specific behaviour. Each of these no-ops when its markup is
+// absent, so the same shared bundle serves every page.
+if (page === 'work') initWork();
+if (page === 'about') initSimulator();
+if (page === 'contact') initFitForm();

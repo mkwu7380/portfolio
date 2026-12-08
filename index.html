@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Michael Chun Kin Wu — Software Engineer</title>
@@ -10,9 +11,9 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Michael Chun Kin Wu — Software Engineer">
-<meta property="og:description" content="Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.">
+<meta property="og:description" content="Michael Chun Kin Wu is a software engineer in Hong Kong. Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.">
 <meta property="og:image" content="https://mkwu7380.github.io/portfolio/assets/img/og.png">
-<meta property="og:url" content="https://mkwu7380.github.io/portfolio/">
+<meta property="og:url" content="https://mkwu7380.github.io/portfolio/index.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Michael Chun Kin Wu — Software Engineer">
 <meta name="twitter:description" content="Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.">
@@ -24,35 +25,50 @@
 
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/extensions.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2316150f'/><text x='50' y='68' font-family='Georgia,serif' font-size='52' fill='%23f7f5f0' text-anchor='middle'>M</text></svg>">
+
+<script>
+/* Paints a flat paper panel before the first frame when a transition is
+   incoming, so the new page never flashes underneath the sheet. The class
+   goes on the root element because this runs before the body exists. */
+(function () {
+  try {
+    if (!sessionStorage.getItem('mk-pt')) return;
+    sessionStorage.removeItem('mk-pt');
+    window.__ptArrive = true;
+    document.documentElement.classList.add('pt-boot');
+  } catch (e) {}
+})();
+</script>
 </head>
-
-<body>
-
-<a class="skip-link" href="#main">Skip to content</a>
-
-<!-- ============================= NAV ============================= -->
-<nav class="nav" id="nav">
-  <div class="nav-inner">
-    <a href="#top" class="brand">
-      <span class="brand-mark">MK</span>
-      <span class="brand-name">Michael Chun Kin Wu</span>
-    </a>
-    <div class="nav-links" id="navLinks">
-      <a href="#experience">Experience</a>
-      <a href="#projects">Projects</a>
-      <a href="#stack">Stack</a>
-      <a href="#agents">Agents</a>
-      <a href="#contact">Contact</a>
+  <body data-page="index">
+    <a class="skip-link" href="#main">Skip to content</a>
+<!-- =+ NAV =+ -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="brand" aria-label="Michael Chun Kin Wu — home">
+        <span class="brand-mark">MK</span>
+        <span class="brand-name">Michael Chun Kin Wu</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="work.html" data-nav="work">Work</a>
+        <a href="about.html" data-nav="about">About</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+        <button class="nav-search" id="navSearch" type="button" aria-label="Search projects and pages">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+          <span class="nav-search-text">Search</span>
+          <kbd class="nav-search-hint" id="navSearchHint">⌘K</kbd>
+        </button>
+      </div>
+      <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="nav-cta" download>CV.pdf</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
     </div>
-    <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="nav-cta" download>CV.pdf</a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- ============================= HERO ============================= -->
+  </nav>
+    <main id="main">
 <header class="hero" id="top">
   <div class="wrap">
     <div class="hero-grid">
@@ -79,7 +95,7 @@
           <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="btn" download>
             Download CV <span class="arr">→</span>
           </a>
-          <a href="#projects" class="btn btn-ghost">See the work</a>
+          <a href="work.html" class="btn btn-ghost">See the work</a>
         </div>
       </div>
 
@@ -91,10 +107,12 @@
         <div class="stage-readout">
           <span>CAD <b id="outCadence">74</b>/min</span>
           <span>STRIDE <b id="outStride">99</b>cm</span>
-          <span id="outContact">SWING</span>
+          <span>CONTACT <b id="outContact">58%</b></span>
+          <span>STEPS <b id="outSteps">0</b></span>
+          <span>PHASE <b id="outPhase">0%</b></span>
         </div>
 
-        <span class="stage-label br">Scroll — cadence<br>Click — analysis</span>
+        
 
         <!-- Shown only when WebGL is unavailable: the copy still lands. -->
         <div class="stage-fallback" id="stageFallback" hidden>
@@ -105,6 +123,34 @@
             Interactive rig needs WebGL. The numbers above are the same ones the
             rig derives from its walk cycle.
           </p>
+        </div>
+      </div>
+
+
+      <div class="hero-console" id="heroConsole" hidden>
+        <div class="console-head">
+          <span class="console-label">Gait rig console</span>
+          <span class="console-note">Drag to orbit · scroll to change cadence · click for vectors</span>
+        </div>
+        <div class="console-row">
+          <button type="button" class="console-btn" id="rigPlay" aria-pressed="false">
+            <span data-rig-play-label>Pause</span>
+          </button>
+          <label class="console-field">
+            <span>Cadence</span>
+            <input type="range" id="rigCadence" min="30" max="200" step="1" value="74"
+                   aria-label="Cadence in steps per minute">
+            <span class="console-out" id="rigCadenceVal">74 spm</span>
+          </label>
+          <label class="console-field">
+            <span>Phase</span>
+            <input type="range" id="rigPhase" min="0" max="100" step="1" value="0"
+                   aria-label="Position in the walk cycle">
+            <span class="console-out" id="rigPhaseVal">0%</span>
+          </label>
+          <button type="button" class="console-btn" id="rigAnalysis" aria-pressed="false">
+            <span data-rig-analysis-label>Show vectors</span>
+          </button>
         </div>
       </div>
 
@@ -119,118 +165,16 @@
   </div>
 </header>
 
-<!-- ============================= EXPERIENCE ============================= -->
-<main id="main">
-
-<section class="section" id="experience">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">01 / Experience</div>
-      <h2>Where the work has been</h2>
-      <p class="sec-sub">
-        Three years across fintech, seconded into client teams. The through-line is
-        shipping mobile features that survive contact with production traffic — and
-        keeping the Android counterpart in step.
-      </p>
-    </div>
-
-    <div class="tl">
-
-      <article class="tl-item reveal">
-        <div class="tl-meta">
-          <span class="tl-date">Sep 2024 — Jun 2026</span>
-          <span class="tl-badge">Secondment</span>
-        </div>
-        <div>
-          <h3>Software Developer <span class="tl-org">· Octopus Cards Limited, via Appnovation</span></h3>
-          <ul>
-            <li>Architected and shipped native <b>iOS (Swift)</b> features for the Octopus app, aligning architecture, logic and UX with the Android (Kotlin) team to keep feature parity across platforms.</li>
-            <li>Integrated <b>iAM Smart OAuth 2.0</b> — HKSAR digital identity — including app-to-app redirect, authorization-code exchange and secure token storage in the Keychain.</li>
-            <li>Designed the <b>web-to-native architecture</b>: React web components embedded in native WebViews, with a JavaScript bridge for secure data exchange, deep linking and navigation.</li>
-            <li>Developed React JS front-end modules backed by <b>Node.js services</b> and REST APIs powering in-app web journeys.</li>
-            <li>Managed sprints in Jira, automated builds via CI/CD, and coordinated with PMs and third-party vendors.</li>
-          </ul>
-          <div class="tags"><span>Swift</span><span>React</span><span>Node.js</span><span>iAM Smart OAuth 2.0</span><span>WebView bridge</span><span>Kotlin</span><span>Jira</span><span>CI/CD</span></div>
-        </div>
-      </article>
-
-      <article class="tl-item reveal">
-        <div class="tl-meta">
-          <span class="tl-date">Aug 2023 — Sep 2024</span>
-          <span class="tl-badge">Secondment</span>
-        </div>
-        <div>
-          <h3>Software Developer <span class="tl-org">· Hang Seng Bank, via GreenTomato</span></h3>
-          <ul>
-            <li>Created the <b>iOS POC from scratch in SwiftUI</b>, architected with MVVM and clean-architecture principles under banking design guidelines.</li>
-            <li>Aligned architecture, business logic and UI behaviour with the Android (Kotlin) team so the two apps stayed consistent.</li>
-            <li>Implemented comprehensive unit testing reaching <b>85% code coverage</b>; strengthened UI and E2E testing to reduce defects.</li>
-            <li>Delivered <b>three major releases on schedule</b>, coordinated with the Android team.</li>
-            <li>Resolved concurrency issues in cloud-deployed workflows — thread safety, race conditions and deadlocks.</li>
-            <li>Streamlined iOS build and deployment with <b>Jenkins</b> CI/CD pipelines.</li>
-          </ul>
-          <div class="tags"><span>SwiftUI</span><span>MVVM</span><span>Clean Architecture</span><span>XCTest</span><span>E2E testing</span><span>Jenkins</span><span>AWS</span></div>
-        </div>
-      </article>
-
-      <article class="tl-item reveal">
-        <div class="tl-meta">
-          <span class="tl-date">Apr 2023 — Aug 2023</span>
-        </div>
-        <div>
-          <h3>iOS Developer <span class="tl-org">· GreenTomato</span></h3>
-          <ul>
-            <li>Built an enterprise iOS app in <b>UIKit with MVVM</b>, integrating RESTful APIs with data caching in an Agile team.</li>
-            <li>Explored <b>Kotlin Multiplatform Mobile</b> to shorten the cross-platform learning curve.</li>
-          </ul>
-          <div class="tags"><span>UIKit</span><span>MVVM</span><span>KMM</span><span>REST</span><span>Caching</span></div>
-        </div>
-      </article>
-
-      <article class="tl-item reveal">
-        <div class="tl-meta">
-          <span class="tl-date">Project</span>
-        </div>
-        <div>
-          <h3>Movie6 Mobile App <span class="tl-org">· GreenTomato</span></h3>
-          <ul>
-            <li>Fixed UI and logic defects using RxSwift and integrated AI-driven recommendation features with the product manager.</li>
-            <li>Improved test coverage and refactored legacy code.</li>
-          </ul>
-          <div class="tags"><span>RxSwift</span><span>XCTest</span></div>
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================= PROJECTS ============================= -->
-<section class="section section-alt" id="projects">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">02 / Projects</div>
-      <h2>Things I built</h2>
-      <p class="sec-sub">
-        Client work, side projects and self-hosted systems — from shipping apps to
-        running open-source models on my own hardware. Filter by what they are.
-      </p>
-    </div>
-
-    <div class="filters" id="filters">
-      <button class="chip is-active" data-filter="all">All</button>
-      <button class="chip" data-filter="mobile">Mobile</button>
-      <button class="chip" data-filter="ai">AI &amp; Automation</button>
-      <button class="chip" data-filter="web">Web &amp; Backend</button>
-      <button class="chip" data-filter="3d">3D &amp; Creative</button>
-      <button class="chip" data-filter="finance">Finance</button>
-      <button class="chip" data-filter="sports">Sports</button>
-    </div>
-
-    <div class="cards" id="cards">
-
-      <!-- 01 StepFlow -->
-      <article class="card card-wide card-split reveal" data-cat="mobile" data-index="01">
+      <!-- =+ SELECTED =+ -->
+      <section class="section section-alt" id="selected">
+        <div class="wrap">
+          <header class="sec-head">
+            <p class="kicker">Selected work</p>
+            <h2 class="sec-title">Three things worth reading first</h2>
+            <p class="sec-sub">The full catalogue lives on the work page — 19 projects, filterable by stack and category.</p>
+          </header>
+          <div class="cards-home">
+<article id="p-01" class="card card-wide card-split reveal" data-cat="mobile" data-index="01" data-title="StepFlow — Gait &amp; Activity App">
         <div class="card-media card-media-contain">
           <img src="assets/img/stepflow-dashboard.png" alt="StepFlow iOS app dashboard showing daily step rings and walking statistics" loading="lazy">
         </div>
@@ -250,9 +194,7 @@
           <div class="tags"><span>SwiftUI</span><span>HealthKit</span><span>Core Motion</span><span>watchOS</span><span>Swift Charts</span><span>MVVM</span></div>
         </div>
       </article>
-
-<!-- 03 Job hunter -->
-      <article class="card card-wide card-split card-media-side reveal" data-cat="ai" data-index="02">
+<article id="p-02" class="card card-wide card-split card-media-side reveal" data-cat="ai" data-index="02" data-title="Job Application Pipeline">
         <div class="card-media card-media-pad">
           <img src="assets/img/pipeline-arch.svg" alt="Diagram of the job application pipeline: discover, score, tailor, approve, deliver" loading="lazy">
         </div>
@@ -273,9 +215,7 @@
           <div class="tags"><span>Python</span><span>LLM integration</span><span>Playwright</span><span>SMTP</span><span>Telegram Bot API</span><span>SQLite</span></div>
         </div>
       </article>
-
-<!-- 04 Agent group -->
-      <article class="card card-wide card-split card-media-side reveal" data-cat="ai" data-index="03">
+<article id="p-03" class="card card-wide card-split card-media-side reveal" data-cat="ai" data-index="03" data-title="MK AI Group — 5-agent routing system">
         <div class="card-media card-media-pad">
           <img src="assets/img/agents-arch.svg" alt="Architecture diagram: the Claw router dispatching to five specialist agents" loading="lazy">
         </div>
@@ -294,481 +234,80 @@
           <div class="tags"><span>Python</span><span>LLM agents</span><span>Provider failover</span><span>OAuth 2.0</span><span>Cron</span><span>REST APIs</span></div>
         </div>
       </article>
-
-<!-- 02 Frienture -->
-      <article class="card reveal" data-cat="mobile web" data-index="04">
-        <div class="card-body">
-          <span class="card-tag">iOS · Swift · AWS AppSync</span>
-          <h3>Frienture — Activity Booking Platform</h3>
-          <p class="card-lede">
-            A multi-platform activity and experience-booking product I built and shipped
-            as a solo founder — native iOS app plus the web front end behind it.
+          </div>
+          <p class="section-foot">
+            <a class="inline-link" href="work.html">See all 19 projects <span class="arr">→</span></a>
           </p>
-          <ul class="card-list">
-            <li>Native iOS client in Swift/UIKit with a reusable component layer: styled inputs, CTAs, category tags, search and annotated map views.</li>
-            <li>AWS AppSync GraphQL backend with Amplify-generated models and auth hooks, so iOS and web read and write through one typed schema.</li>
-            <li>Web front end serving the same catalogue — discovery, booking and location search.</li>
-          </ul>
-          <div class="tags"><span>Swift</span><span>UIKit</span><span>AppSync</span><span>GraphQL</span><span>Bootstrap</span></div>
         </div>
-      </article>
+      </section>
 
-<!-- 05 GenAI pipeline -->
-      <article class="card reveal" data-cat="ai" data-index="05">
-        <div class="card-body">
-          <span class="card-tag">Python · Self-hosted GPU</span>
-          <h3>Generative Image &amp; Video Pipeline</h3>
-          <p class="card-lede">
-            Open-source image models running through ComfyUI on a local GPU machine,
-            wrapped in Python and driven by scheduled jobs — not a paid cloud API.
-          </p>
-          <ul class="card-list">
-            <li>Python wrapper turns exported ComfyUI workflows into reusable templates with named placeholders — prompt, seed, steps, input image.</li>
-            <li>Scheduled daily jobs generate storyboard images locally, produce short clips via a cloud video model, edit and deliver through Telegram. An unattended end-to-end run has completed successfully.</li>
-            <li>Fallback switches to a cloud image model when the local machine is unreachable, and checks outputs before delivery.</li>
-          </ul>
-          <div class="tags"><span>ComfyUI</span><span>Qwen Image</span><span>Diffusion</span><span>Python</span><span>Local GPU</span></div>
+      <!-- =+ FOCUS =+ -->
+      <section class="section" id="focus">
+        <div class="wrap">
+          <header class="sec-head">
+            <p class="kicker">Focus areas</p>
+            <h2 class="sec-title">What I actually do</h2>
+            <p class="sec-sub">Four lanes. Each one has shipped code behind it.</p>
+          </header>
+          <div class="focus-grid">
+            <a class="focus-item" href="work.html?cat=mobile">
+              <span class="focus-num">01</span>
+              <h3>Native mobile</h3>
+              <p>SwiftUI, UIKit and HealthKit apps in the App Store, with watchOS companions sharing one framework.</p>
+              <span class="focus-go">See mobile work <span class="arr">→</span></span>
+            </a>
+            <a class="focus-item" href="work.html?cat=web">
+              <span class="focus-num">02</span>
+              <h3>Backend &amp; APIs</h3>
+              <p>Django, Node and Postgres services with auth, queues, containers and real deployment pipelines.</p>
+              <span class="focus-go">See web work <span class="arr">→</span></span>
+            </a>
+            <a class="focus-item" href="work.html?cat=ai">
+              <span class="focus-num">03</span>
+              <h3>AI automation</h3>
+              <p>Agent routing, LLM pipelines and Playwright-driven workflows that replace manual process.</p>
+              <span class="focus-go">See AI work <span class="arr">→</span></span>
+            </a>
+            <a class="focus-item" href="work.html?cat=3d">
+              <span class="focus-num">04</span>
+              <h3>Real-time 3D</h3>
+              <p>WebGL geometry, procedural rigs and shader work running on the browser's own GPU.</p>
+              <span class="focus-go">See 3D work <span class="arr">→</span></span>
+            </a>
+          </div>
         </div>
-      </article>
+      </section>
 
-<!-- 06 AI setup service -->
-      <article class="card reveal" data-cat="ai" data-index="06">
-        <div class="card-body">
-          <span class="card-tag">Product · Service</span>
-          <h3>1-on-1 AI Setup Service</h3>
-          <p class="card-lede">
-            A productised consulting offer: 90 minutes, in Cantonese, one workflow at a
-            time — leaving the client with a working setup instead of a subscription.
-          </p>
-          <ul class="card-list">
-            <li>Fixed scope, fixed price, no lock-in — <b>HK$880</b> per session covering setup and the first working workflow.</li>
-            <li>Built the carousel generator, publish script and intake flow that turn a session into a deliverable, with a clear "no passwords" rule — the client logs in themselves.</li>
-            <li>Operated end to end, from enquiry to handover, with Instagram comment and DM intake wired to the auto-reply bot.</li>
-          </ul>
-          <div class="tags"><span>Service design</span><span>Python</span><span>Automation</span><span>Instagram</span></div>
+      <!-- =+ CTA =+ -->
+      <section class="cta-band">
+        <div class="wrap cta-inner">
+          <div class="cta-copy">
+            <h2 class="cta-title">Looking for a mobile or backend engineer in Hong Kong?</h2>
+            <p class="cta-text">I am open to Senior and Staff roles, with a preference for Mobile Core and Account &amp; Risk work. I read every message that comes in.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
+          </div>
         </div>
-      </article>
-
-<!-- 07 Jellyfish -->
-      <article class="card reveal" data-cat="ai" data-index="07">
-        <div class="card-body">
-          <span class="card-tag">AI video · OSS</span>
-          <h3>Jellyfish — AI Short Drama Studio</h3>
-          <p class="card-lede">
-            An open-source studio for AI-generated vertical short dramas, which I set up
-            and extended locally as the production stack for my own drama series.
-          </p>
-          <ul class="card-list">
-            <li>Covers the full path: script → smart storyboarding → character, scene and prop consistency → video generation → editing → export.</li>
-            <li>Global seed plus unified style and asset reuse, addressing the character-drift problem that makes AI drama look inconsistent.</li>
-            <li>Set up the local environment and generated the typed frontend service layer against it.</li>
-          </ul>
-          <div class="tags"><span>AI video</span><span>Storyboarding</span><span>Consistency</span><span>Local setup</span></div>
-        </div>
-      </article>
-
-<!-- 08 AI drama series -->
-      <article class="card reveal" data-cat="ai" data-index="08">
-        <div class="card-body">
-          <span class="card-tag">Creative · Writing</span>
-          <h3>《未拆封》Unsealed — short-drama series</h3>
-          <p class="card-lede">
-            An original Hong Kong-style vertical short-drama series I wrote and
-            produce: 20 episodes of 60–90 seconds, in 9:16.
-          </p>
-          <ul class="card-list">
-            <li>Authored the series bible and per-episode shotlists — a 23-file production set covering the full 20-episode arc.</li>
-            <li>Suspense with a revenge engine, structured around cliffhangers placed inside each 90-second episode for short-form retention.</li>
-            <li>Format and episode length researched against 2026 HK / YouTube Shorts / TikTok performance.</li>
-          </ul>
-          <div class="tags"><span>Screenwriting</span><span>Series planning</span><span>Shotlists</span><span>Cantonese</span></div>
-        </div>
-      </article>
-
-<!-- 09 campus_api -->
-      <article class="card reveal" data-cat="web" data-index="09">
-        <div class="card-body">
-          <span class="card-tag">Django · REST</span>
-          <h3>campus_api</h3>
-          <p class="card-lede">
-            A Django + Django REST Framework backend for a campus services platform —
-            the JWT auth, async task queue and deployment setup done properly.
-          </p>
-          <ul class="card-list">
-            <li><code>JWT</code> authentication with <code>HS256</code> signing, Celery workers and beat on Redis, PostgreSQL, gunicorn and whitenoise — Kubernetes-ready from day one.</li>
-            <li>Swagger and ReDoc via <code>drf-spectacular</code>, Sentry error tracking and structured JSON logs.</li>
-            <li>Full local dev-up script, migration path, tests and linting for students, teachers and administrators.</li>
-          </ul>
-          <div class="tags"><span>Django 5</span><span>DRF</span><span>Celery</span><span>PostgreSQL</span><span>Kubernetes</span><span>Sentry</span></div>
-        </div>
-      </article>
-
-<!-- 10 TaskFlow -->
-      <article class="card reveal" data-cat="web" data-index="10">
-        <div class="card-body">
-          <span class="card-tag">React · Node</span>
-          <h3>TaskFlow</h3>
-          <p class="card-lede">
-            A full-stack task management application — React front end, Node backend,
-            PostgreSQL — with JWT auth and a monorepo layout.
-          </p>
-          <ul class="card-list">
-            <li>npm-workspaces monorepo: Vite React client, Node.js API server, PostgreSQL 16 for data.</li>
-            <li>JWT auth with short-lived access tokens and rotating refresh tokens, plus a dedicated test database.</li>
-            <li>Concurrent dev servers, migration scripts and environment-driven configuration for local and CI.</li>
-          </ul>
-          <div class="tags"><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>JWT</span><span>Vite</span></div>
-        </div>
-      </article>
-
-<!-- 11 IG -->
-      <article class="card reveal" data-cat="ai" data-index="11">
-        <div class="card-body">
-          <span class="card-tag">Meta Graph API</span>
-          <h3>Instagram Auto-Reply &amp; Research</h3>
-          <p class="card-lede">
-            An Instagram automation service: keyword-triggered comment replies on the
-            official Meta API, plus a competitor and reel research pipeline.
-          </p>
-          <ul class="card-list">
-            <li>Uses <b>Instagram API with Instagram Login</b> — no Facebook Page coupling — with webhook subscription on the <code>comments</code> field.</li>
-            <li>Public replies and DM replies with the 7-day DM window enforced, keyword routing per media post, and a poller with heartbeat and error log.</li>
-            <li>Research side harvests competitor reels, scores them and writes analysis reports with Cantonese subtitle scripts for reuse.</li>
-          </ul>
-          <div class="tags"><span>Meta Graph API</span><span>Python</span><span>Webhooks</span><span>Scheduling</span></div>
-        </div>
-      </article>
-
-<!-- 12 Trading -->
-      <article class="card reveal" data-cat="finance" data-index="12">
-        <div class="card-body">
-          <span class="card-tag">Python · IBKR</span>
-          <h3>ES Day Trading &amp; Swing Signal System</h3>
-          <p class="card-lede">
-            Rule-based signal engines for US index futures, connected to Interactive
-            Brokers — risk rules first, signal-hunting second.
-          </p>
-          <ul class="card-list">
-            <li>EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, with fixed stop-loss and take-profit and session-window filtering.</li>
-            <li>IBKR connector for live and paper trading, a backtest harness, and nightly market-data collection.</li>
-            <li>Separate swing-signal engine with macro filters, state tracking and an outbox delivery path.</li>
-          </ul>
-          <div class="tags"><span>Python</span><span>IBKR API</span><span>EMA / RSI / MACD</span><span>Backtesting</span><span>Risk management</span></div>
-        </div>
-      </article>
-
-<!-- 13 Finance shorts -->
-      <article class="card reveal" data-cat="finance" data-index="13">
-        <div class="card-body">
-          <span class="card-tag">Python · Quant research</span>
-          <h3>Finance Research Scripts</h3>
-          <p class="card-lede">
-            Quantitative studies on index investing, executed as reproducible scripts
-            with testable logic.
-          </p>
-          <ul class="card-list">
-            <li>DCA versus dip-buying comparison and drawdown-recovery modelling over real index data.</li>
-            <li>Unit tests for the DCA logic so the numbers can be trusted and re-run with fresh data.</li>
-            <li>Feeds the Cantonese finance short-form content pipeline.</li>
-          </ul>
-          <div class="tags"><span>Python</span><span>Quant analysis</span><span>Index data</span><span>Unit testing</span></div>
-        </div>
-      </article>
-
-<!-- 14 jawline 3d -->
-      <article class="card reveal" data-cat="3d" data-index="14">
-        <div class="card-media card-media-contain">
-          <img src="assets/img/jawline3d.png" alt="Interactive Three.js jawline model with adjustment sliders" loading="lazy">
-        </div>
-        <div class="card-body">
-          <span class="card-tag">3D · Three.js</span>
-          <h3>Jawline Lab</h3>
-          <p class="card-lede">
-            An interactive 3D model for understanding how head position, jaw angle and
-            body fat affect the jawline — plus the exercises that address it.
-          </p>
-          <ul class="card-list">
-            <li>Procedural head, neck and body geometry driven by five sliders, with measurement readouts.</li>
-            <li>Four evidence-based exercises with animation: chin tuck, SCM stretch, doorway chest pull, wall slide plus scapular squeeze.</li>
-            <li><code>research.md</code> cites the evidence base, sample sizes and limitations, with an explicit not-medical-advice disclaimer.</li>
-          </ul>
-          <div class="tags"><span>Three.js</span><span>Procedural geometry</span><span>Interaction design</span><span>Evidence research</span></div>
-        </div>
-      </article>
-
-<!-- 15 leg slim -->
-      <article class="card reveal" data-cat="3d" data-index="15">
-        <div class="card-body">
-          <span class="card-tag">3D · Three.js</span>
-          <h3>Leg Shape 3D Adjuster</h3>
-          <p class="card-lede">
-            An offline-capable Three.js tool for exploring leg shape and training load,
-            built on a CC0 base mesh.
-          </p>
-          <ul class="card-list">
-            <li>Local vendored Three.js build — <b>runs with no network and no npm dependency</b>.</li>
-            <li>Training plan side: progressive loading, seated calf raise, slow step-up and leg curl sections with plan versioning in git.</li>
-            <li>Cause-and-effect research notes compiled alongside the tool.</li>
-          </ul>
-          <div class="tags"><span>Three.js</span><span>ES modules</span><span>Offline-first</span><span>Training programming</span></div>
-        </div>
-      </article>
-
-<!-- 16 VoiceStudio / avatar -->
-      <article class="card reveal" data-cat="3d ai" data-index="16">
-        <div class="card-media card-media-contain">
-          <img src="assets/img/mesh-avatar.png" alt="Mesh avatar rigging studio with live preview and lip-sync controls" loading="lazy">
-        </div>
-        <div class="card-body">
-          <span class="card-tag">Avatar · Local AI</span>
-          <h3>Voice &amp; Avatar Studio</h3>
-          <p class="card-lede">
-            Local voice cloning, dubbing and talking-avatar rendering — plus upstream
-            contributions to the open-source tools I build on.
-          </p>
-          <ul class="card-list">
-            <li>Run an open-source voice studio locally for cloning, design, dubbing and transcription, with heavy model runtimes on my own machine rather than a paid API.</li>
-            <li>Upstream contributions to the mesh-avatar project: rendering an avatar speaking an audio track, an inpainting flow that lets style references drive the mouth region, and compositing hand-drawn mouth variants back onto the face.</li>
-            <li>Blender-based VTuber and 2D avatar rigs, plus lip-sync and brain-visualisation scripts written for the pipeline.</li>
-          </ul>
-          <div class="tags"><span>Local inference</span><span>TTS / cloning</span><span>Lip sync</span><span>OSS contributions</span><span>Blender</span></div>
-        </div>
-      </article>
-
-<!-- 17 Company site -->
-      <article class="card reveal" data-cat="web" data-index="17">
-        <div class="card-body">
-          <span class="card-tag">Web · Business</span>
-          <h3>EveryCompanyClaw — Automation Business Site</h3>
-          <p class="card-lede">
-            A marketing and product site for an AI automation consultancy, with
-            lead-capture landing pages per product.
-          </p>
-          <ul class="card-list">
-            <li>Services, products, portfolio, payments, terms and privacy pages, plus social-post and Product Hunt launch assets.</li>
-            <li>Dedicated landing funnels for AI prompt packs, Python script packs and Zapier templates, each with its own offer.</li>
-            <li>Deployed on GitHub Pages with an audit script that checks the published pages for claims that outrun the evidence.</li>
-          </ul>
-          <div class="tags"><span>Static site</span><span>GitHub Pages</span><span>Conversion copy</span><span>Claim auditing</span></div>
-        </div>
-      </article>
-
-<!-- 18 Sports coaching -->
-      <article class="card reveal" data-cat="sports" data-index="18">
-        <div class="card-body">
-          <span class="card-tag">Sports science</span>
-          <h3>Volleyball Coaching Assets</h3>
-          <p class="card-lede">
-            Periodised training prescriptions and coaching content for volleyball,
-            produced with a dedicated sports agent.
-          </p>
-          <ul class="card-list">
-            <li>Written prescriptions for shoulder prehab and neck posture programmes, tracked in dated programme folders.</li>
-            <li>Automated regeneration and verification scripts for training panels, so published content is reproducible and checked.</li>
-          </ul>
-          <div class="tags"><span>Training programming</span><span>Periodisation</span><span>Content automation</span></div>
-        </div>
-      </article>
-
-<!-- 19 CFA -->
-      <article class="card reveal" data-cat="web" data-index="19">
-        <div class="card-body">
-          <span class="card-tag">React · Education</span>
-          <h3>CFA Revise</h3>
-          <p class="card-lede">
-            A React + Vite quiz app for revising CFA Level I style multiple-choice
-            questions — <b>83 original questions across all 10 topic areas</b>.
-          </p>
-          <ul class="card-list">
-            <li>Quiz → Results → Review flow with instant correct/incorrect feedback and an explanation per question.</li>
-            <li>Questions mapped to real Learning Outcome Statement topics.</li>
-            <li>Score breakdown by topic plus a cumulative missed-questions list persisted in the browser.</li>
-          </ul>
-          <div class="tags"><span>React</span><span>Vite</span><span>State management</span><span>Local storage</span></div>
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================= STACK ============================= -->
-<section class="section" id="stack">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">03 / Stack</div>
-      <h2>What I reach for</h2>
-      <p class="sec-sub">
-        Tools picked for being boring in the right way — stable, well documented, and
-        easy for the next person to pick up.
+      </section>
+    </main>
+<!-- =+ FOOTER =+ -->
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© <span class="year">2026</span> Michael Chun Kin Wu · Hong Kong Permanent Resident · No visa sponsorship required</p>
+      <p class="footer-pages">
+        <a href="index.html">Home</a>
+        <a href="work.html">Work</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
+      <p>Built with plain HTML, CSS and JS · Gait rig rendered with Three.js</p>
     </div>
+  </footer>
 
-    <div class="stack-grid">
-      <div class="stack-card reveal">
-        <h3>Mobile</h3>
-        <p>Swift and SwiftUI for production apps, UIKit where a legacy codebase demands it, HealthKit and Core Motion, watchOS, and enough Kotlin to keep an Android team in sync.</p>
-      </div>
-      <div class="stack-card reveal">
-        <h3>Backend &amp; web</h3>
-        <p>Python for automation and services, Django and DRF for REST APIs, Node.js and Express for front-end-adjacent services, React for the browser, PostgreSQL for storage.</p>
-      </div>
-      <div class="stack-card reveal">
-        <h3>AI &amp; automation</h3>
-        <p>LLM agents with provider failover, OAuth and API auth lifecycle, ComfyUI and open-source diffusion models on self-hosted GPUs, scheduled jobs and Telegram delivery.</p>
-      </div>
-      <div class="stack-card reveal">
-        <h3>3D &amp; graphics</h3>
-        <p>Three.js and WebGL for real-time browser graphics, parametric geometry, Canvas 2D rendering, Blender rigging and lip-sync pipelines.</p>
-      </div>
-      <div class="stack-card reveal">
-        <h3>Delivery</h3>
-        <p>Jenkins and Fastlane pipelines, AWS, Docker, Kubernetes, GitHub Actions. Automated testing and linting wired into CI so regressions surface before review does.</p>
-      </div>
-      <div class="stack-card reveal">
-        <h3>Practice</h3>
-        <p>Test-driven development, code review, structured root-cause debugging — read the logs, form a hypothesis, prove it. Keeping the master CV as the single source of truth for every claim.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================= AGENTS ============================= -->
-<section class="section section-alt" id="agents">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">04 / Agent group</div>
-      <h2>Five specialists, one router</h2>
-      <p class="sec-sub">
-        The multi-agent system is real infrastructure I run daily, not a demo. Each
-        profile owns a domain with its own tools, memory and skills, and the router
-        dispatches by intent — so a mobile question never lands on a trading agent.
-      </p>
-    </div>
-
-    <div class="agents">
-      <article class="agent reveal">
-        <div class="agent-num">01</div>
-        <div>
-          <h3>Claw</h3>
-          <div class="agent-role">Router · personal</div>
-        </div>
-        <p>Receives every message and dispatches by intent. Owns personal tasks, research and scheduling, and holds the model-provider failover chain.</p>
-      </article>
-
-      <article class="agent reveal">
-        <div class="agent-num">02</div>
-        <div>
-          <h3>Coding Bot</h3>
-          <div class="agent-role">iOS · watchOS · mobile</div>
-        </div>
-        <p>The lane this portfolio is built from — Swift, Xcode, TestFlight, HealthKit and the mobile CI pipelines behind them.</p>
-      </article>
-
-      <article class="agent reveal">
-        <div class="agent-num">03</div>
-        <div>
-          <h3>Company Bot</h3>
-          <div class="agent-role">Operations · business</div>
-        </div>
-        <p>Runs the business side: the automation site, lead handling, service delivery and the reporting that keeps it honest.</p>
-      </article>
-
-      <article class="agent reveal">
-        <div class="agent-num">04</div>
-        <div>
-          <h3>Kai</h3>
-          <div class="agent-role">Trading · markets</div>
-        </div>
-        <p>Owns market work — the IBKR connector, backtesting, strategy validation and the risk rules that sit underneath them.</p>
-      </article>
-
-      <article class="agent reveal">
-        <div class="agent-num">05</div>
-        <div>
-          <h3>Sports Bot</h3>
-          <div class="agent-role">Volleyball · training</div>
-        </div>
-        <p>Training science and volleyball: drill design, match analysis and the coaching knowledge base behind the Sports Bot's answers.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================= EDUCATION ============================= -->
-<section class="section" id="education">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">05 / Education</div>
-      <h2>Background</h2>
-    </div>
-
-    <div class="edu">
-      <div class="edu-item reveal">
-        <span class="card-tag">2018 — 2021</span>
-        <h3>BSc Computer Science</h3>
-        <p>University of York</p>
-      </div>
-      <div class="edu-item reveal">
-        <span class="card-tag">2021 — 2022</span>
-        <h3>MSc Project Management, Finance and Risk</h3>
-        <p>City, University of London</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================= CONTACT ============================= -->
-<section class="section section-alt" id="contact">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="kicker">06 / Contact</div>
-      <h2>Get in touch</h2>
-      <p class="sec-sub">
-        Open to senior mobile and backend roles in Hong Kong, and happy to talk through
-        any of the projects above in detail.
-      </p>
-    </div>
-
-    <div class="contact">
-      <a class="contact-card reveal" href="mailto:wuchunkin123@gmail.com">
-        <span class="contact-label">Email</span>
-        <span class="contact-value">wuchunkin123@gmail.com</span>
-        <span class="contact-arrow">↗</span>
-      </a>
-      <a class="contact-card reveal" href="https://github.com/mkwu7380" target="_blank" rel="noopener">
-        <span class="contact-label">GitHub</span>
-        <span class="contact-value">github.com/mkwu7380</span>
-        <span class="contact-arrow">↗</span>
-      </a>
-      <a class="contact-card reveal" href="https://linkedin.com/in/michael-chun-kin-wu-67952b141" target="_blank" rel="noopener">
-        <span class="contact-label">LinkedIn</span>
-        <span class="contact-value">Michael Chun Kin Wu</span>
-        <span class="contact-arrow">↗</span>
-      </a>
-      <a class="contact-card reveal" href="tel:+85261242099">
-        <span class="contact-label">Phone</span>
-        <span class="contact-value">+852 6124 2099</span>
-        <span class="contact-arrow">↗</span>
-      </a>
-    </div>
-
-    <div class="contact-actions reveal">
-      <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="btn" download>Download CV <span class="arr">→</span></a>
-      <a href="mailto:wuchunkin123@gmail.com" class="btn btn-ghost">Send an email</a>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <p>© <span class="year">2026</span> Michael Chun Kin Wu · Hong Kong Permanent Resident · No visa sponsorship required</p>
-    <p>Built with plain HTML, CSS and JS · Gait rig rendered with Three.js</p>
-  </div>
-</footer>
-
-<script src="assets/js/main.js"></script>
-</body>
+    <script type="module" src="assets/js/main.js"></script>
+    <script type="module" src="assets/js/hero-controls.js"></script>
+  </body>
 </html>
