@@ -19,13 +19,17 @@ import json
 import os
 import re
 import datetime
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from siteutil import data_dir_in, data_dir_out, write_json_if_changed  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 CV = os.path.join(HERE, 'source', 'master_cv.md')
-PROJECTS = os.path.join(REPO, 'assets', 'js', 'data', 'projects.json')
-EVIDENCE = os.path.join(REPO, 'assets', 'js', 'data', 'chronology-evidence.json')
-OUT = os.path.join(REPO, 'assets', 'js', 'data', 'branch-tree.json')
+PROJECTS = os.path.join(data_dir_in(), 'projects.json')
+EVIDENCE = os.path.join(data_dir_in(), 'chronology-evidence.json')
+OUT = os.path.join(data_dir_out(), 'branch-tree.json')
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
@@ -283,9 +287,8 @@ def main():
         'nodes': order,
         'undatedCount': len(undated),
     }
-    with open(OUT, 'w', encoding='utf-8') as fh:
-        json.dump(out, fh, indent=1, ensure_ascii=False)
-    print('wrote', OUT)
+    changed = write_json_if_changed(OUT, out)
+    print(('wrote   ' if changed else 'unchanged ') + OUT)
     print('stages:', len(stages), 'nodes:', len(nodes), 'undated:', len(undated))
     for n in order:
         print('  %2d %-34s %-12s %-24s %s' % (

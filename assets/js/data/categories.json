@@ -1,0 +1,32 @@
+[
+  {
+    "key": "mobile",
+    "label": "Mobile",
+    "blurb": "Native iOS and watchOS in production"
+  },
+  {
+    "key": "ai",
+    "label": "AI",
+    "blurb": "LLM agents, pipelines and automation"
+  },
+  {
+    "key": "web",
+    "label": "Web",
+    "blurb": "Full-stack apps and backend APIs"
+  },
+  {
+    "key": "3d",
+    "label": "3D",
+    "blurb": "Real-time WebGL and procedural geometry"
+  },
+  {
+    "key": "finance",
+    "label": "Finance",
+    "blurb": "Trading systems and quant research"
+  },
+  {
+    "key": "sports",
+    "label": "Sports",
+    "blurb": "Coaching assets and training programming"
+  }
+]

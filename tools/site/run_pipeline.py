@@ -3,9 +3,11 @@
 
   1. scan_chronology.py    -> assets/js/data/chronology-evidence.json
   2. build_branch_tree.py  -> assets/js/data/branch-tree.json
-  3. check_drift.py        -> does the generator still reproduce the pages?
+  3. build_projects_js.py  -> assets/js/data/projects.js
+  4. build_branch_js.py    -> assets/js/data/branch-tree.js
+  5. check_drift.py        -> does the generator still reproduce the output?
 
-Exit code 0 means the pipeline is clean. Step 3 reports 1 on drift and 2 if
+Exit code 0 means the pipeline is clean. Step 5 reports 1 on drift and 2 if
 the generator failed; this wrapper surfaces those as-is so CI can use it.
 
 Usage:
@@ -21,6 +23,8 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 STEPS = [
     ('scan chronology', 'scan_chronology.py'),
     ('build branch tree', 'build_branch_tree.py'),
+    ('build projects module', 'build_projects_js.py'),
+    ('build branch module', 'build_branch_js.py'),
     ('check page drift', 'check_drift.py'),
 ]
 

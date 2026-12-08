@@ -12,10 +12,12 @@ import os
 import re
 import subprocess
 import datetime
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from siteutil import data_dir_out, write_json_if_changed  # noqa: E402
 
 PROJECTS = os.path.expanduser('~/project')
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                    '..', '..', 'assets', 'js', 'data', 'chronology-evidence.json')
 
 # index -> ordered candidate roots (first existing wins for the primary path,
 # every candidate is still scanned so the evidence file records the alternatives)
@@ -219,10 +221,9 @@ def main():
             for c in entry['candidates']]
         out['projects'][idx] = entry
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(os.path.abspath(OUT), 'w', encoding='utf-8') as fh:
-        json.dump(out, fh, indent=1, ensure_ascii=False)
-    print('wrote', os.path.abspath(OUT))
+    OUT = os.path.join(data_dir_out(), 'chronology-evidence.json')
+    changed = write_json_if_changed(OUT, out)
+    print(('wrote   ' if changed else 'unchanged ') + os.path.abspath(OUT))
     for idx in sorted(out['projects']):
         e = out['projects'][idx]
         print(' ', idx, e.get('since'), e.get('basis'), e.get('repo'))
