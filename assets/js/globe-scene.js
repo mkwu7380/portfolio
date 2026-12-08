@@ -10,10 +10,19 @@
  * in sync. Each point is two int16s: longitude and latitude, both scaled
  * from their real range into the signed 16-bit range.
  *
- * The globe is the dial for the project set: nineteen nodes ring the sphere,
- * the node facing the camera is the selected project, and the caller renders
- * its readout from the onActive callback. Nodes are a selector rather than a
- * map — the projects share one city, so coordinates would be invented.
+ * The globe is the index for the CV. Ten stage anchors ring the sphere;
+ * the anchor facing the camera is the selected stage. Selecting one peels a
+ * patch of that stage's own land particles off the surface and curves them
+ * into a tree: the trunk is the role, the leaves are the CV bullets, and
+ * each twig ends at a project that hung off it. The tree is built in the
+ * globe's own space, so it turns with the planet and fades with its anchor
+ * rather than showing through the sphere.
+ *
+ * Anchors are a selector rather than a map — everything in the set was
+ * built in Hong Kong, so pinning them to real coordinates would either
+ * stack ten pins on one city or invent offices that never existed. A ring
+ * makes the reading "turning the globe selects a stage" instead of "this
+ * stage happened at these coordinates".
  */
 
 import * as THREE from '../vendor/three.module.min.js';
@@ -63,10 +72,11 @@ export function createGlobeScene(container, opts = {}) {
   const {
     onReady = null,
     reducedMotion = false,
-    nodes = [],
-    onActive = null,
+    stages = [],
+    onStage = null,
     onTurn = null,
     onSettled = null,
+    onInteract = null,
   } = opts;
 
   if (!container) return null;
@@ -228,24 +238,24 @@ export function createGlobeScene(container, opts = {}) {
   );
   root.add(outline);
 
-  /* --- dial: one node per project, evenly spaced around the equator ---
-   * These are a selector, not geography. Every project in the set was built
+  /* --- dial: one anchor per stage of the CV --------------------------
+   * These are a selector, not geography. Everything in the set was built
    * in Hong Kong, so pinning them to real coordinates would either stack
-   * nineteen pins on one city or invent offices that never existed. A ring
-   * makes the reading "turning the globe selects a project" instead of
-   * "this project happened at these coordinates".
+   * ten pins on one city or invent offices that never existed. A ring makes
+   * the reading "turning the globe selects a stage" instead of "this stage
+   * happened at these coordinates".
    *
-   * The ring is phase-shifted so node 0 sits at the front of the opening
+   * The ring is phase-shifted so stage 0 sits at the front of the opening
    * view, which is still the Hong Kong meridian. */
   const nodeGroup = new THREE.Group();
   const nodeItems = [];
-  const N = nodes.length;
+  const N = stages.length;
   const nodeRingGeo = new THREE.RingGeometry(0.018, 0.023, 28);
   const nodeDotGeo = new THREE.CircleGeometry(0.008, 16);
   const nodeHaloGeo = new THREE.RingGeometry(0.040, 0.045, 36);
   const RING_PHASE = 114.17 * Math.PI / 180;
 
-  nodes.forEach((n, i) => {
+  stages.forEach((s, i) => {
     const a = RING_PHASE + (i / Math.max(1, N)) * Math.PI * 2;
     const g = new THREE.Group();
     g.position.set(Math.sin(a) * R * 1.10, 0, Math.cos(a) * R * 1.10);
@@ -262,23 +272,456 @@ export function createGlobeScene(container, opts = {}) {
     g.add(halo, ring, dot);
     nodeGroup.add(g);
 
-    nodeItems.push({ group: g, ring, dot, halo, angle: a, data: n });
+    nodeItems.push({ group: g, ring, dot, halo, angle: a, data: s });
   });
   nodeGroup.frustumCulled = false;
   root.add(nodeGroup);
 
+  /* --- the tree ------------------------------------------------------
+   * Turning the globe selects a stage of the CV, and the stage grows out
+   * of the planet: a patch of land near its anchor peels off the surface,
+   * curves into a trunk, and branches — one leaf cluster per CV bullet,
+   * one twig per project, each twig ending in a tip node.
+   *
+   * Every tree is authored in root-local space, each at its own anchor's
+   * meridian, and every particle carries the stage it belongs to. One
+   * draw call can therefore hold all ten trees, and a single uniform
+   * decides which stage is showing. The globe's own rotation carries the
+   * tree with it, so it turns with the planet and fades as its anchor
+   * swings away instead of showing through the sphere.
+   *
+   * Each particle carries its resting place, where it peels from, a
+   * control point that bulges the path off the surface, and an order that
+   * says when it leaves. The shader interpolates the three, so growth is
+   * a GPU animation and the CPU only ever writes geometry once. */
+  const TRUNK = [
+    new THREE.Vector3(0.00, -0.03, 1.00),
+    new THREE.Vector3(0.04, 0.13, 1.10),
+    new THREE.Vector3(-0.03, 0.28, 1.15),
+    new THREE.Vector3(0.00, 0.42, 1.12),
+  ];
+
+  function cubicAt(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    return new THREE.Vector3(
+      a * p0.x + b * p1.x + c * p2.x + d * p3.x,
+      a * p0.y + b * p1.y + c * p2.y + d * p3.y,
+      a * p0.z + b * p1.z + c * p2.z + d * p3.z,
+    );
+  }
+  const trunkAt = (t) => cubicAt(TRUNK[0], TRUNK[1], TRUNK[2], TRUNK[3], t);
+
+  /** A longitude/latitude on the sphere, as a Vector3. */
+  function spherePoint(lonDeg, latDeg, radius) {
+    const lon = lonDeg * Math.PI / 180;
+    const lat = latDeg * Math.PI / 180;
+    const cl = Math.cos(lat);
+    return new THREE.Vector3(
+      radius * cl * Math.sin(lon),
+      radius * Math.sin(lat),
+      radius * cl * Math.cos(lon),
+    );
+  }
+
+  /** A deterministic PRNG, so a stage always regrows the same tree. */
+  function seeded(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashString(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  /** Land points near a longitude — the patch a tree peels from. */
+  function peelOrigins(lonDeg) {
+    let best = [];
+    for (const span of [34, 70, 120, 180]) {
+      const out = [];
+      for (let i = 0; i < land.length; i += 2) {
+        let d = land[i] - lonDeg;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        if (Math.abs(d) < span && Math.abs(land[i + 1]) < 46) out.push(i);
+      }
+      if (out.length > best.length) best = out;
+      if (out.length >= 12) break;
+    }
+    return best;
+  }
+
+  const C_TRUNK = new THREE.Color(0x8a6a4a);
+  const C_LEAF = new THREE.Color(0xb08a5e);
+  const C_TWIG = new THREE.Color(0x77563a);
+  const TREE_TRAVEL = 0.30;      // how long one particle takes to arrive
+  const TREE_TRUNK_N = 90;       // samples along the trunk
+  const TREE_TRUNK_GRAIN = 3;    // particles per trunk cross-section
+  const TREE_LEAF_N = 72;        // particles in one leaf cluster
+  const TREE_LEAF_ARM_N = 9;     // samples along the branch to a cluster
+  const TREE_TWIG_N = 26;        // samples along a project twig
+  const TREE_TWIG_GRAIN = 2;     // particles per twig cross-section
+  // Point sizes are in CSS pixels, scaled by the device pixel ratio. The
+  // land dots are 2.9. The tree is closer to the camera and reads as a
+  // body of separate dots, so its points are a little larger — but only a
+  // little: overlapping points accumulate into a solid column and the
+  // particle structure disappears.
+  const TREE_SIZE_TRUNK = 3.4;
+  const TREE_SIZE_LEAF = 4.2;
+  const TREE_SIZE_TWIG = 3.8;
+
+  const treeRoot = new THREE.Group();
+  treeRoot.frustumCulled = false;
+  root.add(treeRoot);
+
+  const treeUniforms = {
+    uActive: { value: -1 },
+    uGrow: { value: 0 },
+    uTravel: { value: TREE_TRAVEL },
+    uTime: { value: 0 },
+    uPixelRatio: { value: renderer.getPixelRatio() },
+    uOpacity: { value: 0 },
+    uHighlight: { value: -1 },
+    uAccent: { value: new THREE.Color(ACCENT) },
+  };
+
+  /* TEMP DEBUG */
+  let treePoints = null;
+  let treePointMat = null;
+  let treeLines = [];
+  let treeLineMat = null;
+  let treeTips = [];
+  let treeGrow = 0;
+  let treeActiveIndex = -1;
+  let highlightIndex = -1;
+
+  /* --- build every stage's tree once --------------------------------- */
+  {
+    const pos = [], starts = [], ctrls = [], orders = [];
+    const cols = [], sizes = [], seeds = [], stagesOf = [], projOf = [];
+    const linePts = [], lineOrd = [], lineCol = [], lineStage = [];
+
+    const pushLine = (pts, ord, colour, si) => {
+      for (let i = 0; i < pts.length / 3; i++) {
+        linePts.push(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]);
+        lineOrd.push(ord[i]);
+        lineCol.push(colour.r, colour.g, colour.b);
+        lineStage.push(si);
+      }
+    };
+
+    stages.forEach((st, si) => {
+      const a = RING_PHASE + (si / Math.max(1, N)) * Math.PI * 2;
+      // Local frame at this stage's anchor: +Z is out along the meridian,
+      // +Y is up, +X is the tangent.
+      const ux = Math.sin(a), uz = Math.cos(a);
+      const bx = Math.cos(a), bz = -Math.sin(a);
+      const toRoot = (lx, ly, lz) => new THREE.Vector3(
+        lx * bx + lz * ux,
+        ly,
+        lx * bz + lz * uz,
+      );
+
+      const rnd = seeded(hashString(st.id || 'stage-' + si));
+      const lonDeg = ((a * 180 / Math.PI) % 360 + 360) % 360;
+      const origins = peelOrigins(lonDeg);
+      const bullets = st.bullets || [];
+      const projects = st.projects || [];
+
+      const push = (pRoot, colour, size, order, projIdx) => {
+        const src = origins.length
+          ? origins[Math.floor(rnd() * origins.length)]
+          : Math.floor(rnd() * (land.length >> 1)) * 2;
+        const s = spherePoint(land[src], land[src + 1], R * 0.995);
+        const mid = s.clone().lerp(pRoot, 0.5)
+          .add(s.clone().normalize().multiplyScalar(0.22));
+        pos.push(pRoot.x, pRoot.y, pRoot.z);
+        starts.push(s.x, s.y, s.z);
+        ctrls.push(mid.x, mid.y, mid.z);
+        orders.push(order);
+        cols.push(colour.r, colour.g, colour.b);
+        sizes.push(size);
+        seeds.push(rnd());
+        stagesOf.push(si);
+        projOf.push(projIdx);
+      };
+
+      /* The limb, not a wire: every sample along the trunk carries a
+       * small cross-section of particles, so the trunk reads as a solid
+       * body that the land particles peel off the sphere to become. */
+      const trunkRoot = [];
+      const trunkOrd = [];
+      for (let i = 0; i < TREE_TRUNK_N; i++) {
+        const t = i / (TREE_TRUNK_N - 1);
+        const p = trunkAt(t);
+        // A frame across the limb, so the grain wraps the axis instead
+        // of collapsing onto it.
+        const ahead = trunkAt(Math.min(1, t + 0.02));
+        const behind = trunkAt(Math.max(0, t - 0.02));
+        const tan = ahead.clone().sub(behind).normalize();
+        const nx = new THREE.Vector3(0, 0, 1).cross(tan);
+        if (nx.lengthSq() < 1e-6) nx.set(1, 0, 0);
+        nx.normalize();
+        const nz = tan.clone().cross(nx).normalize();
+        // The limb tapers as it climbs.
+        const rad = 0.024 * (1 - 0.5 * t);
+        for (let g = 0; g < TREE_TRUNK_GRAIN; g++) {
+          const ga = (g / TREE_TRUNK_GRAIN) * Math.PI * 2 + rnd() * 0.7;
+          const gr = rad * (0.55 + 0.45 * rnd());
+          const q = p.clone()
+            .add(nx.clone().multiplyScalar(Math.cos(ga) * gr))
+            .add(nz.clone().multiplyScalar(Math.sin(ga) * gr));
+          const pr = toRoot(q.x, q.y, q.z);
+          push(pr, C_TRUNK, TREE_SIZE_TRUNK, 0.02 + 0.38 * t, -1);
+        }
+        const pr = toRoot(p.x, p.y, p.z);
+        trunkRoot.push(pr.x, pr.y, pr.z);
+        trunkOrd.push(0.02 + 0.38 * t);
+      }
+      pushLine(trunkRoot, trunkOrd, C_TRUNK, si);
+
+      /* A leaf cluster per CV bullet, carried on a short branch so the
+       * canopy hangs off the limb rather than floating beside it. */
+      for (let j = 0; j < bullets.length; j++) {
+        const tj = 0.16 + 0.66 * ((j + 0.5) / Math.max(1, bullets.length));
+        const base = trunkAt(tj);
+        const side = (j % 2 === 0) ? 1 : -1;
+        const reach = 0.07 + 0.045 * rnd();
+        const hub = base.clone().add(new THREE.Vector3(
+          side * reach, 0.02 + 0.025 * rnd(), 0.014,
+        ));
+
+        const bpts = [];
+        const bord = [];
+        for (let i = 0; i < TREE_LEAF_ARM_N; i++) {
+          const s = i / (TREE_LEAF_ARM_N - 1);
+          const q = base.clone().lerp(hub, s);
+          const pr = toRoot(q.x, q.y, q.z);
+          push(pr, C_LEAF, TREE_SIZE_LEAF * 0.75, 0.10 + 0.34 * tj + 0.05 * s, -1);
+          bpts.push(pr.x, pr.y, pr.z);
+          bord.push(0.10 + 0.34 * tj + 0.05 * s);
+        }
+        pushLine(bpts, bord, C_LEAF, si);
+
+        for (let k = 0; k < TREE_LEAF_N; k++) {
+          const u = rnd() * 2 - 1;
+          const th = rnd() * Math.PI * 2;
+          const sq = Math.sqrt(Math.max(0, 1 - u * u));
+          // Bias the radius towards the middle of the cluster so it reads as
+          // a puff of foliage rather than a scatter of dust. A flat radius
+          // looks sparse at this scale.
+          const rr = (0.052 + rnd() * 0.058) * Math.pow(rnd(), 1.5);
+          const q = hub.clone().add(new THREE.Vector3(
+            rr * sq * Math.cos(th),
+            rr * u * 0.85,
+            rr * sq * Math.sin(th) * 0.7,
+          ));
+          const pr = toRoot(q.x, q.y, q.z);
+          push(pr, C_LEAF, TREE_SIZE_LEAF, 0.16 + 0.34 * tj, -1);
+        }
+      }
+
+      /* A twig per project, ending in a tip node. Two strands per sample
+       * so the branch has thickness at this scale. */
+      for (let k = 0; k < projects.length; k++) {
+        const tk = 0.20 + 0.64 * ((k + 0.5) / Math.max(1, projects.length));
+        const b = trunkAt(tk);
+        const side = (k % 2 === 0) ? 1 : -1;
+        const reach = 0.17 + 0.09 * Math.sin(Math.PI * ((k + 0.5) / Math.max(1, projects.length)));
+        const tip = new THREE.Vector3(b.x + side * reach, b.y + 0.11 + reach * 0.25, b.z + 0.04);
+        const ctrl = new THREE.Vector3(b.x + side * reach * 0.45, b.y + 0.13, b.z + 0.11);
+        const pts = [];
+        const ord = [];
+        for (let i = 0; i < TREE_TWIG_N; i++) {
+          const s = i / (TREE_TWIG_N - 1);
+          const uu = 1 - s;
+          const p = new THREE.Vector3(
+            uu * uu * b.x + 2 * uu * s * ctrl.x + s * s * tip.x,
+            uu * uu * b.y + 2 * uu * s * ctrl.y + s * s * tip.y,
+            uu * uu * b.z + 2 * uu * s * ctrl.z + s * s * tip.z,
+          );
+          const pr = toRoot(p.x, p.y, p.z);
+          for (let g = 0; g < TREE_TWIG_GRAIN; g++) {
+            const jx = (g === 0 ? 1 : -1) * 0.005 * (1 - s * 0.4);
+            const q = new THREE.Vector3(p.x + jx, p.y + jx * 0.5, p.z + jx * 0.6);
+            const gr = toRoot(q.x, q.y, q.z);
+            push(gr, C_TWIG, TREE_SIZE_TWIG, 0.34 + 0.16 * tk + 0.14 * s, k);
+          }
+          pts.push(pr.x, pr.y, pr.z);
+          ord.push(0.34 + 0.16 * tk + 0.14 * s);
+        }
+        pushLine(pts, ord, C_TWIG, si);
+        treeTips.push({ stage: si, proj: k, order: 0.34 + 0.16 * tk + 0.20, pos: toRoot(tip.x, tip.y, tip.z) });
+      }
+    });
+
+    if (pos.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      geo.setAttribute('aStart', new THREE.BufferAttribute(new Float32Array(starts), 3));
+      geo.setAttribute('aCtrl', new THREE.BufferAttribute(new Float32Array(ctrls), 3));
+      geo.setAttribute('aOrder', new THREE.BufferAttribute(new Float32Array(orders), 1));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(cols), 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(sizes), 1));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(seeds), 1));
+      geo.setAttribute('aStage', new THREE.BufferAttribute(new Float32Array(stagesOf), 1));
+      geo.setAttribute('aProj', new THREE.BufferAttribute(new Float32Array(projOf), 1));
+
+      treePointMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: treeUniforms,
+        vertexShader: /* glsl */ `
+          attribute vec3 aStart;
+          attribute vec3 aCtrl;
+          attribute float aOrder;
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aSeed;
+          attribute float aStage;
+          attribute float aProj;
+          uniform float uActive;
+          uniform float uGrow;
+          uniform float uTravel;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          uniform float uOpacity;
+          uniform float uHighlight;
+          uniform vec3 uAccent;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            // Only the stage facing the camera is drawn.
+            float on = 1.0 - step(0.5, abs(aStage - uActive));
+
+            // Each particle leaves the surface once the growth front reaches
+            // its order, then flies a quadratic path to its resting place.
+            float p = clamp((uGrow - aOrder) / uTravel, 0.0, 1.0);
+            p = p * p * (3.0 - 2.0 * p);
+            float om = 1.0 - p;
+            vec3 pos = om * om * aStart + 2.0 * om * p * aCtrl + p * p * position;
+
+            // A hovered project lights up its own twig and nothing else.
+            float hl = step(0.0, aProj) * (1.0 - step(0.5, abs(aProj - uHighlight)));
+
+            float pulse = 0.78 + 0.22 * sin(uTime * 1.4 + aSeed * 6.2831);
+            vColor = mix(aColor, uAccent, hl);
+            vAlpha = smoothstep(0.0, 0.16, p) * uOpacity * on;
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_PointSize = aSize * uPixelRatio * pulse * (0.55 + 0.45 * p);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision mediump float;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            vec2 d = gl_PointCoord - vec2(0.5);
+            float r = length(d);
+            if (r > 0.5) discard;
+            float a = (1.0 - smoothstep(0.14, 0.5, r)) * vAlpha;
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(vColor, a * 0.92);
+          }
+        `,
+      });
+
+    treePoints = new THREE.Points(geo, treePointMat);
+      treePoints.frustumCulled = false;
+      treeRoot.add(treePoints);
+    }
+
+    /* the branches as lines, so the structure reads where points are thin */
+    if (linePts.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(linePts), 3));
+      geo.setAttribute('aOrder', new THREE.BufferAttribute(new Float32Array(lineOrd), 1));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(lineCol), 3));
+      geo.setAttribute('aStage', new THREE.BufferAttribute(new Float32Array(lineStage), 1));
+
+      treeLineMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: false,
+        uniforms: treeUniforms,
+        vertexShader: /* glsl */ `
+          attribute float aOrder;
+          attribute vec3 aColor;
+          attribute float aStage;
+          uniform float uActive;
+          uniform float uGrow;
+          uniform float uTravel;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            float on = 1.0 - step(0.5, abs(aStage - uActive));
+            vColor = aColor;
+            vAlpha = smoothstep(0.0, uTravel, uGrow - aOrder) * on;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          precision mediump float;
+          varying vec3 vColor;
+          varying float vAlpha;
+          uniform float uOpacity;
+          void main() {
+            float a = vAlpha * uOpacity * 0.16;
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(vColor, a);
+          }
+        `,
+      });
+
+      const line = new THREE.LineSegments(geo, treeLineMat);
+      line.frustumCulled = false;
+      treeRoot.add(line);
+      treeLines.push(line);
+    }
+  }
+
+  /* --- tip nodes ------------------------------------------------------ */
+  for (const tip of treeTips) {
+    const g = new THREE.Group();
+    g.position.copy(tip.pos);
+    const ring = new THREE.Mesh(nodeRingGeo, new THREE.MeshBasicMaterial({
+      color: INK_SOFT, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    const dot = new THREE.Mesh(nodeDotGeo, new THREE.MeshBasicMaterial({
+      color: INK_SOFT, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    g.add(ring, dot);
+    treeRoot.add(g);
+    tip.group = g;
+    tip.ring = ring;
+    tip.dot = dot;
+  }
+
   /* -------------------------------------------------------- interaction */
-  /* The globe is a dial. Nineteen equally spaced nodes sit on a ring just
+  /* The globe is a dial over the CV. Ten stage anchors sit on a ring just
    * outside the sphere; whichever one faces the camera is the selected
-   * project. Dragging turns it, releasing snaps to the nearest node, and
-   * left alone it advances one node every few seconds. */
+   * stage, and its tree grows out of the planet. Dragging turns it,
+   * releasing snaps to the nearest anchor, and left alone it advances one
+   * stage every few seconds. */
   const TAU = Math.PI * 2;
   const STEP = N ? TAU / N : TAU;
-  const HOLD_MS = 5200;
+  const HOLD_MS = 9000;
   const SNAP_MS = reducedMotion ? 0 : 620;
 
-  let spin = -RING_PHASE;   // node 0 already faces the camera on frame one
-  let velocity = 0.0;       // drag momentum, only used without nodes
+  let spin = -RING_PHASE;   // stage 0 already faces the camera on frame one
+  let velocity = 0.0;       // drag momentum, only used without stages
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -286,21 +729,21 @@ export function createGlobeScene(container, opts = {}) {
   let targetTilt = 0.0;
   let pointerId = null;
   let tween = null;         // { from, to, t0, dur }
-  let holdUntil = performance.now() + HOLD_MS;   // rest on node 0 before advancing
+  let holdUntil = performance.now() + HOLD_MS;   // rest on stage 0 before advancing
   let auto = true;
   let activeIndex = -1;
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  /** The yaw that puts node i dead centre, on the nearest revolution. */
+  /** The yaw that puts stage i dead centre, on the nearest revolution. */
   function targetFor(i) {
     if (!N) return spin;
     const a = RING_PHASE + i * STEP;
     return -a + Math.round((spin + a) / TAU) * TAU;
   }
 
-  /** Which node faces the camera at this yaw. */
+  /** Which stage faces the camera at this yaw. */
   function indexFor(yaw) {
     if (!N) return -1;
     const k = Math.round((-yaw - RING_PHASE) / STEP);
@@ -315,6 +758,9 @@ export function createGlobeScene(container, opts = {}) {
 
   function onDown(e) {
     if (e.button !== undefined && e.button !== 0) return;
+    // A drag is the reader taking hold of the globe: stop the tour from
+    // yanking the stage away from under them once they let go.
+    if (onInteract) onInteract();
     dragging = true;
     tween = null;
     velocity = 0;
@@ -344,8 +790,8 @@ export function createGlobeScene(container, opts = {}) {
       pointerId = null;
     }
     renderer.domElement.style.cursor = 'grab';
-    // Land on a node rather than wherever the finger stopped, so the readout
-    // never sits between two projects.
+    // Land on a stage rather than wherever the finger stopped, so the readout
+    // never sits between two stages.
     if (N) tweenTo(targetFor(indexFor(spin)), SNAP_MS);
     else holdUntil = performance.now() + HOLD_MS;
   }
@@ -369,7 +815,6 @@ export function createGlobeScene(container, opts = {}) {
   function frame() {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.getElapsedTime();
     const now = performance.now();
@@ -381,14 +826,14 @@ export function createGlobeScene(container, opts = {}) {
         if (p >= 1) {
           tween = null;
           holdUntil = now + HOLD_MS;
-          if (onSettled) onSettled();
+          if (onSettled) onSettled(indexFor(spin));
         }
       } else if (N) {
         if (auto && !reducedMotion && now >= holdUntil) {
           tweenTo(targetFor(indexFor(spin) + 1), 900);
         }
       } else if (idle) {
-        // Plain globe: the original drift, used when no nodes are supplied.
+        // Plain globe: the original drift, used when no stages are supplied.
         spin += (reducedMotion ? 0.04 : 0.16) * dt;
         velocity *= 0.94;
         spin += velocity;
@@ -409,13 +854,13 @@ export function createGlobeScene(container, opts = {}) {
 
     landMat.uniforms.uTime.value = t;
 
-    /* Nodes. They are hidden as they swing behind the sphere because the
-     * particle field writes no depth; the readout is driven from the same
-     * yaw, so the highlight and the panel can never disagree. */
+    /* Stage anchors. They are hidden as they swing behind the sphere because
+    * the particle field writes no depth; the readout is driven from the
+    * same yaw, so the highlight and the panel can never disagree. */
     const active = indexFor(spin);
     if (active !== activeIndex) {
       activeIndex = active;
-      if (onActive && active >= 0) onActive(active, nodeItems[active].data);
+      if (onStage && active >= 0) onStage(active, nodeItems[active].data);
     }
 
     nodeItems.forEach((m, i) => {
@@ -440,6 +885,54 @@ export function createGlobeScene(container, opts = {}) {
       m.group.visible = vis > 0.01;
     });
 
+    /* The tree. It grows when a stage becomes the selected one, and fades
+    * out as that stage's anchor swings away from the camera — otherwise it
+    * would hang in front of the sphere as a ghost. */
+    if (active !== treeActiveIndex) {
+      treeActiveIndex = active;
+      // A new stage starts its tree from scratch: the particles peel off
+      // the surface again rather than the old tree fading into the new.
+      treeGrow = reducedMotion ? 1 : 0;
+    }
+    if (reducedMotion) {
+      treeGrow = 1;
+    } else if (treeGrow < 1) {
+      // Roughly 1.5s for the whole tree, travelling time included.
+      treeGrow = Math.min(1, treeGrow + dt / 1.5);
+    }
+
+    treeUniforms.uActive.value = treeActiveIndex;
+    treeUniforms.uGrow.value = treeGrow;
+    treeUniforms.uTime.value = t;
+    treeUniforms.uHighlight.value = highlightIndex;
+
+    // Visibility follows the anchor the tree is grown from.
+    let treeVis = 0;
+    if (treeActiveIndex >= 0 && nodeItems[treeActiveIndex]) {
+      const anchor = nodeItems[treeActiveIndex];
+      anchor.group.getWorldPosition(worldPos);
+      const facing = worldPos.clone().normalize().dot(camPos.clone().sub(worldPos).normalize());
+      treeVis = clamp01((facing - 0.02) / 0.30);
+    }
+    treeUniforms.uOpacity.value = treeVis;
+
+    // Tip nodes: each project in the stage, with its own arrival time.
+    for (const tip of treeTips) {
+      const on = tip.stage === treeActiveIndex;
+      const arrived = on ? clamp01((treeGrow - tip.order) / TREE_TRAVEL) : 0;
+      const a = arrived * treeVis;
+      const isHot = on && tip.proj === highlightIndex;
+      const hex = isHot ? ACCENT : INK_SOFT;
+      tip.ring.material.color.setHex(hex);
+      tip.dot.material.color.setHex(hex);
+      tip.ring.material.opacity = (isHot ? 1 : 0.8) * a;
+      tip.dot.material.opacity = (isHot ? 1 : 0.75) * a;
+      tip.ring.scale.setScalar(isHot ? 1.4 : 1);
+      tip.group.visible = a > 0.01;
+      tip.ring.lookAt(camPos);
+      tip.dot.lookAt(camPos);
+    }
+
     renderer.render(scene, camera);
   }
 
@@ -449,7 +942,7 @@ export function createGlobeScene(container, opts = {}) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Pull back on narrow screens so neither the globe nor the node ring
+    // Pull back on narrow screens so neither the globe nor the anchor ring
     // clips: the ring is 2.2 units across and has to fit the frustum.
     camera.position.z = w < 420 ? 4.42 : (w < 620 ? 4.18 : 4.0);
     camera.updateProjectionMatrix();
@@ -477,14 +970,32 @@ export function createGlobeScene(container, opts = {}) {
       auto = on;
       if (on) holdUntil = performance.now() + HOLD_MS;
     },
-    /** Move the dial by n nodes, easing there. */
+    /** Move the dial by n stages, easing there. Returns the target index. */
     step: (n = 1) => {
-      const to = targetFor(indexFor(spin) + n);
-      tweenTo(to, 560);
+      const to = indexFor(spin) + n;
+      tweenTo(targetFor(to), 560);
       holdUntil = performance.now() + HOLD_MS;
+      return ((to % N) + N) % N;
     },
-    /** The node currently facing the camera, or -1 without nodes. */
-    getActive: () => activeIndex,
+    /** The stage currently facing the camera, or -1 without stages. */
+    getStage: () => activeIndex,
+    /** The stage's data, or null. */
+    getStageData: () => (activeIndex >= 0 ? nodeItems[activeIndex].data : null),
+    /** Jump straight to a stage by id, e.g. "stage-6". Returns the index. */
+    selectStage: (id) => {
+      const i = stages.findIndex((s) => s.id === id);
+      if (i < 0) return -1;
+      tweenTo(targetFor(i), 720);
+      holdUntil = performance.now() + HOLD_MS;
+      return i;
+    },
+    /** Light up one project of the current stage. -1 clears it. */
+    highlightProject: (i) => { highlightIndex = i; },
+    /** The projects belonging to a stage, in twig order. */
+    projectsOfStage: (i) => {
+      const s = stages[i];
+      return s && s.projects ? s.projects : [];
+    },
     /** Pause rendering when the globe is off screen. */
     setRunning: (on) => {
       if (on === running) return;
@@ -514,6 +1025,14 @@ export function createGlobeScene(container, opts = {}) {
       nodeRingGeo.dispose();
       nodeDotGeo.dispose();
       nodeHaloGeo.dispose();
+      if (treePoints) treePoints.geometry.dispose();
+      if (treePointMat) treePointMat.dispose();
+      treeLines.forEach((l) => l.geometry.dispose());
+      if (treeLineMat) treeLineMat.dispose();
+      treeTips.forEach((t) => {
+        t.ring.material.dispose();
+        t.dot.material.dispose();
+      });
       renderer.dispose();
       if (renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
