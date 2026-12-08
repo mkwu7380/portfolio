@@ -414,11 +414,125 @@ export function createGlobeScene(container, opts = {}) {
   let treeLines = [];
   let treeLineMat = null;
   let treeTips = [];
+  let treeCrowns = [];      // where each stage's trunk ends, for the CV card
   let treeGrow = 0;
   let treeVisNow = 0;       // tree opacity this frame; gates the hit test
   let hoverProj = -1;       // project under the pointer, -1 for none
   let treeActiveIndex = -1;
   let highlightIndex = -1;
+
+  /* --- the CV, written on the tree ----------------------------------- */
+  /* The branches carry the career in words, not only in particles: the role
+   * at the crown of the trunk, a number on every bullet cluster, the project
+   * name at each tip. These are canvas textures on sprites, so the text is
+   * real text drawn once rather than a glyph atlas, and each sprite turns to
+   * face the camera the way the tip rings already do. Only the active stage
+   * shows its words — the other nine stay dark, like their branches. */
+  const treeLabels = [];
+  const LABEL_SANS = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  const LABEL_MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+  const LABEL_INK = '#16150f';
+  const LABEL_MUTE = '#6f6b5e';
+  const LABEL_ACCENT = '#b4431f';
+
+  /* Draw a stack of text lines into one canvas and hand back the element
+   * plus its size in CSS pixels, which is what the sprite gets scaled by. */
+  function labelCanvas(lines) {
+    const dpr = 2;
+    const padX = 7;
+    const padY = 4;
+    const gap = 3;
+    const scratch = document.createElement('canvas').getContext('2d');
+    let w = 0;
+    let h = padY * 2;
+    lines.forEach((l, i) => {
+      scratch.font = `${l.weight || 500} ${l.px * dpr}px ${l.family || LABEL_SANS}`;
+      w = Math.max(w, scratch.measureText(l.t).width);
+      h += l.px * dpr + (i ? gap * dpr : 0);
+    });
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w + padX * 2 * dpr);
+    c.height = Math.ceil(h);
+    const ctx = c.getContext('2d');
+    ctx.textBaseline = 'top';
+    let y = padY * dpr;
+    for (const l of lines) {
+      ctx.font = `${l.weight || 500} ${l.px * dpr}px ${l.family || LABEL_SANS}`;
+      // A halo in paper colour, because every label sits on a field of land
+      // particles: without it the words disappear into the dots.
+      ctx.strokeStyle = 'rgba(247, 245, 239, .94)';
+      ctx.lineWidth = 3.4 * dpr;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(l.t, padX * dpr, y);
+      ctx.fillStyle = l.color || LABEL_INK;
+      ctx.fillText(l.t, padX * dpr, y);
+      y += l.px * dpr + gap * dpr;
+    }
+    return { canvas: c, cssW: c.width / dpr, cssH: c.height / dpr };
+  }
+
+  /* A bullet number is not text floating in dot soup — it needs a body to sit
+   * on, or it reads as another coloured particle. One paper disc per cluster,
+   * the same accent the card uses for its list numbers. */
+  function chipCanvas(text, px, color) {
+    const dpr = 2;
+    const d = Math.ceil(px * 2.25);
+    const c = document.createElement('canvas');
+    c.width = d * dpr;
+    c.height = d * dpr;
+    const ctx = c.getContext('2d');
+    ctx.beginPath();
+    ctx.arc((d / 2) * dpr, (d / 2) * dpr, (d / 2) * dpr - 1.2 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(247, 245, 239, .96)';
+    ctx.fill();
+    ctx.lineWidth = 1.1 * dpr;
+    ctx.strokeStyle = 'rgba(180, 67, 31, .55)';
+    ctx.stroke();
+    ctx.font = `600 ${px * 0.92 * dpr}px ${LABEL_MONO}`;
+    ctx.fillStyle = color || LABEL_ACCENT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, (d / 2) * dpr, (d / 2) * dpr + 0.5 * dpr);
+    return { canvas: c, cssW: d, cssH: d };
+  }
+
+  /* How many world units one CSS pixel spans at the camera's distance, so a
+   * 13px label stays 13px no matter how big the canvas gets. */
+  function worldPerPixel() {
+    const h = container.clientHeight || 600;
+    const visible = 2 * Math.tan((camera.fov * Math.PI / 180) / 2) * camera.position.z;
+    return visible / h;
+  }
+
+  function addLabel(stage, kind, at, lines, opts = {}) {
+    const { canvas, cssW, cssH } = opts.chip
+      ? chipCanvas(opts.chip.text, opts.chip.px, opts.chip.color)
+      : labelCanvas(lines);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    const mat = new THREE.SpriteMaterial({
+      map: tex, transparent: true, depthTest: false, depthWrite: false, opacity: 0,
+    });
+    const sprite = new THREE.Sprite(mat);
+    sprite.position.copy(at);
+    sprite.center.set(opts.anchorX === undefined ? 0.5 : opts.anchorX, 0.5);
+    sprite.renderOrder = 20;
+    const rec = {
+      stage, kind, sprite, cssW, cssH,
+      order: opts.order || 0,
+      alpha: opts.alpha === undefined ? 1 : opts.alpha,
+    };
+    treeLabels.push(rec);
+    treeRoot.add(sprite);
+    return rec;
+  }
+
+  function layoutLabels() {
+    const wpp = worldPerPixel();
+    for (const L of treeLabels) L.sprite.scale.set(L.cssW * wpp, L.cssH * wpp, 1);
+  }
 
   /* --- build every stage's tree once --------------------------------- */
   {
@@ -554,6 +668,12 @@ export function createGlobeScene(container, opts = {}) {
           const pr = toRoot(q.x, q.y, q.z);
           push(pr, C_LEAF, TREE_SIZE_LEAF, 0.16 + 0.34 * tj, -1);
         }
+
+        /* The cluster is a bullet, and the card beside the tree numbers its
+         * list to match — so the leaf has to carry the number, not a role
+         * nobody can see. */
+        addLabel(si, 'num', toRoot(hub.x, hub.y + 0.05, hub.z), null,
+          { chip: { text: String(j + 1), px: 9 }, order: 0.16 + 0.34 * tj, alpha: 0.95 });
       }
 
       /* A twig per project, ending in a tip node. Two strands per sample
@@ -586,8 +706,38 @@ export function createGlobeScene(container, opts = {}) {
           ord.push(0.34 + 0.16 * tk + 0.14 * s);
         }
         pushLine(pts, ord, C_TWIG, si);
-        treeTips.push({ stage: si, proj: k, order: 0.34 + 0.16 * tk + 0.20, pos: toRoot(tip.x, tip.y, tip.z) });
+        treeTips.push({
+          stage: si, proj: k, order: 0.34 + 0.16 * tk + 0.20,
+          pos: toRoot(tip.x, tip.y, tip.z), side,
+        });
+
+        /* "05 campus_api" at the end of its twig: short enough to read at a
+         * glance, and the full title is one tap away in the node card. */
+        const full = String(projects[k].t || '');
+        const shortName = full.split(/\s+[—–-]\s+/)[0] || full;
+        addLabel(si, 'proj', toRoot(tip.x + side * 0.012, tip.y, tip.z), [
+          { t: `${projects[k].i}  ${shortName.length > 22 ? shortName.slice(0, 21) + '…' : shortName}`,
+            px: 10.5, weight: 500, color: '#2c2a24' },
+        ], { order: 0.34 + 0.16 * tk + 0.20, anchorX: side > 0 ? 0 : 1, alpha: 0.9 });
       }
+
+      /* The role sits at the crown, where the trunk ends and the branches
+       * begin: the tree's own title. The company line is the second half of
+       * the CV role string, minus the secondment aside in brackets, which
+       * belongs in the card rather than on a branch. */
+      const crown = trunkAt(1);
+      const bits = String(st.role || '').split(',');
+      const roleName = (bits.shift() || '').trim();
+      const company = bits.join(',')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      treeCrowns[si] = toRoot(crown.x, crown.y, crown.z);
+      addLabel(si, 'role', toRoot(crown.x, crown.y + 0.075, crown.z), [
+        { t: roleName, px: 14, weight: 600, color: LABEL_INK },
+        { t: [company, st.period].filter(Boolean).join(' · '), px: 9.5,
+          weight: 500, family: LABEL_MONO, color: LABEL_MUTE },
+      ], { order: 0.44 });
     });
 
     if (pos.length) {
@@ -1060,6 +1210,15 @@ export function createGlobeScene(container, opts = {}) {
       tip.dot.lookAt(camPos);
     }
 
+    // The words arrive with their branch and vanish with it.
+    for (const L of treeLabels) {
+      const on = L.stage === treeActiveIndex;
+      const arrived = on ? clamp01((treeGrow - L.order) / TREE_TRAVEL) : 0;
+      const a = arrived * treeVis * L.alpha;
+      L.sprite.material.opacity = a;
+      L.sprite.visible = a > 0.02;
+    }
+
     renderer.render(scene, camera);
   }
 
@@ -1071,9 +1230,14 @@ export function createGlobeScene(container, opts = {}) {
     camera.aspect = w / h;
     // Pull back on narrow screens so neither the globe nor the anchor ring
     // clips: the ring is 2.2 units across and has to fit the frustum.
-    camera.position.z = w < 420 ? 4.42 : (w < 620 ? 4.18 : 4.0);
+    camera.position.z = w < 420 ? 4.42 : (w < 620 ? 4.18 : 4.28);
+    // Wide screens put the globe left of centre and give the right third to
+    // the CV card, so the words sit beside the tree instead of on top of it.
+    if (w >= 760) camera.setViewOffset(w, h, Math.round(w * 0.20), 0, w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     landMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    layoutLabels();
   }
 
   const ro = new ResizeObserver(resize);
@@ -1083,7 +1247,7 @@ export function createGlobeScene(container, opts = {}) {
 
   if (onReady) onReady();
 
-  return {
+  const api = {
     /** The globe's current yaw, in radians. */
     getSpin: () => spin,
     /** Set the yaw directly. */
@@ -1124,6 +1288,22 @@ export function createGlobeScene(container, opts = {}) {
     /** Where a project's node sits on screen right now, in client px:
      *  { x, y, w, h } where w/h are the canvas box, or null if the node is
      *  behind the camera or has not grown yet. Used to anchor the panel. */
+    /** Where a stage's crown sits on screen, or null when it is off camera. */
+    stageAnchor: (stageIndex) => {
+      const at = treeCrowns[stageIndex];
+      if (!at) return null;
+      const canvas = renderer.domElement;
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      tipView.copy(at).applyMatrix4(camera.matrixWorldInverse);
+      if (tipView.z > -0.1) return null;
+      const p = at.clone().project(camera);
+      return {
+        x: r.left + (p.x * 0.5 + 0.5) * r.width,
+        y: r.top + (-p.y * 0.5 + 0.5) * r.height,
+        w: r.width, h: r.height,
+      };
+    },
     tipAnchor: (stageIndex, proj) => {
       const tip = treeTips.find((t) => t.stage === stageIndex && t.proj === proj);
       if (!tip || !tip.group) return null;
@@ -1174,12 +1354,18 @@ export function createGlobeScene(container, opts = {}) {
         t.ring.material.dispose();
         t.dot.material.dispose();
       });
+      for (const L of treeLabels) {
+        L.sprite.material.map.dispose();
+        L.sprite.material.dispose();
+      }
+      treeLabels.length = 0;
       renderer.dispose();
       if (renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
       }
     },
   };
+  return api;
 }
 
 export const GLOBE_PARTICLE_COUNT = 14640;

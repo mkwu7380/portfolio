@@ -694,13 +694,29 @@ html.pt-boot body::after {
  * The globe is the index; this is the same tree in words. It is generated
  * from branch-tree.json, so it is complete before any script runs — the
  * globe only moves a highlight along it. */
+/* One column: the globe is the CV now, not a picture beside it. The tree
+ * carries the words and the card floats on top of the same stage. */
 .own-grid {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
-.own-globe-col { position: sticky; top: calc(var(--nav-h) + 32px); }
+.own-globe-col { position: relative; }
+/* Tall enough that crown, branches and card all fit. The globe stops being a
+ * square tile here — it is the page now, and the extra width is what the
+ * card, the project panel and the labels sit on. */
+.own-grid .globe-stage {
+  height: min(74vh, 700px);
+  min-height: 460px;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+/* The text twin of the tree is for readers the canvas cannot reach. Once the
+ * globe is live it is hidden outright — silently leaving 26 bullets readable
+ * but invisible would only add focus traps for keyboard users. */
+.own-grid.is-live .spine { display: none; }
 
 /* Without a globe there are not two columns of anything: the notice sits
  * above the CV and the CV gets the full measure. */
@@ -796,6 +812,7 @@ html.pt-boot body::after {
 
 @media (max-width: 900px) {
   .own-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .own-grid .globe-stage { height: 400px; min-height: 0; }
   .own-globe-col { position: static; }
   /* Stacked, the page is the scroll column; a nested scroller would trap
    * the reader's momentum inside the CV. */
@@ -849,7 +866,9 @@ html.pt-boot body::after {
   /* Two columns stop working before 620px — the globe would shrink to
      thumbnail size while the project copy kept the wider share. */
   .own-grid { grid-template-columns: 1fr; gap: 48px; }
-  .own-globe-col { position: static; width: 100%; max-width: 420px; margin: 0 auto; }
+  /* No 420px cap any more: the globe carries the CV, so it keeps the width
+     down to the point where the card has to dock underneath it. */
+  .own-globe-col { position: relative; width: 100%; max-width: none; margin: 0; }
   .career-row { grid-template-columns: 160px minmax(0, 1fr); gap: 6px 22px; }
   .career-role, .career-org { grid-column: 2; }
   .career-go { display: none; }
@@ -1000,7 +1019,7 @@ html.pt-boot body::after {
   .criteria-grid { grid-template-columns: 1fr; }
   .work-grid { grid-template-columns: 1fr; }
   .own-grid { grid-template-columns: 1fr; gap: 40px; }
-  .own-globe-col { position: static; max-width: 460px; margin: 0 auto; width: 100%; }
+  .own-globe-col { position: relative; max-width: none; margin: 0; width: 100%; }
   .career-row { grid-template-columns: 150px minmax(0,1fr); gap: 6px 18px; }
   .career-org, .career-go { grid-column: 2; }
   .career-go { display: none; }
@@ -1142,6 +1161,112 @@ html.pt-boot body::after {
    own screen point, and clamps it so it can never run off the column.
    With no globe, or on a narrow screen, the same element docks as a plain
    block under the canvas. */
+/* The CV, floating beside the tree that carries it. It tracks the crown as
+ * the globe turns, so it belongs to the stage rather than to the page. */
+.cv-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: min(336px, calc(100% - 20px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 15px 18px 14px;
+  background: var(--paper-2);
+  box-shadow: 0 24px 56px -36px rgba(22, 21, 15, .7), 0 0 0 1px rgba(247, 245, 239, .6);
+  border: 1px solid var(--rule-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-2) transparent;
+  will-change: transform;
+}
+.cv-card[hidden] { display: none; }
+.cv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cv-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.cv-kind { color: var(--accent); }
+.cv-nav { display: flex; gap: 2px; }
+.cv-step {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--rule-2);
+  background: none;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.cv-step:hover,
+.cv-step:focus-visible { color: var(--accent); border-color: var(--accent); }
+.cv-role {
+  margin-top: 7px;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.26;
+  letter-spacing: -.01em;
+}
+.cv-points {
+  margin-top: 9px;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: cvb;
+}
+.cv-points li {
+  counter-increment: cvb;
+  position: relative;
+  padding-left: 20px;
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.46;
+  color: var(--ink-3);
+}
+/* The number matches the one drawn on the leaf cluster in the tree. */
+.cv-points li::before {
+  content: counter(cvb);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+}
+.cv-skills { margin-top: 11px; gap: 5px; }
+.cv-skills span { font-size: 9px; padding: 3px 7px; }
+.cv-foot {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  color: var(--ink-4);
+}
+.cv-foot a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+
+/* Stacked layouts have no crown to sit beside: the card becomes a block
+ * under the globe. */
+.own-grid.is-flat .cv-card,
+.cv-card.is-docked {
+  position: static;
+  width: 100%;
+  max-height: none;
+  transform: none !important;
+  box-shadow: none;
+}
+
 .proj-panel {
   position: absolute;
   z-index: 5;

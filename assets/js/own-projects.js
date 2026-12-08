@@ -17,8 +17,18 @@
  * one city or invent offices that never existed.
  */
 
-import { PROJECTS, CATEGORIES as projectCategories, PLATFORMS as projectPlatforms } from './data/projects.js';
-import { STAGES, nodesForStage } from './data/branch-tree.js';
+/* The catalogue and the career data are generated files, so they ride the
+ * same cache stamp as the code that reads them: a stale branch-tree.js would
+ * put old bullets on the tree and old dates in the card. */
+const STAMP = new URL(import.meta.url).searchParams.get('v') || '';
+const Q = STAMP ? `?v=${STAMP}` : '';
+const projectData = await import(`./data/projects.js${Q}`);
+const treeData = await import(`./data/branch-tree.js${Q}`);
+const PROJECTS = projectData.PROJECTS;
+const projectCategories = projectData.CATEGORIES;
+const projectPlatforms = projectData.PLATFORMS;
+const STAGES = treeData.STAGES;
+const nodesForStage = treeData.nodesForStage;
 
 /** The projects under a stage, in the order the tree draws its twigs. */
 const projectsOf = (stageId) =>
@@ -72,6 +82,11 @@ export async function initOwnProjects() {
       markLit(selected);
     }
 
+    fillCv(i);
+    // A project card and the stage card would sit on top of each other: the
+    // project is the more specific thing the reader asked for, so the stage
+    // card steps aside until it closes.
+    if (scene) showCv(selected === null);
     if (opts && opts.scroll) showRow(i, true);
   }
 
@@ -128,6 +143,103 @@ export async function initOwnProjects() {
     stack: panel.querySelector('.pp-stack'),
     more: panel.querySelector('.pp-more'),
   };
+
+  /* ------------------------------------------------------------- CV card
+   * The tree carries the CV in words — role at the crown, a number on each
+   * bullet cluster, a name at each twig. The long text cannot live in a
+   * sprite, so it floats beside the crown as a card, and follows it as the
+   * globe turns. Same stage records as the printed spine, so the card, the
+   * tree and the no-WebGL fallback always say the same thing. */
+  const cvCard = document.getElementById('cvCard');
+  const cEl = cvCard && {
+    kind: cvCard.querySelector('.cv-kind'),
+    period: cvCard.querySelector('.cv-period'),
+    role: cvCard.querySelector('.cv-role'),
+    points: cvCard.querySelector('.cv-points'),
+    skills: cvCard.querySelector('.cv-skills'),
+    foot: cvCard.querySelector('.cv-foot'),
+  };
+  const KIND_LABEL = {
+    education: 'Education', role: 'Role', personal: 'Personal', ownwork: 'Own work',
+  };
+  let cvOn = false;         // the card is only shown once the tree can carry it
+  let cvRaf = 0;
+
+  function fillCv(i) {
+    const s = STAGES[i];
+    if (!cEl || !s) return;
+    cEl.kind.textContent = KIND_LABEL[s.kind] || s.kind || '';
+    cEl.period.textContent = s.period || '';
+    cEl.role.textContent = s.role || '';
+    cEl.points.textContent = '';
+    (s.bullets || []).forEach((b) => {
+      const li = document.createElement('li');
+      li.textContent = b;
+      cEl.points.appendChild(li);
+    });
+    cEl.skills.textContent = '';
+    (s.skills || []).forEach((k) => {
+      const span = document.createElement('span');
+      span.textContent = k;
+      cEl.skills.appendChild(span);
+    });
+    const n = projectsOf(s.id).length;
+    cEl.foot.textContent = n
+      ? n + (n === 1 ? ' project on this branch' : ' projects on this branch')
+      : 'No projects on this branch';
+  }
+
+  /* Park the card beside the crown. It is read every frame rather than
+   * measured once: the tree turns with the globe, so the crown moves, and a
+   * card anchored to where the crown used to be reads as a stray panel. */
+  function placeCv() {
+    if (!cvCard || !scene || !cvOn) return;
+    const cb = col.getBoundingClientRect();
+    // Too narrow to sit beside anything: the card becomes a block under the
+    // globe, where the crown cannot reach it.
+    if (cb.width < 800) {
+      cvCard.classList.add('is-docked');
+      cvCard.style.transform = '';
+      return;
+    }
+    const anchor = scene.stageAnchor(scene.getStage());
+    cvCard.classList.remove('is-docked');
+    if (!anchor) { cvCard.style.transform = ''; return; }
+
+    const w = cvCard.offsetWidth;
+    const h = cvCard.offsetHeight;
+    if (!w || !h) return;
+    const cy = anchor.y - cb.top;
+    // Pinned to the right edge — the globe is drawn left of centre for this
+    // reason — and tracking the crown only vertically. A card that also
+    // jumped left and right with every turn read as noise.
+    const x = Math.max(10, cb.width - w - 20);
+    let y = cy - h * 0.42;
+    y = Math.max(10, Math.min(y, cb.height - h - 10));
+    cvCard.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  }
+
+  // The card is only re-placed while the section is on screen: an rAF loop
+  // that measures layout on every frame is expensive on phones, and the card
+  // cannot move while the tree it belongs to is scrolled out of sight.
+  let cvInView = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { cvInView = entry.isIntersecting; },
+      { rootMargin: '240px' }).observe(col);
+  }
+
+  function cvLoop() {
+    cvRaf = requestAnimationFrame(cvLoop);
+    if (cvInView) placeCv();
+  }
+
+  function showCv(on) {
+    if (!cvCard) return;
+    cvOn = !!on;
+    cvCard.hidden = !cvOn;
+    if (cvOn && !cvRaf) cvRaf = requestAnimationFrame(cvLoop);
+    if (!cvOn && cvRaf) { cancelAnimationFrame(cvRaf); cvRaf = 0; }
+  }
 
   let selected = null;      // index into the current stage's projects
   let settleRaf = 0;
@@ -291,6 +403,7 @@ export async function initOwnProjects() {
     setExpanded(rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + k + '"]'), true);
     fillPanel(p);
     panel.hidden = false;
+    showCv(false);
     placePanel();
     settlePosition();
     if (!(opts && opts.silent)) {
@@ -316,6 +429,7 @@ export async function initOwnProjects() {
       // the moment they closed a card.
     }
     markLit(-1);
+    showCv(!!scene);
     if (!(opts && opts.silent)) writeHash(current, '', 'replace');
     if (opts && opts.restoreFocus) {
       const li = rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + wasSelected + '"]');
@@ -467,7 +581,7 @@ export async function initOwnProjects() {
   try {
     // Version the specifier: the module URL is cached aggressively, and a
     // stale globe module silently keeps an old projection after a deploy.
-    ({ createGlobeScene } = await import('./globe-scene.js?v=13'));
+    ({ createGlobeScene } = await import(`./globe-scene.js${Q}`));
   } catch (_) {
     fallbackMode();
     return;
@@ -545,7 +659,14 @@ export async function initOwnProjects() {
   // the module was still loading — a slow start is not a broken one.
   stage.hidden = false;
   const grid = spine.closest('.own-grid');
-  if (grid) grid.classList.remove('is-flat');
+  if (grid) {
+    grid.classList.remove('is-flat');
+    // One column from here on: the globe is the CV, and the card beside it
+    // carries the words. The printed spine is the fallback, not a second
+    // column to read beside the tree.
+    grid.classList.add('is-live');
+  }
+  spine.hidden = true;
   stage.classList.add('is-live');
   // With a live globe the canvas is the control: it can take focus and the
   // arrow keys. Without one the spine is just reading matter.
@@ -646,6 +767,14 @@ export async function initOwnProjects() {
   const cap = col && col.querySelector('.globe-cap');
   if (cap) cap.appendChild(nav);
 
+  // The card beside the tree drives the tour too, so a pointer reader never
+  // has to find the small nav under the canvas.
+  if (cvCard) {
+    cvCard.querySelectorAll('.cv-step').forEach((b) => {
+      b.addEventListener('click', () => step(Number(b.dataset.dir)));
+    });
+  }
+
   // "On globe" on a CV row turns the globe to that stage.
   spine.querySelectorAll('.spine-jump').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -713,6 +842,7 @@ export async function initOwnProjects() {
       closeProject({ silent: true });
     }
   }
+  window.addEventListener('resize', placeCv);
   window.addEventListener('popstate', goToHash);
   // A hash typed or edited by hand does not fire popstate, only hashchange.
   window.addEventListener('hashchange', goToHash);

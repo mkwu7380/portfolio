@@ -5,16 +5,23 @@
  * so nothing assumes another page exists.
  */
 
-import { initTransition } from './page-transition.js';
-import { initPalette } from './palette.js';
-import { initWork } from './work.js';
-import { initSimulator } from './simulator.js';
-import { initFitForm } from './fit-form.js';
-import { initOwnProjects } from './own-projects.js';
-
 // Tells the inline head watchdog that the real script arrived, so it does
 // not strip the .js opt-in and re-show content that was about to animate in.
 window.__mkBooted = true;
+
+/* Every module rides the stamp main.js was loaded with. A change to any file
+ * under assets/js moves that stamp, so one deploy can never leave a page
+ * running half an old bundle — which is exactly what a fixed `?v=13` did. */
+const STAMP = new URL(import.meta.url).searchParams.get('v') || '';
+const mod = (path) => import(`${path}${STAMP ? `?v=${STAMP}` : ''}`);
+
+const [
+  { initTransition }, { initPalette }, { initWork },
+  { initSimulator }, { initFitForm }, { initOwnProjects },
+] = await Promise.all([
+  mod('./page-transition.js'), mod('./palette.js'), mod('./work.js'),
+  mod('./simulator.js'), mod('./fit-form.js'), mod('./own-projects.js'),
+]);
 
 const page = document.body.dataset.page || 'index';
 

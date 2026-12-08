@@ -131,16 +131,17 @@
             <p class="kicker">01 / Career</p>
             <h2>Ten stages, one tree</h2>
             <p class="sec-sub">
-              The globe indexes the whole career: ten anchors, one per stage, and the
-              projects that came out of each. Turn it and the CV below follows — the
-              same tree the 3D draws, in words, with every project link live.
+              Ten anchors, one per stage. Pick one and the tree grows out of it:
+              the trunk is the role, every leaf cluster is a bullet from the CV,
+              every twig ends at a project. The words are written on the tree, and
+              the stage's details sit beside it.
             </p>
           </div>
 
           <div class="own-grid">
             <div class="own-globe-col">
               <div class="globe-stage" id="globeStage" tabindex="0" role="img"
-                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage; the CV below reads out that stage and the projects it produced. Drag it, or use the left and right arrow keys, to turn it."></div>
+                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage, and a tree grows out of that anchor carrying the stage in words: the role at the crown, a number on each CV bullet, a project name at each twig. Drag it, or use the left and right arrow keys, to turn it."></div>
 
               <div class="globe-fallback" id="globeFallback" hidden>
                 <p class="globe-fallback-note">
@@ -153,6 +154,27 @@
                 <span class="globe-key"><i></i>10 stages · 19 projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
+
+              <!-- The CV floats beside the tree that carries it. Every word
+                   here comes from branch-tree data at runtime, and the same
+                   facts stay in the spine below for readers without WebGL,
+                   without JS, or on a search engine. -->
+              <aside class="cv-card" id="cvCard" aria-labelledby="cvCardRole" hidden>
+                <div class="cv-head">
+                  <p class="cv-kicker">
+                    <span class="cv-kind"></span>
+                    <span class="cv-period"></span>
+                  </p>
+                  <div class="cv-nav">
+                    <button type="button" class="cv-step" data-dir="-1" aria-label="Previous stage">‹</button>
+                    <button type="button" class="cv-step" data-dir="1" aria-label="Next stage">›</button>
+                  </div>
+                </div>
+                <h3 class="cv-role" id="cvCardRole"></h3>
+                <ol class="cv-points"></ol>
+                <p class="tags cv-skills"></p>
+                <p class="cv-foot"></p>
+              </aside>
 
               <!-- A project node opens here rather than navigating away. The
                    text is filled in from projects.json by own-projects.js, so
@@ -197,6 +219,9 @@
 
             </div>
 
+            <!-- The same tree as text. Hidden once the globe is live — the
+                 card beside the tree carries these words then — and left in
+                 place for no-WebGL, no-JS and search engines. -->
             <div class="spine" id="careerSpine">
 <article class="spine-stage" data-stage="stage-1"><p class="spine-head"><span class="gr-index">01</span><span class="gr-tag">Education</span><span class="spine-period">2018 - 2021</span><button type="button" class="spine-jump" data-stage="stage-1" aria-label="Show stage 1 on the globe">On globe</button></p><h3 class="spine-role">BSc Computer Science, University of York</h3></article>
 <article class="spine-stage" data-stage="stage-2"><p class="spine-head"><span class="gr-index">02</span><span class="gr-tag">Education</span><span class="spine-period">2021 - 2022</span><button type="button" class="spine-jump" data-stage="stage-2" aria-label="Show stage 2 on the globe">On globe</button></p><h3 class="spine-role">MSc Project Management, Finance and Risk, City, University of London</h3><ul class="gr-tree"><li class="gr-twig" data-proj="0"><a href="work.html#p-04" aria-controls="projPanel" aria-expanded="false"><span class="gr-twig-num">04</span><span class="gr-twig-title">Frienture — Activity Booking Platform</span></a><span class="gr-twig-tag">iOS · Swift · AWS AppSync</span></li></ul></article>
@@ -359,6 +384,6 @@
     </div>
   </footer>
 
-    <script type="module" src="assets/js/main.js"></script>
+    <script type="module" src="assets/js/main.js?v=6e91cc0036"></script>
   </body>
 </html>

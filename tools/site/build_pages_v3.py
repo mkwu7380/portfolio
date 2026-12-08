@@ -5,7 +5,7 @@ The source file is the already-verified deployed index.html. We split it on
 its section markers and re-assemble four pages, so every project card,
 timeline entry, stack row and contact link is carried over byte-for-byte.
 """
-import json, re, os, html, sys
+import json, re, os, html, sys, hashlib
 
 # Self-contained: the source lives in this repo, and the output root can be
 # overridden so the drift guard can regenerate into a scratch directory.
@@ -241,10 +241,37 @@ CARDS.sort(key=lambda a: int(re.search(r'data-index="(\d+)"', a).group(1)))
 CARDS = [card_markup(a) for a in CARDS]
 assert len(CARDS) == 19, len(CARDS)
 
+# ------------------------------------------------------------- cache stamp
+# The stamp is a hash of every script under assets/js. It goes on the main.js
+# tag and main.js passes it to each module it imports, so changing any file
+# invalidates the whole bundle at once. Without it a browser could keep
+# globe-scene.js from an earlier deploy while running a fresh own-projects.js.
+def _js_stamp():
+    h = hashlib.sha1()
+    # Always hash the repo's own scripts, never the output root: the drift
+    # guard generates into a scratch directory that has no assets/js, and a
+    # stamp that depended on ROOT would differ on every single drift check.
+    repo = os.path.dirname(os.path.dirname(HERE))
+    js_dir = os.path.join(repo, 'assets', 'js')
+    for dirpath, _dirnames, names in os.walk(js_dir):
+        for name in sorted(n for n in names if n.endswith('.js')):
+            path = os.path.join(dirpath, name)
+            # Relative to the repo, never to ROOT: the drift guard points
+            # ROOT at a scratch dir, and a path-relative stamp would differ
+            # between the two runs while the code was identical.
+            h.update(os.path.relpath(path, repo).encode())
+            with open(path, 'rb') as fh:
+                h.update(fh.read())
+    return h.hexdigest()[:10]
+
+
+JS_STAMP = _js_stamp()
+
+
 # ---------------------------------------------------------------- shared
 def page(name, title, desc, body, extra_js=''):
     head = build_head(title, desc, name)
-    scripts = '\n    <script type="module" src="assets/js/main.js"></script>'
+    scripts = f'\n    <script type="module" src="assets/js/main.js?v={JS_STAMP}"></script>'
     if extra_js:
         scripts += '\n    ' + extra_js
     return f"""<!DOCTYPE html>
@@ -298,16 +325,17 @@ def build_home():
             <p class="kicker">01 / Career</p>
             <h2>Ten stages, one tree</h2>
             <p class="sec-sub">
-              The globe indexes the whole career: ten anchors, one per stage, and the
-              projects that came out of each. Turn it and the CV below follows — the
-              same tree the 3D draws, in words, with every project link live.
+              Ten anchors, one per stage. Pick one and the tree grows out of it:
+              the trunk is the role, every leaf cluster is a bullet from the CV,
+              every twig ends at a project. The words are written on the tree, and
+              the stage's details sit beside it.
             </p>
           </div>
 
           <div class="own-grid">
             <div class="own-globe-col">
               <div class="globe-stage" id="globeStage" tabindex="0" role="img"
-                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage; the CV below reads out that stage and the projects it produced. Drag it, or use the left and right arrow keys, to turn it."></div>
+                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage, and a tree grows out of that anchor carrying the stage in words: the role at the crown, a number on each CV bullet, a project name at each twig. Drag it, or use the left and right arrow keys, to turn it."></div>
 
               <div class="globe-fallback" id="globeFallback" hidden>
                 <p class="globe-fallback-note">
@@ -320,6 +348,27 @@ def build_home():
                 <span class="globe-key"><i></i>10 stages · 19 projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
+
+              <!-- The CV floats beside the tree that carries it. Every word
+                   here comes from branch-tree data at runtime, and the same
+                   facts stay in the spine below for readers without WebGL,
+                   without JS, or on a search engine. -->
+              <aside class="cv-card" id="cvCard" aria-labelledby="cvCardRole" hidden>
+                <div class="cv-head">
+                  <p class="cv-kicker">
+                    <span class="cv-kind"></span>
+                    <span class="cv-period"></span>
+                  </p>
+                  <div class="cv-nav">
+                    <button type="button" class="cv-step" data-dir="-1" aria-label="Previous stage">‹</button>
+                    <button type="button" class="cv-step" data-dir="1" aria-label="Next stage">›</button>
+                  </div>
+                </div>
+                <h3 class="cv-role" id="cvCardRole"></h3>
+                <ol class="cv-points"></ol>
+                <p class="tags cv-skills"></p>
+                <p class="cv-foot"></p>
+              </aside>
 
               <!-- A project node opens here rather than navigating away. The
                    text is filled in from projects.json by own-projects.js, so
@@ -346,6 +395,9 @@ def build_home():
               {NO_GLOBE_NOTE}
             </div>
 
+            <!-- The same tree as text. Hidden once the globe is live — the
+                 card beside the tree carries these words then — and left in
+                 place for no-WebGL, no-JS and search engines. -->
             <div class="spine" id="careerSpine">
 {career_spine()}
             </div>
