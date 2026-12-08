@@ -4,58 +4,59 @@
 <meta charset="UTF-8">
 <title>Michael Chun Kin Wu — Curriculum Vitae</title>
 <style>
-  @page { size: A4; margin: 14mm 14mm 12mm; }
+  @page { size: A4; margin: 11mm 12mm 10mm; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #fff; color: #16181d; }
+  html, body { background: #fff; color: #16150f; }
   body {
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 10.2pt; line-height: 1.42; color: #16181d;
+    font-size: 9.4pt; line-height: 1.33; color: #16150f;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 
   /* ---- header ---- */
-  header { border-bottom: 2px solid #16181d; padding-bottom: 9px; margin-bottom: 13px; }
-  h1 { font-size: 20pt; font-weight: 700; letter-spacing: -.4px; margin-bottom: 4px; }
-  .contact { font-size: 8.8pt; color: #3d4453; line-height: 1.55; }
-  .contact a { color: #3d4453; text-decoration: none; }
-  .contact .sep { color: #a8aebc; margin: 0 5px; }
+  header { border-bottom: 2px solid #16150f; padding-bottom: 8px; margin-bottom: 12px; }
+  header .top { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  h1 { font-size: 18pt; font-weight: 700; letter-spacing: -.4px; white-space: nowrap; }
+  .role-line { font-size: 10pt; font-weight: 600; color: #b4431f; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+  .contact { font-size: 8.2pt; color: #3d3b32; line-height: 1.55; margin-top: 4px; }
+  .contact a { color: #3d3b32; text-decoration: none; }
+  .contact .sep { color: #a8a49a; margin: 0 5px; }
 
   /* ---- section headings ---- */
   h2 {
-    font-size: 10.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: .09em;
-    color: #16181d; margin: 15px 0 7px; padding-bottom: 3px;
-    border-bottom: 1px solid #d5d9e0;
+    font-size: 9.9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+    color: #16150f; margin: 10px 0 4px; padding-bottom: 3px;
+    border-bottom: 1px solid #ddd8cc;
   }
 
-  h3 { font-size: 10.6pt; font-weight: 700; margin-bottom: 1px; }
-  h3 .role { font-weight: 400; color: #3d4453; }
-  h4 { font-size: 9.6pt; font-weight: 600; color: #3d4453; margin: 4px 0 2px; }
+  h3 { font-size: 9.9pt; font-weight: 700; margin-bottom: 1px; }
+  h3 .role { font-weight: 400; color: #3d3b32; }
 
-  .entry { margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
+  .entry { margin-bottom: 6.5px; break-inside: avoid; page-break-inside: avoid; }
   .entry:last-child { margin-bottom: 0; }
-  .meta { font-size: 8.6pt; color: #6b7280; font-style: italic; margin-bottom: 3px; }
+  .meta { font-size: 8.1pt; color: #6f6b5e; font-style: italic; margin-bottom: 3px; }
 
-  ul { margin: 4px 0 0 0; padding-left: 15px; }
-  li { margin-bottom: 2.2px; }
+  ul { margin: 3px 0 0 0; padding-left: 15px; }
+  li { margin-bottom: 1.5px; }
 
-  p { margin: 4px 0; }
+  p { margin: 3px 0; }
 
-  .skills { font-size: 9.4pt; line-height: 1.5; }
+  .skills { font-size: 8.8pt; line-height: 1.45; }
   .skills b { font-weight: 700; }
   .skills-row { margin-bottom: 2.5px; }
 
   .edu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-  .edu-row .when { font-size: 8.6pt; color: #6b7280; font-style: italic; white-space: nowrap; }
-
-  .page-break { break-before: page; page-break-before: always; }
-  .avoid { break-inside: avoid; page-break-inside: avoid; }
+  .edu-row .when { font-size: 8.5pt; color: #6f6b5e; font-style: italic; white-space: nowrap; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Michael Chun Kin Wu</h1>
+  <div class="top">
+    <h1>Michael Chun Kin Wu</h1>
+    <div class="role-line">Software Engineer</div>
+  </div>
   <div class="contact">
     <strong>Phone:</strong> 6124 2099
     <span class="sep">|</span>
@@ -70,7 +71,7 @@
 </header>
 
 <h2>Profile Summary</h2>
-<p>Mobile and software developer building native iOS apps (Swift, SwiftUI) for major Hong Kong financial and payment platforms, with working knowledge of Android (Kotlin) from aligning iOS and Android implementations, and full-stack experience in React JS and Node.js. Experienced in digital identity integration (iAM Smart OAuth), web-to-native architecture, cloud deployment and CI/CD. Leverages AI coding assistants (Claude) to accelerate development and improve code quality, and runs open-source generative image and video models on self-hosted hardware (ComfyUI, Qwen Image).</p>
+<p>Software engineer building production systems end to end — native mobile (Swift, SwiftUI), backend services and APIs, and real-time 3D on the web. Three years of professional experience delivering native iOS features for major Hong Kong financial and payment platforms, with working knowledge of Android (Kotlin) from aligning iOS and Android implementations, and full-stack experience in React JS and Node.js. Experienced in digital identity integration (iAM Smart OAuth), web-to-native architecture, cloud deployment and CI/CD. Builds multi-agent AI automation systems and runs open-source generative image and video models on self-hosted hardware (ComfyUI, Qwen Image), and uses AI coding assistants (Claude) to accelerate development and code review.</p>
 
 <h2>Professional Experience</h2>
 
@@ -122,6 +123,72 @@
   <p class="skills"><b>Skills:</b> RxSwift, XCTest</p>
 </div>
 
+<h2>Software Projects</h2>
+
+<div class="entry">
+  <h3>Personal Portfolio Site <span class="role">— static site, real-time 3D, CI/CD</span></h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Built a static portfolio site with a custom real-time 3D hero: a procedural Three.js gait rig whose stride timing, cadence and ground-contact markers are derived from the same walk-cycle parameters that drive the animation.</li>
+    <li>Interaction model is analytical, not decorative — drag to orbit, scroll to change cadence, click the rig to toggle joint-vector and force overlays.</li>
+    <li>Vendored Three.js locally so the site runs with no CDN, no build step and no network dependency; deployed to GitHub Pages by a GitHub Actions workflow.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> JavaScript, Three.js / WebGL, GLSL-free procedural geometry, HTML/CSS, GitHub Actions, GitHub Pages</p>
+</div>
+
+<div class="entry">
+  <h3>campus_api <span class="role">— Django REST API</span></h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Built a production-grade Django REST API for a university services platform covering attendance check-in and grades/transcripts, for students, teachers and administrators.</li>
+    <li>Django 5 + DRF with HS256 JWT, Celery workers and beat on Redis, PostgreSQL, gunicorn and whitenoise — Kubernetes-ready from day one, with ingress-nginx, cert-manager, HPA and separate web/worker/beat pods.</li>
+    <li>Swagger and ReDoc via drf-spectacular, Sentry error tracking, structured JSON logs, health/readiness probes, migrations and a full local dev-up script.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Python 3.11, Django 5, Django REST Framework, Celery, Redis, PostgreSQL, Kubernetes, drf-spectacular, Sentry, pytest</p>
+</div>
+
+<div class="entry">
+  <h3>TaskFlow <span class="role">— full-stack task management</span></h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Delivered a task-management web application on an npm-workspaces monorepo: Vite + React client, Node.js / Express API server, PostgreSQL 16 for data.</li>
+    <li>JWT authentication with short-lived access tokens and rotating refresh tokens, plus a dedicated test database and a Knex migration path.</li>
+    <li>Concurrent dev servers, environment-driven configuration for local and CI, and a Jest / React Testing Library / Supertest test layer.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> React 18, React Router, Node.js, Express, PostgreSQL, Knex, JWT, Vite, Jest, Supertest</p>
+</div>
+
+<div class="entry">
+  <h3>CFA Revise <span class="role">— React quiz application</span></h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Built a React + Vite quiz application for revising CFA Level I style multiple-choice questions — 83 original questions across all 10 topic areas, mapped to real Learning Outcome Statement topics.</li>
+    <li>Quiz → Results → Review flow with instant correct/incorrect feedback and a written explanation per question.</li>
+    <li>Score breakdown by topic plus a cumulative missed-questions list persisted in the browser; revision scheduling designed against evidence on active recall and spaced repetition.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> React, Vite, state management, browser persistence, evidence-based revision design</p>
+</div>
+
+<div class="entry">
+  <h3>Jawline Lab <span class="role">— interactive 3D on the web</span></h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Built an interactive Three.js model with procedural head, neck and body geometry driven by five sliders, each with live measurement readouts.</li>
+    <li>Four evidence-based exercises with animation — chin tuck, SCM stretch, doorway chest pull, wall slide with scapular squeeze — with a research file citing the evidence base, sample sizes and limitations.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Three.js, procedural geometry, interaction design, technical writing, evidence research</p>
+</div>
+
+<div class="entry">
+  <h3>ES Day Trading &amp; Swing Signal System</h3>
+  <div class="meta">2026</div>
+  <ul>
+    <li>Built rule-based signal engines for US index futures connected to Interactive Brokers, with risk rules ahead of signal hunting: EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, fixed stop-loss and take-profit, session-window filtering.</li>
+    <li>IBKR connector for live and paper trading, a backtest harness, nightly market-data collection, and a separate swing-signal engine with macro filters and an outbox delivery path.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Python, IBKR API, EMA / RSI / MACD, backtesting, risk management, scheduled data collection</p>
+</div>
+
 <h2>Personal Projects</h2>
 
 <div class="entry">
@@ -160,24 +227,26 @@
 <h2>Technical Skills</h2>
 <div class="skills">
   <div class="skills-row"><b>Languages:</b> Swift, Kotlin, Java, JavaScript, Python, Shell</div>
-  <div class="skills-row"><b>Mobile:</b> iOS (SwiftUI, UIKit), Android (Kotlin, working knowledge), React Native, KMM, iAM Smart OAuth 2.0</div>
-  <div class="skills-row"><b>Web:</b> React JS, Node.js, RESTful APIs, PostgreSQL</div>
-  <div class="skills-row"><b>AI &amp; Automation:</b> LLM/AI agent integration, self-hosted generative AI (ComfyUI, Qwen Image, open-source diffusion models), OAuth &amp; API auth, workflow automation, production monitoring</div>
-  <div class="skills-row"><b>Tools &amp; Platforms:</b> AWS, Jenkins, Fastlane, Jira, Claude (AI Coding Assistant)</div>
-  <div class="skills-row"><b>CI/CD:</b> Jenkins, Fastlane, cloud deployment pipelines (AWS), automated testing &amp; linting workflows</div>
+  <div class="skills-row"><b>Mobile:</b> iOS (SwiftUI, UIKit), watchOS, HealthKit, Core Motion, Android (Kotlin, working knowledge), React Native, KMM, iAM Smart OAuth 2.0</div>
+  <div class="skills-row"><b>Web &amp; Backend:</b> React JS, Node.js, Express, Django / DRF, RESTful APIs, PostgreSQL, Celery, Redis, Kubernetes</div>
+  <div class="skills-row"><b>Real-time 3D:</b> Three.js, WebGL, procedural geometry, ES modules, offline-first vendoring</div>
+  <div class="skills-row"><b>AI &amp; Automation:</b> LLM/AI agent integration, multi-agent routing, self-hosted generative AI (ComfyUI, Qwen Image, open-source diffusion models), OAuth &amp; API auth, workflow automation, production monitoring</div>
+  <div class="skills-row"><b>Data &amp; Quant:</b> IBKR API, EMA / RSI / MACD, backtesting, index data analysis, unit-tested quantitative logic</div>
+  <div class="skills-row"><b>Tools &amp; Platforms:</b> AWS, Jenkins, Fastlane, Jira, Playwright, Git, GitHub Actions, Claude (AI Coding Assistant)</div>
+  <div class="skills-row"><b>CI/CD:</b> Jenkins, Fastlane, cloud deployment pipelines (AWS), GitHub Pages workflows, automated testing &amp; linting workflows</div>
   <div class="skills-row"><b>Certifications:</b> AWS Cloud Foundations, React</div>
 </div>
 
 <h2>Education</h2>
 <div class="entry">
   <div class="edu-row">
-    <div><h3>BSc Computer Science</h3><div style="font-size:9.4pt;color:#3d4453;">University of York</div></div>
+    <div><h3>BSc Computer Science</h3><div style="font-size:9.2pt;color:#3d3b32;">University of York</div></div>
     <div class="when">2018 – 2021</div>
   </div>
 </div>
 <div class="entry">
   <div class="edu-row">
-    <div><h3>MSc Project Management, Finance and Risk</h3><div style="font-size:9.4pt;color:#3d4453;">City, University of London</div></div>
+    <div><h3>MSc Project Management, Finance and Risk</h3><div style="font-size:9.2pt;color:#3d3b32;">City, University of London</div></div>
     <div class="when">2021 – 2022</div>
   </div>
 </div>

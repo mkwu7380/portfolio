@@ -6,52 +6,73 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     width: 1200px; height: 630px; overflow: hidden;
-    background: #0a0c10; color: #e8ecf4;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #f7f5f0; color: #16150f;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     position: relative;
     display: flex; flex-direction: column; justify-content: center;
-    padding: 0 90px;
+    padding: 0 84px;
   }
-  .glow {
-    position: absolute; top: -300px; right: -120px; width: 820px; height: 700px;
-    background: radial-gradient(ellipse at center, rgba(74,222,128,.22), rgba(96,165,250,.11) 45%, transparent 70%);
-    filter: blur(14px);
-  }
+  /* faint technical grid, matching the site's hero */
   .grid {
     position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
-    background-size: 60px 60px;
+      linear-gradient(rgba(22,21,15,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,21,15,.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+  .frame {
+    position: absolute; inset: 26px;
+    border: 1px solid #ddd8cc;
   }
   .content { position: relative; z-index: 2; }
-  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
-  .mark {
-    width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
-    background: linear-gradient(135deg, #4ade80, #14b8a6);
-    color: #04140a; font-size: 20px; font-weight: 800;
-    box-shadow: 0 8px 28px rgba(74,222,128,.3);
+
+  .eyebrow {
+    display: flex; align-items: baseline; gap: 14px;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 17px; letter-spacing: .12em; text-transform: uppercase;
+    color: #6f6b5e; margin-bottom: 26px;
   }
-  .brand span { font-size: 21px; font-weight: 700; letter-spacing: -.02em; color: #9aa5b8; }
-  h1 { font-size: 76px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-bottom: 18px; }
+  .eyebrow b { color: #b4431f; font-weight: 600; }
+
+  h1 {
+    font-family: "Newsreader", Georgia, "Times New Roman", serif;
+    font-size: 82px; font-weight: 500; line-height: 1.02; letter-spacing: -.025em;
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: #b4431f; }
+
   .role {
-    font-size: 40px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 28px;
-    background: linear-gradient(100deg, #4ade80, #60a5fa 60%, #a78bfa);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 21px; letter-spacing: .1em; text-transform: uppercase;
+    color: #3d3b32; margin-bottom: 26px;
   }
-  .lede { font-size: 24px; color: #9aa5b8; max-width: 860px; line-height: 1.45; }
-  .rule { width: 88px; height: 5px; border-radius: 3px; background: #4ade80; margin-top: 40px; }
+  .rule { width: 84px; height: 3px; background: #b4431f; margin-bottom: 26px; }
+
+  .lede {
+    font-size: 25px; color: #3d3b32; max-width: 880px; line-height: 1.42;
+  }
+  .chips { display: flex; gap: 10px; margin-top: 30px; }
+  .chip {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 15px; letter-spacing: .06em; text-transform: uppercase;
+    color: #3d3b32; border: 1px solid #c9c3b4; padding: 7px 13px;
+  }
 </style>
 </head>
 <body>
   <div class="grid"></div>
-  <div class="glow"></div>
+  <div class="frame"></div>
   <div class="content">
-    <div class="brand"><div class="mark">MK</div><span>Michael Chun Kin Wu</span></div>
-    <h1>iOS &amp; Mobile<br>Engineer</h1>
-    <div class="role">Swift · watchOS · AI Automation</div>
-    <p class="lede">Native iOS and watchOS apps for Hong Kong's financial platforms, plus a multi-agent AI system and self-hosted generative image and video pipelines.</p>
+    <div class="eyebrow"><b>Michael Chun Kin Wu</b> <span>Hong Kong</span></div>
+    <h1>Software <em>Engineer</em></h1>
     <div class="rule"></div>
+    <p class="lede">Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.</p>
+    <div class="chips">
+      <span class="chip">Swift</span>
+      <span class="chip">Backend</span>
+      <span class="chip">AI Automation</span>
+      <span class="chip">Three.js</span>
+    </div>
   </div>
 </body>
 </html>
