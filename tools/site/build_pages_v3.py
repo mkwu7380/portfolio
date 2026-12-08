@@ -248,6 +248,27 @@ def page(name, title, desc, body, extra_js=''):
 </html>
 """
 
+
+NO_GLOBE_NOTE = """<script>
+  // Module scripts do not run at all from file://, and a WebGL
+  // failure is only discovered once the globe has tried to
+  // build. If nothing has taken the canvas over, say what is
+  // missing rather than leaving an empty column. own-projects.js
+  // marks the stage .is-live as soon as a scene exists.
+  setTimeout(function () {
+    var stage = document.getElementById('globeStage');
+    var note = document.getElementById('globeFallback');
+    if (!stage || !note || stage.classList.contains('is-live')) return;
+    stage.hidden = true;
+    note.hidden = false;
+    var grid = stage.closest('.own-grid');
+    if (grid) grid.classList.add('is-flat');
+    var hint = document.querySelector('.globe-hint');
+    if (hint) hint.hidden = true;
+  }, 2000);
+</script>
+"""
+
 # ================================================================ HOME
 def build_home():
     feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in {'01', '02', '03'}]
@@ -283,6 +304,7 @@ def build_home():
                 <span class="globe-key"><i></i>10 stages · 19 projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
+              {NO_GLOBE_NOTE}
             </div>
 
             <div class="spine" id="careerSpine">

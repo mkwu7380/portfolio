@@ -212,6 +212,11 @@ export async function initOwnProjects() {
   }
 
   if (fallback) fallback.hidden = true;
+  // Undo the "no globe here" state in case the inline watchdog fired while
+  // the module was still loading — a slow start is not a broken one.
+  stage.hidden = false;
+  const grid = spine.closest('.own-grid');
+  if (grid) grid.classList.remove('is-flat');
   stage.classList.add('is-live');
   // With a live globe the canvas is the control: it can take focus and the
   // arrow keys. Without one the spine is just reading matter.

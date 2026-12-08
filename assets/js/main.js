@@ -12,6 +12,10 @@ import { initSimulator } from './simulator.js';
 import { initFitForm } from './fit-form.js';
 import { initOwnProjects } from './own-projects.js';
 
+// Tells the inline head watchdog that the real script arrived, so it does
+// not strip the .js opt-in and re-show content that was about to animate in.
+window.__mkBooted = true;
+
 const page = document.body.dataset.page || 'index';
 
 /* ------------------------------------------------------------------ nav */

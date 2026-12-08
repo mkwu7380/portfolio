@@ -22,7 +22,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 
-<script>document.documentElement.classList.add('js');</script>
+<script>
+  /* Opt into the scripted presentation before the body exists, so nothing
+     flashes un-revealed. But the module that does the revealing can fail to
+     run — file:// blocks module scripts, an extension can block one, a
+     deploy can lose one — and then .reveal would hold the whole page at
+     opacity 0. So the opt-in expires unless main.js checks in. */
+  document.documentElement.classList.add('js');
+  setTimeout(function () {
+    if (window.__mkBooted) return;
+    document.documentElement.classList.remove('js');
+  }, 1500);
+</script>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2316150f'/><text x='50' y='68' font-family='Georgia,serif' font-size='52' fill='%23f7f5f0' text-anchor='middle'>M</text></svg>">
 </head>
