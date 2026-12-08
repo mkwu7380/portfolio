@@ -966,3 +966,14 @@ html.pt-boot body::after {
 @media (max-width: 860px) {
   .workspace > .filters { padding: 14px 13px 18px; }
 }
+
+/* On a phone card the value runs to the right edge and the absolutely
+   positioned chip lands on top of it; let it sit under the value instead. */
+@media (max-width: 620px) {
+  .contact-copy {
+    position: static;
+    display: inline-block;
+    margin-top: 12px;
+  }
+  .contact-link { padding-right: 0; }
+}
