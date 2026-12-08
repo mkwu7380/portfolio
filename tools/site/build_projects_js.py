@@ -22,12 +22,13 @@ from siteutil import data_dir_in, data_dir_out, write_text_if_changed  # noqa: E
 
 BANNER = """// GENERATED FILE -- do not edit.
 //
-// Source: assets/js/data/projects.json, assets/js/data/categories.json
+// Source: assets/js/data/projects.json, assets/js/data/categories.json,
+//         assets/js/data/platforms.json
 // Regenerate: python3 tools/site/build_projects_js.py
 //
 // One entry per project.
-// i = index, t = title, tag = short stack line, l = lede,
-// b = bullets, g = tech tags, c = category keys.
+// i = index, t = title, tag = short stack line, p = platforms it runs on,
+// l = lede, b = bullets, g = tech tags, c = category keys.
 """
 
 
@@ -69,15 +70,19 @@ def main():
         projects = json.load(fh)
     with open(os.path.join(src, 'categories.json'), encoding='utf-8') as fh:
         categories = json.load(fh)
+    with open(os.path.join(src, 'platforms.json'), encoding='utf-8') as fh:
+        platforms = json.load(fh)
 
     if not isinstance(projects, list) or not projects:
         raise SystemExit('projects.json must be a non-empty list')
     if not isinstance(categories, list) or not categories:
         raise SystemExit('categories.json must be a non-empty list')
+    if not isinstance(platforms, list) or not platforms:
+        raise SystemExit('platforms.json must be a non-empty list')
 
     # Every project needs the fields the site reads; a missing one would show
     # up as "undefined" in the UI, so it fails the build instead.
-    required = ('i', 't', 'tag', 'l', 'b', 'g', 'c')
+    required = ('i', 't', 'tag', 'p', 'l', 'b', 'g', 'c')
     for p in projects:
         missing = [k for k in required if k not in p]
         if missing:
@@ -90,11 +95,24 @@ def main():
             raise SystemExit('project %s uses unknown categories: %s'
                              % (p['i'], ', '.join(unknown)))
 
+    # A project with no platform, or one that names a platform the site has
+    # no label for, would render a blank chip — refuse it.
+    known_plat = {x['key'] for x in platforms}
+    for p in projects:
+        if not p['p']:
+            raise SystemExit('project %s lists no platform' % p['i'])
+        unknown = [x for x in p['p'] if x not in known_plat]
+        if unknown:
+            raise SystemExit('project %s uses unknown platforms: %s'
+                             % (p['i'], ', '.join(unknown)))
+
     out = []
     out.append(BANNER)
     out.append('export const PROJECTS = ' + js_literal(projects) + ';')
     out.append('')
     out.append('export const CATEGORIES = ' + js_literal(categories) + ';')
+    out.append('')
+    out.append('export const PLATFORMS = ' + js_literal(platforms) + ';')
     out.append('')
     out.append("""// Distinct tech tags across every project, with the projects that use them.
 // The sort lives here so it uses `localeCompare`, matching the ordering the

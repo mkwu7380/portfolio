@@ -1,8 +1,8 @@
 [
   {
     "key": "mobile",
-    "label": "Mobile",
-    "blurb": "Native iOS and watchOS in production"
+    "label": "iOS",
+    "blurb": "Native iOS apps in production"
   },
   {
     "key": "ai",
@@ -12,7 +12,7 @@
   {
     "key": "web",
     "label": "Web",
-    "blurb": "Full-stack apps and backend APIs"
+    "blurb": "Sites, web apps and backend APIs"
   },
   {
     "key": "3d",

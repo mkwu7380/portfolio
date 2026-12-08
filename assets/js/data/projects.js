@@ -1,17 +1,21 @@
 // GENERATED FILE -- do not edit.
 //
-// Source: assets/js/data/projects.json, assets/js/data/categories.json
+// Source: assets/js/data/projects.json, assets/js/data/categories.json,
+//         assets/js/data/platforms.json
 // Regenerate: python3 tools/site/build_projects_js.py
 //
 // One entry per project.
-// i = index, t = title, tag = short stack line, l = lede,
-// b = bullets, g = tech tags, c = category keys.
+// i = index, t = title, tag = short stack line, p = platforms it runs on,
+// l = lede, b = bullets, g = tech tags, c = category keys.
 
 export const PROJECTS = [
   {
     "i": "01",
     "t": "StepFlow — Gait & Activity App",
     "tag": "iOS · SwiftUI · HealthKit",
+    "p": [
+      "ios"
+    ],
     "l": "A walking-quality tracker for iPhone and Apple Watch. Reads real HealthKit and Core Motion data, scores each gait on symmetry and impact, and turns it into a report a doctor can read.",
     "b": [
       "Native SwiftUI app backed by HealthKit and Core Motion, with a 425-commit history.",
@@ -34,6 +38,9 @@ export const PROJECTS = [
     "i": "02",
     "t": "Job Application Pipeline",
     "tag": "Python · Automation",
+    "p": [
+      "automation"
+    ],
     "l": "A Python pipeline that scans job sources and ATS APIs on a schedule, scores and tailors each application, then hands it to me for approval — nothing is submitted unattended.",
     "b": [
       "Scans roughly 12,000 listings per run, filtered by rule-based and LLM scoring.",
@@ -57,6 +64,9 @@ export const PROJECTS = [
     "i": "03",
     "t": "MK AI Group — 5-agent routing system",
     "tag": "Python · Multi-agent",
+    "p": [
+      "automation"
+    ],
     "l": "A self-hosted multi-agent platform where a router dispatches specialist work to dedicated profiles, each with isolated tools, memory and skills.",
     "b": [
       "Claw — router and personal assistant; Coding Bot — Swift, watchOS, mobile; Company Bot — operations and business automation; Kai — IBKR and index futures; Sports Bot — volleyball and training science.",
@@ -79,6 +89,10 @@ export const PROJECTS = [
     "i": "04",
     "t": "Frienture — Activity Booking Platform",
     "tag": "iOS · Swift · AWS AppSync",
+    "p": [
+      "ios",
+      "web"
+    ],
     "l": "A multi-platform activity and experience-booking product I built and shipped as a solo founder — native iOS app plus the web front end behind it.",
     "b": [
       "Native iOS client in Swift/UIKit with a reusable component layer: styled inputs, CTAs, category tags, search and annotated map views.",
@@ -101,6 +115,9 @@ export const PROJECTS = [
     "i": "05",
     "t": "Generative Image & Video Pipeline",
     "tag": "Python · Self-hosted GPU",
+    "p": [
+      "automation"
+    ],
     "l": "Open-source image models running through ComfyUI on a local GPU machine, wrapped in Python and driven by scheduled jobs — not a paid cloud API.",
     "b": [
       "Python wrapper turns exported ComfyUI workflows into reusable templates with named placeholders — prompt, seed, steps, input image.",
@@ -122,6 +139,9 @@ export const PROJECTS = [
     "i": "06",
     "t": "1-on-1 AI Setup Service",
     "tag": "Product · Service",
+    "p": [
+      "automation"
+    ],
     "l": "A productised consulting offer: 90 minutes, in Cantonese, one workflow at a time — leaving the client with a working setup instead of a subscription.",
     "b": [
       "Fixed scope, fixed price, no lock-in — HK$880 per session covering setup and the first working workflow.",
@@ -142,6 +162,9 @@ export const PROJECTS = [
     "i": "07",
     "t": "Jellyfish — AI Short Drama Studio",
     "tag": "AI video · OSS",
+    "p": [
+      "automation"
+    ],
     "l": "An open-source studio for AI-generated vertical short dramas, which I set up and extended locally as the production stack for my own drama series.",
     "b": [
       "Covers the full path: script → smart storyboarding → character, scene and prop consistency → video generation → editing → export.",
@@ -162,6 +185,9 @@ export const PROJECTS = [
     "i": "08",
     "t": "《未拆封》Unsealed — short-drama series",
     "tag": "Creative · Writing",
+    "p": [
+      "content"
+    ],
     "l": "An original Hong Kong-style vertical short-drama series I wrote and produce: 20 episodes of 60–90 seconds, in 9:16.",
     "b": [
       "Authored the series bible and per-episode shotlists — a 23-file production set covering the full 20-episode arc.",
@@ -182,6 +208,9 @@ export const PROJECTS = [
     "i": "09",
     "t": "campus_api",
     "tag": "Django · REST",
+    "p": [
+      "web"
+    ],
     "l": "A Django + Django REST Framework backend for a campus services platform — the JWT auth, async task queue and deployment setup done properly.",
     "b": [
       "JWT authentication with HS256 signing, Celery workers and beat on Redis, PostgreSQL, gunicorn and whitenoise — Kubernetes-ready from day one.",
@@ -204,6 +233,9 @@ export const PROJECTS = [
     "i": "10",
     "t": "TaskFlow",
     "tag": "React · Node",
+    "p": [
+      "web"
+    ],
     "l": "A full-stack task management application — React front end, Node backend, PostgreSQL — with JWT auth and a monorepo layout.",
     "b": [
       "npm-workspaces monorepo: Vite React client, Node.js API server, PostgreSQL 16 for data.",
@@ -225,6 +257,9 @@ export const PROJECTS = [
     "i": "11",
     "t": "Instagram Auto-Reply & Research",
     "tag": "Meta Graph API",
+    "p": [
+      "automation"
+    ],
     "l": "An Instagram automation service: keyword-triggered comment replies on the official Meta API, plus a competitor and reel research pipeline.",
     "b": [
       "Uses Instagram API with Instagram Login — no Facebook Page coupling — with webhook subscription on the comments field.",
@@ -245,6 +280,9 @@ export const PROJECTS = [
     "i": "12",
     "t": "ES Day Trading & Swing Signal System",
     "tag": "Python · IBKR",
+    "p": [
+      "automation"
+    ],
     "l": "Rule-based signal engines for US index futures, connected to Interactive Brokers — risk rules first, signal-hunting second.",
     "b": [
       "EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, with fixed stop-loss and take-profit and session-window filtering.",
@@ -266,6 +304,9 @@ export const PROJECTS = [
     "i": "13",
     "t": "Finance Research Scripts",
     "tag": "Python · Quant research",
+    "p": [
+      "automation"
+    ],
     "l": "Quantitative studies on index investing, executed as reproducible scripts with testable logic.",
     "b": [
       "DCA versus dip-buying comparison and drawdown-recovery modelling over real index data.",
@@ -286,6 +327,9 @@ export const PROJECTS = [
     "i": "14",
     "t": "Jawline Lab",
     "tag": "3D · Three.js",
+    "p": [
+      "web"
+    ],
     "l": "An interactive 3D model for understanding how head position, jaw angle and body fat affect the jawline — plus the exercises that address it.",
     "b": [
       "Procedural head, neck and body geometry driven by five sliders, with measurement readouts.",
@@ -306,6 +350,9 @@ export const PROJECTS = [
     "i": "15",
     "t": "Leg Shape 3D Adjuster",
     "tag": "3D · Three.js",
+    "p": [
+      "web"
+    ],
     "l": "An offline-capable Three.js tool for exploring leg shape and training load, built on a CC0 base mesh.",
     "b": [
       "Local vendored Three.js build — runs with no network and no npm dependency.",
@@ -326,6 +373,9 @@ export const PROJECTS = [
     "i": "16",
     "t": "Voice & Avatar Studio",
     "tag": "Avatar · Local AI",
+    "p": [
+      "automation"
+    ],
     "l": "Local voice cloning, dubbing and talking-avatar rendering — plus upstream contributions to the open-source tools I build on.",
     "b": [
       "Run an open-source voice studio locally for cloning, design, dubbing and transcription, with heavy model runtimes on my own machine rather than a paid API.",
@@ -348,6 +398,9 @@ export const PROJECTS = [
     "i": "17",
     "t": "EveryCompanyClaw — Automation Business Site",
     "tag": "Web · Business",
+    "p": [
+      "web"
+    ],
     "l": "A marketing and product site for an AI automation consultancy, with lead-capture landing pages per product.",
     "b": [
       "Services, products, portfolio, payments, terms and privacy pages, plus social-post and Product Hunt launch assets.",
@@ -368,6 +421,9 @@ export const PROJECTS = [
     "i": "18",
     "t": "Volleyball Coaching Assets",
     "tag": "Sports science",
+    "p": [
+      "content"
+    ],
     "l": "Periodised training prescriptions and coaching content for volleyball, produced with a dedicated sports agent.",
     "b": [
       "Written prescriptions for shoulder prehab and neck posture programmes, tracked in dated programme folders.",
@@ -386,6 +442,9 @@ export const PROJECTS = [
     "i": "19",
     "t": "CFA Revise",
     "tag": "React · Education",
+    "p": [
+      "web"
+    ],
     "l": "A React + Vite quiz app for revising CFA Level I style multiple-choice questions — 83 original questions across all 10 topic areas.",
     "b": [
       "Quiz → Results → Review flow with instant correct/incorrect feedback and an explanation per question.",
@@ -407,8 +466,8 @@ export const PROJECTS = [
 export const CATEGORIES = [
   {
     "key": "mobile",
-    "label": "Mobile",
-    "blurb": "Native iOS and watchOS in production"
+    "label": "iOS",
+    "blurb": "Native iOS apps in production"
   },
   {
     "key": "ai",
@@ -418,7 +477,7 @@ export const CATEGORIES = [
   {
     "key": "web",
     "label": "Web",
-    "blurb": "Full-stack apps and backend APIs"
+    "blurb": "Sites, web apps and backend APIs"
   },
   {
     "key": "3d",
@@ -434,6 +493,29 @@ export const CATEGORIES = [
     "key": "sports",
     "label": "Sports",
     "blurb": "Coaching assets and training programming"
+  }
+];
+
+export const PLATFORMS = [
+  {
+    "key": "ios",
+    "label": "Native iOS",
+    "blurb": "Swift, SwiftUI and UIKit apps shipped to the App Store"
+  },
+  {
+    "key": "web",
+    "label": "Web",
+    "blurb": "Sites, web apps and browser-side 3D"
+  },
+  {
+    "key": "automation",
+    "label": "Automation",
+    "blurb": "Backend services, pipelines and scheduled jobs"
+  },
+  {
+    "key": "content",
+    "label": "Content",
+    "blurb": "Written and produced material, not code"
   }
 ];
 

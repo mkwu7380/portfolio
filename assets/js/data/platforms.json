@@ -1,0 +1,22 @@
+[
+  {
+    "key": "ios",
+    "label": "Native iOS",
+    "blurb": "Swift, SwiftUI and UIKit apps shipped to the App Store"
+  },
+  {
+    "key": "web",
+    "label": "Web",
+    "blurb": "Sites, web apps and browser-side 3D"
+  },
+  {
+    "key": "automation",
+    "label": "Automation",
+    "blurb": "Backend services, pipelines and scheduled jobs"
+  },
+  {
+    "key": "content",
+    "label": "Content",
+    "blurb": "Written and produced material, not code"
+  }
+]

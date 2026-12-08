@@ -17,7 +17,7 @@
  * one city or invent offices that never existed.
  */
 
-import { PROJECTS, CATEGORIES as projectCategories } from './data/projects.js';
+import { PROJECTS, CATEGORIES as projectCategories, PLATFORMS as projectPlatforms } from './data/projects.js';
 import { STAGES, nodesForStage } from './data/branch-tree.js';
 
 /** The projects under a stage, in the order the tree draws its twigs. */
@@ -121,6 +121,7 @@ export async function initOwnProjects() {
     num: panel.querySelector('.pp-num'),
     cat: panel.querySelector('.pp-cat'),
     title: panel.querySelector('.pp-title'),
+    plat: panel.querySelector('.pp-plat'),
     tag: panel.querySelector('.pp-tag'),
     lede: panel.querySelector('.pp-lede'),
     points: panel.querySelector('.pp-points'),
@@ -134,12 +135,22 @@ export async function initOwnProjects() {
 
   const CAT_LABEL = {};
   (projectCategories || []).forEach((c) => { CAT_LABEL[c.key] = c.label; });
+  const PLAT_LABEL = {};
+  (projectPlatforms || []).forEach((x) => { PLAT_LABEL[x.key] = x.label; });
 
   function fillPanel(p) {
     if (!pEl || !p) return;
     pEl.num.textContent = 'p-' + p.i;
     pEl.cat.textContent = (p.c || []).map((k) => CAT_LABEL[k] || k).join(' · ');
     pEl.title.textContent = p.t;
+    if (pEl.plat) {
+      pEl.plat.textContent = '';
+      (p.p || []).forEach((k) => {
+        const s = document.createElement('span');
+        s.textContent = PLAT_LABEL[k] || k;
+        pEl.plat.appendChild(s);
+      });
+    }
     pEl.tag.textContent = p.tag || '';
     pEl.lede.textContent = p.l || '';
     pEl.points.textContent = '';

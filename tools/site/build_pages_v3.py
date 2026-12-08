@@ -141,6 +141,8 @@ DATA = os.path.join(os.path.abspath(os.path.join(HERE, '..', '..')), 'assets', '
 TREE = json.load(open(os.path.join(DATA, 'branch-tree.json'), encoding='utf-8'))
 CATALOGUE = json.load(open(os.path.join(DATA, 'projects.json'), encoding='utf-8'))
 CAT_BY_ID = {p['i']: p for p in CATALOGUE}
+PLATFORMS = json.load(open(os.path.join(DATA, 'platforms.json'), encoding='utf-8'))
+PLAT_LABEL = {x['key']: x['label'] for x in PLATFORMS}
 
 KIND_LABEL = {
     'education': 'Education',
@@ -219,6 +221,19 @@ def card_markup(article):
     a = a.replace('<article class="card', f'<article id="p-{idx}" class="card', 1)
     a = a.replace('data-index="%s"' % idx, 'data-index="%s" data-title="%s"' % (
         idx, html.escape(title, quote=True)), 1)
+
+    # Which platform a project runs on is catalogue data, not something the
+    # card author should have to remember twice: the chips are rendered here
+    # from projects.json, right under the stack line. The parity check below
+    # reads them back out of the built page.
+    plats = ''.join('<span class="card-plat">%s</span>'
+                    % html.escape(PLAT_LABEL[k], quote=False)
+                    for k in CAT_BY_ID[idx].get('p', []))
+    if plats:
+        a, n = re.subn(r'(<span class="card-tag">.*?</span>)',
+                       lambda m: m.group(1) + '<span class="card-plats">' + plats + '</span>',
+                       a, count=1, flags=re.S)
+        assert n == 1, 'p-%s has no card-tag to hang platforms on' % idx
     return a
 
 CARDS = re.findall(r'<article class="card.*?</article>', PROJECTS, re.S)
@@ -320,6 +335,7 @@ def build_home():
                   <span class="pp-cat"></span>
                 </p>
                 <h3 class="pp-title" id="projPanelTitle"></h3>
+                <p class="pp-plat"></p>
                 <p class="pp-tag"></p>
                 <p class="pp-lede"></p>
                 <ul class="pp-points"></ul>
@@ -346,7 +362,7 @@ def build_home():
         <div class="wrap">
           <div class="hero-grid">
             <div class="hero-copy">
-              <div class="eyebrow"><span class="mark"></span>Hong Kong · Available for senior mobile &amp; backend roles</div>
+              <div class="eyebrow"><span class="mark"></span>Hong Kong · Available for senior iOS &amp; web roles</div>
 
               <h1 class="hero-title">
                 <span class="line">Michael</span>
@@ -354,15 +370,15 @@ def build_home():
               </h1>
 
               <div class="hero-role">Software Engineer</div>
-              <div class="hero-focus">Native mobile · Backend services · AI automation · Real-time 3D</div>
+              <div class="hero-focus">Native iOS · Web · Backend services · AI automation</div>
             </div>
 
             <div class="hero-aside">
               <p class="hero-lede">
                 I write software that ships to production and stays there. Most of my
-                work is native <b>iOS and watchOS</b> for banks and payment platforms —
+                work is native <b>iOS and web</b> for banks and payment platforms —
                 and the same years cover <b>backend services</b>, <b>AI automation</b>
-                and <b>real-time 3D</b> on the web.
+                and <b>real-time 3D</b> in the browser.
               </p>
 
               <div class="hero-actions">
@@ -415,14 +431,14 @@ def build_home():
           <div class="focus-grid">
             <a class="focus-item" href="work.html?cat=mobile">
               <span class="focus-num">01</span>
-              <h3>Native mobile</h3>
-              <p>SwiftUI, UIKit and HealthKit apps in the App Store, with watchOS companions sharing one framework.</p>
-              <span class="focus-go">See mobile work <span class="arr">→</span></span>
+              <h3>Native iOS</h3>
+              <p>SwiftUI, UIKit and HealthKit apps in the App Store — iPhone and Apple Watch shipping from one codebase.</p>
+              <span class="focus-go">See iOS work <span class="arr">→</span></span>
             </a>
             <a class="focus-item" href="work.html?cat=web">
               <span class="focus-num">02</span>
-              <h3>Backend &amp; APIs</h3>
-              <p>Django, Node and Postgres services with auth, queues, containers and real deployment pipelines.</p>
+              <h3>Web &amp; APIs</h3>
+              <p>React and vanilla front ends over Django, Node and Postgres — auth, queues, containers and real deploys.</p>
               <span class="focus-go">See web work <span class="arr">→</span></span>
             </a>
             <a class="focus-item" href="work.html?cat=ai">
@@ -445,7 +461,7 @@ def build_home():
       <section class="cta-band">
         <div class="wrap cta-inner">
           <div class="cta-copy">
-            <h2 class="cta-title">Looking for a mobile or backend engineer in Hong Kong?</h2>
+            <h2 class="cta-title">Looking for a native iOS or web engineer in Hong Kong?</h2>
             <p class="cta-text">I am open to Senior and Staff roles, with a preference for Mobile Core and Account &amp; Risk work. I read every message that comes in.</p>
           </div>
           <div class="cta-actions">
@@ -455,7 +471,7 @@ def build_home():
         </div>
       </section>"""
     return page('index.html', 'Michael Chun Kin Wu — Software Engineer',
-                'Michael Chun Kin Wu is a software engineer in Hong Kong. Native iOS and watchOS in production, plus backend services, AI automation and real-time 3D on the web.',
+                'Michael Chun Kin Wu is a software engineer in Hong Kong. Native iOS and web in production, plus backend services, AI automation and real-time 3D.',
                 body)
 
 # ================================================================ ABOUT
@@ -522,7 +538,7 @@ def build_work():
         </div>
       </section>"""
     return page('work.html', 'Work — Michael Chun Kin Wu, Software Engineer',
-                'Nineteen shipped projects across native mobile, backend services, AI automation, real-time 3D, finance tooling and sports coaching. Filterable and searchable.',
+                'Nineteen shipped projects across native iOS, web, backend services, AI automation, real-time 3D, finance tooling and sports coaching. Filterable and searchable.',
                 body)
 
 # ================================================================ ABOUT
@@ -577,8 +593,8 @@ def build_about():
       <section class="page-head">
         <div class="wrap">
           <p class="kicker">About</p>
-          <h1 class="page-title">Engineer first, iOS specialist second</h1>
-          <p class="page-lede">Three years across fintech and client teams, now working across mobile, backend, AI automation and real-time 3D. Here is the path, the stack, and how the agent system routes work.</p>
+          <h1 class="page-title">Engineer first, iOS and web second</h1>
+          <p class="page-lede">Three years across fintech and client teams, now working across native iOS, web, backend, AI automation and real-time 3D. Here is the path, the stack, and how the agent system routes work.</p>
         </div>
       </section>
 
@@ -711,7 +727,7 @@ def build_contact():
         <div class="wrap">
           <p class="kicker">Contact</p>
           <h1 class="page-title">Let us talk</h1>
-          <p class="page-lede">Open to Senior and Staff mobile or backend roles in Hong Kong, with a preference for Mobile Core and Account &amp; Risk work. No sponsorship required.</p>
+          <p class="page-lede">Open to Senior and Staff native iOS or web roles in Hong Kong, with a preference for Mobile Core and Account &amp; Risk work. No sponsorship required.</p>
         </div>
       </section>
 
@@ -816,7 +832,7 @@ def build_contact():
         </div>
       </section>"""
     return page('contact.html', 'Contact — Michael Chun Kin Wu, Software Engineer',
-                'Contact Michael Chun Kin Wu — software engineer in Hong Kong, open to Senior and Staff mobile or backend roles. Email, phone, CV download.',
+                'Contact Michael Chun Kin Wu — software engineer in Hong Kong, open to Senior and Staff native iOS and web roles. Email, phone, CV download.',
                 body)
 
 # ================================================================ write
@@ -859,11 +875,15 @@ for _c, _p in zip(_card_html, CATALOGUE):
           re.search(r'<ul class="card-list">(.*?)</ul>', _c, re.S).group(1), re.S)]
     _g = re.findall(r'<span>([^<]+)</span>',
                     re.search(r'<div class="tags">(.*?)</div>', _c, re.S).group(1))
+    _pl_block = re.search(r'<span class="card-plats">(.*?)</span>\s*(?=<h3>)', _c, re.S)
+    assert _pl_block, f'p-{_pid} has no platform chips'
+    _pl = re.findall(r'<span class="card-plat">([^<]+)</span>', _pl_block.group(1))
     assert _pid == _p['i'], f'card order: {_pid} vs catalogue {_p["i"]}'
     assert _t == _flat(_p['t']), f'p-{_pid} title drifted from the catalogue'
     assert _l == _flat(_p['l']), f'p-{_pid} lede drifted from the catalogue'
     assert _b == [_flat(x) for x in _p['b']], f'p-{_pid} bullets drifted from the catalogue'
     assert _g == _p['g'], f'p-{_pid} tags drifted from the catalogue'
+    assert _pl == [PLAT_LABEL[k] for k in _p['p']], f'p-{_pid} platforms drifted from the catalogue'
 print(f'all {len(_card_html)} cards match projects.json: OK')
 for fn, c in OUT.items():
     assert c.count('<main id="main">') == 1, fn

@@ -383,7 +383,9 @@ html.palette-open { overflow: hidden; }
 .work-grid[data-view="list"] > .card {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr);
-  grid-template-areas: "idx title tags" "idx lede lede";
+  /* the platform chips get their own slot under the title, so they do not
+     fall out of the grid and stack into a stray pill under the lede */
+  grid-template-areas: "idx title tags" "idx plat tags" "idx lede lede";
   align-items: baseline;
   column-gap: 18px;
   row-gap: 6px;
@@ -406,6 +408,7 @@ html.palette-open { overflow: hidden; }
 .work-grid[data-view="list"] .card-media,
 .work-grid[data-view="list"] .card-list,
 .work-grid[data-view="list"] .card-tag { display: none; }
+.work-grid[data-view="list"] .card-plats { grid-area: plat; margin: 2px 0 0; }
 .work-grid[data-view="list"] .card-index {
   grid-area: idx;
   font-family: var(--mono);
@@ -860,7 +863,7 @@ html.pt-boot body::after {
   .sim-lane { grid-template-columns: 96px 1fr; gap: 10px; }
   .work-grid[data-view="list"] > .card {
     grid-template-columns: 30px 1fr;
-    grid-template-areas: "idx title" "idx lede" "idx tags";
+    grid-template-areas: "idx title" "idx plat" "idx lede" "idx tags";
     gap: 6px 14px;
     padding: 14px 16px;
   }
@@ -1210,6 +1213,23 @@ html.pt-boot body::after {
   letter-spacing: -.01em;
   padding-right: 22px;
 }
+.pp-plat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.pp-plat span {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+.pp-plat:empty { display: none; }
 .pp-tag {
   margin-top: 5px;
   font-family: var(--mono);
