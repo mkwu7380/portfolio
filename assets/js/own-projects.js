@@ -173,7 +173,7 @@ export async function initOwnProjects() {
   try {
     // Version the specifier: the module URL is cached aggressively, and a
     // stale globe module silently keeps an old projection after a deploy.
-    ({ createGlobeScene } = await import('./globe-scene.js?v=11'));
+    ({ createGlobeScene } = await import('./globe-scene.js?v=12'));
   } catch (_) {
     fallbackMode();
     return;
@@ -223,7 +223,8 @@ export async function initOwnProjects() {
   stage.tabIndex = 0;
 
   if (opening >= 0) {
-    scene.selectStage(STAGES[opening].id);
+    // Instant: the section's first frame must already show the chosen stage.
+    scene.selectStage(STAGES[opening].id, { instant: true });
     lastIndex = opening;
     paint(opening, { scroll: initial >= 0 });
     // The opening stage is the starting point, not a new history entry.

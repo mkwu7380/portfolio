@@ -1015,12 +1015,15 @@ export function createGlobeScene(container, opts = {}) {
     getStage: () => activeIndex,
     /** The stage's data, or null. */
     getStageData: () => (activeIndex >= 0 ? nodeItems[activeIndex].data : null),
-    /** Jump straight to a stage by id, e.g. "stage-6". Returns the index. */
-    selectStage: (id) => {
+    /** Jump straight to a stage by id, e.g. "stage-6". Returns the index.
+     *  instant skips the turn: use it when the frame has not been seen yet,
+     *  so the globe never reports the stage it happened to start at. */
+    selectStage: (id, opts) => {
       const i = stages.findIndex((s) => s.id === id);
       if (i < 0) return -1;
-      tweenTo(targetFor(i), 720);
+      tweenTo(targetFor(i), (opts && opts.instant) ? 0 : 720);
       holdUntil = performance.now() + HOLD_MS;
+      if (opts && opts.instant) activeIndex = i;
       return i;
     },
     /** Light up one project of the current stage. -1 clears it. */
