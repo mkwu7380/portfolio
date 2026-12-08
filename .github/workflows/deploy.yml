@@ -1,5 +1,17 @@
 name: Deploy portfolio to GitHub Pages
 
+# Build and deploy are separate jobs on purpose.
+#
+# deploy-pages@v4 expects exactly one artifact named "github-pages" in the run.
+# When build and deploy shared one job, "Re-run failed jobs" replayed the whole
+# job — including the upload — leaving two artifacts behind, and every later
+# attempt died on "Multiple artifacts named github-pages were unexpectedly
+# found". That run could never be recovered; it had to be replaced with a fresh
+# workflow_dispatch.
+#
+# Split, "Re-run failed jobs" only re-runs the deploy job, which consumes the
+# artifact the build job already uploaded. Reruns are safe, and a transient
+# Pages API failure costs one click instead of a whole new run.
 on:
   push:
     branches: [main]
@@ -15,10 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,8 +39,25 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          # The site is static and buildless: what is committed is what ships.
           path: .
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployed.outputs.page_url || steps.retried.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deployed
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # GitHub's artifact-metadata API intermittently reports zero artifacts
+      # moments after an upload finalises. One more attempt usually clears it,
+      # so a flake does not need a human at all.
+      - name: Deploy to GitHub Pages (retry)
+        id: retried
+        if: steps.deployed.outcome == 'failure'
         uses: actions/deploy-pages@v4
