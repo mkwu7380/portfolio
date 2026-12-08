@@ -156,6 +156,25 @@ export function initPalette({ page } = {}) {
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  /* Palette entries are real links, but they live inside the overlay, so
+   * the browser never navigates them on its own. Instead of assigning
+   * location.href, a real click is dispatched on a temporary anchor so
+   * the page-transition module sees it and can play the sheet on the way
+   * out. With reduced motion, or no WebGL, the click simply navigates. */
+  function go(url) {
+    hide();
+    var a = document.createElement('a');
+    a.href = url;
+    a.style.position = 'absolute';
+    a.style.width = '1px';
+    a.style.height = '1px';
+    a.style.overflow = 'hidden';
+    a.style.clip = 'rect(0 0 0 0)';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) hide();
   });
@@ -168,7 +187,7 @@ export function initPalette({ page } = {}) {
     else if (e.key === 'Enter') {
       e.preventDefault();
       const node = results.querySelectorAll('.palette-item')[active];
-      if (node) { hide(); window.location.href = node.getAttribute('href'); }
+      if (node) go(node.getAttribute('href'));
     } else if (e.key === 'Escape') { e.preventDefault(); hide(); }
   });
 
@@ -176,8 +195,7 @@ export function initPalette({ page } = {}) {
     const node = e.target.closest('.palette-item');
     if (!node) return;
     e.preventDefault();
-    hide();
-    window.location.href = node.getAttribute('href');
+    go(node.getAttribute('href'));
   });
 
   results.addEventListener('mousemove', (e) => {
