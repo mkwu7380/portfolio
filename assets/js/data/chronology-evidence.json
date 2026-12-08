@@ -1,0 +1,410 @@
+{
+ "generated": "2026-12-09T01:36:35",
+ "machine": "/Users/macbookpro/project",
+ "method": {
+  "git": "git log --all --format=%ad --date=short (author date) and %cd (committer date)",
+  "fallback": "earliest own-source file mtime, excluding dependencies, vendored code, media and build output"
+ },
+ "projects": {
+  "01": {
+   "candidates": [
+    {
+     "path": "gaitflow",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "gaitflow",
+       "commits": 425,
+       "first": "2026-01-29",
+       "last": "2026-07-02",
+       "origin": "git@github.com:mkwu7380/gaitflow.git"
+      }
+     ]
+    }
+   ],
+   "since": "2026-01-29",
+   "basis": "git-first-author-date",
+   "repo": "gaitflow",
+   "commits": 425,
+   "origin": "git@github.com:mkwu7380/gaitflow.git",
+   "authors": [
+    [
+     "mkwu7380 <wuchunkin@hotmail.com>",
+     215
+    ],
+    [
+     "Michael Wu <wuchunkin@hotmail.com>",
+     135
+    ],
+    [
+     "wuchunkin <wuchunkin@hotmail.com>",
+     35
+    ],
+    [
+     "GaitFlow iOS Agent <mk@gaitflow.ai>",
+     18
+    ]
+   ],
+   "last_author_date": "2026-07-02"
+  },
+  "02": {
+   "candidates": [
+    {
+     "path": "job-hunter",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "job-hunter",
+       "commits": 125,
+       "first": "2026-10-16",
+       "last": "2026-12-08",
+       "origin": "https://github.com/mkwu7380/job-hunter.git"
+      }
+     ]
+    }
+   ],
+   "since": "2026-10-16",
+   "basis": "git-first-author-date",
+   "repo": "job-hunter",
+   "commits": 125,
+   "origin": "https://github.com/mkwu7380/job-hunter.git",
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     90
+    ],
+    [
+     "Claw <claw@local>",
+     28
+    ],
+    [
+     "Coding Bot <bot@local>",
+     4
+    ],
+    [
+     "Michael Wu <wuchunkin123@gmail.com>",
+     3
+    ]
+   ],
+   "last_author_date": "2026-12-08"
+  },
+  "03": {
+   "candidates": [
+    {
+     "path": "hermes/profiles",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-04-08",
+   "basis": "earliest-own-file-mtime",
+   "repo": "hermes/profiles",
+   "evidence_file": "company/workspace/.config/threads-user.json"
+  },
+  "04": {
+   "candidates": [
+    {
+     "path": "frienture",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "frienture",
+       "commits": 11,
+       "first": "2021-06-02",
+       "last": "2021-06-19",
+       "origin": "git@github.com:wuchunkin/frienture.git"
+      }
+     ]
+    }
+   ],
+   "since": "2021-06-02",
+   "basis": "git-first-author-date",
+   "repo": "frienture",
+   "commits": 11,
+   "origin": "git@github.com:wuchunkin/frienture.git",
+   "authors": [
+    [
+     "wuchunkin <wuchunkin@hotmail.com>",
+     11
+    ]
+   ],
+   "last_author_date": "2021-06-19"
+  },
+  "05": {
+   "candidates": [
+    {
+     "path": "vrm-pipeline",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-11-14",
+   "basis": "earliest-own-file-mtime",
+   "repo": "vrm-pipeline",
+   "evidence_file": "probe_donor.py"
+  },
+  "06": {
+   "candidates": [
+    {
+     "path": "mk_ai_setup",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-12-04",
+   "basis": "earliest-own-file-mtime",
+   "repo": "mk_ai_setup",
+   "evidence_file": "offer_v1.html"
+  },
+  "07": {
+   "candidates": [
+    {
+     "path": "Jellyfish",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "Jellyfish",
+       "commits": 45,
+       "first": "2026-03-04",
+       "last": "2026-03-17",
+       "origin": "https://github.com/Forget-C/Jellyfish.git"
+      }
+     ]
+    }
+   ],
+   "since": "2026-03-04",
+   "basis": "git-first-author-date",
+   "repo": "Jellyfish",
+   "commits": 45,
+   "origin": "https://github.com/Forget-C/Jellyfish.git",
+   "authors": [
+    [
+     "extreme <chenyang17425@autohome.com.cn>",
+     44
+    ],
+    [
+     "Extreme <1403539044@qq.com>",
+     1
+    ]
+   ],
+   "last_author_date": "2026-03-17"
+  },
+  "08": {
+   "candidates": [
+    {
+     "path": "ai-drama",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-09-25",
+   "basis": "earliest-own-file-mtime",
+   "repo": "ai-drama",
+   "evidence_file": "scripts/short-drama-master-outline.md"
+  },
+  "09": {
+   "candidates": [
+    {
+     "path": "campus_api",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-05-23",
+   "basis": "earliest-own-file-mtime",
+   "repo": "campus_api",
+   "evidence_file": "manage.py"
+  },
+  "10": {
+   "candidates": [
+    {
+     "path": "taskflow",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-03-22",
+   "basis": "earliest-own-file-mtime",
+   "repo": "taskflow",
+   "evidence_file": "PRODUCT_BACKLOG.md"
+  },
+  "11": {
+   "candidates": [
+    {
+     "path": "hermes/projects/ig-research",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-11-28",
+   "basis": "earliest-own-file-mtime",
+   "repo": "hermes/projects/ig-research",
+   "evidence_file": "reels/DgA6e-AiNv-/video.info.json"
+  },
+  "12": {
+   "candidates": [
+    {
+     "path": "hermes/projects/trading/research/swing_signal",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-06-29",
+   "basis": "earliest-own-file-mtime",
+   "repo": "hermes/projects/trading/research/swing_signal",
+   "evidence_file": "signal_engine.py"
+  },
+  "13": {
+   "candidates": [
+    {
+     "path": "hermes/projects/trading/research",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-06-29",
+   "basis": "earliest-own-file-mtime",
+   "repo": "hermes/projects/trading/research",
+   "evidence_file": "swing_signal/signal_engine.py"
+  },
+  "14": {
+   "candidates": [
+    {
+     "path": "jawline-3d",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-12-08",
+   "basis": "earliest-own-file-mtime",
+   "repo": "jawline-3d",
+   "evidence_file": "research.md"
+  },
+  "15": {
+   "candidates": [
+    {
+     "path": "leg-slim",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "leg-slim",
+       "commits": 7,
+       "first": "2026-12-03",
+       "last": "2026-12-07",
+       "origin": null
+      }
+     ]
+    }
+   ],
+   "since": "2026-12-03",
+   "basis": "git-first-author-date",
+   "repo": "leg-slim",
+   "commits": 7,
+   "origin": null,
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     6
+    ],
+    [
+     "mk <mk@local>",
+     1
+    ]
+   ],
+   "last_author_date": "2026-12-07"
+  },
+  "16": {
+   "candidates": [
+    {
+     "path": "mesh-avatar-studio",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "mesh-avatar-studio",
+       "commits": 10,
+       "first": "2026-10-28",
+       "last": "2026-11-08",
+       "origin": "https://github.com/shinshin86/mesh-avatar-studio.git"
+      }
+     ]
+    }
+   ],
+   "since": "2026-10-28",
+   "basis": "git-first-author-date",
+   "repo": "mesh-avatar-studio",
+   "commits": 10,
+   "origin": "https://github.com/shinshin86/mesh-avatar-studio.git",
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     9
+    ],
+    [
+     "Yuki Shindo <shinshin86@users.noreply.github.com>",
+     1
+    ]
+   ],
+   "last_author_date": "2026-11-08"
+  },
+  "17": {
+   "candidates": [
+    {
+     "path": "hermes/projects/company/site",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "hermes/projects/company/site",
+       "commits": 4,
+       "first": "2026-11-09",
+       "last": "2026-11-09",
+       "origin": "https://github.com/everycompanyclaw/everycompanyclaw.github.io.git"
+      }
+     ]
+    },
+    {
+     "path": "openclaw/personal",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-11-09",
+   "basis": "git-first-author-date",
+   "repo": "hermes/projects/company/site",
+   "commits": 4,
+   "origin": "https://github.com/everycompanyclaw/everycompanyclaw.github.io.git",
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     4
+    ]
+   ],
+   "last_author_date": "2026-11-09"
+  },
+  "18": {
+   "candidates": [
+    {
+     "path": "hermes/projects/personal/scripts",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-05-28",
+   "basis": "earliest-own-file-mtime",
+   "repo": "hermes/projects/personal/scripts",
+   "evidence_file": "volleyball-detailed-poster.py"
+  },
+  "19": {
+   "candidates": [
+    {
+     "path": "cfa-revise",
+     "exists": true,
+     "repos": []
+    }
+   ],
+   "since": "2026-10-03",
+   "basis": "earliest-own-file-mtime",
+   "repo": "cfa-revise",
+   "evidence_file": "src/main.jsx"
+  }
+ }
+}
