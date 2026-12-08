@@ -615,16 +615,18 @@ html.palette-open { overflow: hidden; }
    it copies the value instead of opening a mail client or a dialler. */
 .contact-copy {
   position: absolute;
-  top: 26px;
-  right: 28px;
+  /* Bottom corner: the hover arrow already occupies the top-right, and a
+     9.5px / 23px-tall chip was also too small to hit on a phone. */
+  bottom: 20px;
+  right: 24px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--ink-4);
+  color: var(--ink-3);
   background: transparent;
   border: 1px solid var(--rule-2);
-  padding: 4px 8px;
+  padding: 6px 10px;
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
@@ -950,4 +952,17 @@ html.pt-boot body::after {
   .fit-group legend { font-size: 17px; }
   .fit-verdict { font-size: 18px; }
   .fit-opt span { padding: 8px 12px; font-size: 10px; }
+}
+
+/* ------------------------------------------------- work: filter row
+   The chip row is a direct child of .workspace, so without this it sits
+   flush against the panel border while the search bar above it is inset.
+   Match the bar's padding at each breakpoint. */
+.workspace > .filters {
+  margin: 0;
+  padding: 16px 18px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 860px) {
+  .workspace > .filters { padding: 14px 13px 18px; }
 }

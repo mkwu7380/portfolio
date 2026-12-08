@@ -278,12 +278,16 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
   letter-spacing: .13em;
   text-transform: uppercase;
   color: var(--ink-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  display: block;
   margin-bottom: 30px;
 }
+/* Inline rather than a flex item: a flex dot centres itself against a
+   two-line label on narrow screens and ends up stranded between the lines.
+   Inline keeps it beside the location on the first line. */
 .eyebrow .mark {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 9px 2px 0;
   width: 6px; height: 6px;
   background: var(--accent);
   border-radius: 50%;
@@ -426,7 +430,9 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
 .tl { border-top: 1px solid var(--rule); }
 .tl-item {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  /* 640px holds roughly 70 characters at 15.5px — the measure stays in
+     reading range instead of running the full 870px column width. */
+  grid-template-columns: 210px minmax(0, 640px);
   gap: 44px;
   padding: 42px 0 46px;
   border-bottom: 1px solid var(--rule);
@@ -627,7 +633,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: .1em;
-  color: var(--ink-4);
+  color: var(--ink-3);
   padding: 9px 12px;
   background: var(--paper-2);
   border-left: 1px solid var(--rule);
