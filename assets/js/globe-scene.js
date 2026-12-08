@@ -432,7 +432,7 @@ export function createGlobeScene(container, opts = {}) {
   const LABEL_SANS = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
   const LABEL_MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
   const LABEL_INK = '#16150f';
-  const LABEL_MUTE = '#6f6b5e';
+  const LABEL_MUTE = '#57534a';
   const LABEL_ACCENT = '#b4431f';
 
   /* Draw a stack of text lines into one canvas and hand back the element
@@ -735,7 +735,7 @@ export function createGlobeScene(container, opts = {}) {
       treeCrowns[si] = toRoot(crown.x, crown.y, crown.z);
       addLabel(si, 'role', toRoot(crown.x, crown.y + 0.075, crown.z), [
         { t: roleName, px: 14, weight: 600, color: LABEL_INK },
-        { t: [company, st.period].filter(Boolean).join(' · '), px: 9.5,
+        { t: [company, st.period].filter(Boolean).join(' · '), px: 10,
           weight: 500, family: LABEL_MONO, color: LABEL_MUTE },
       ], { order: 0.44 });
     });
