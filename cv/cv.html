@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Michael Chun Kin Wu — Curriculum Vitae</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 12mm; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; color: #16181d; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.2pt; line-height: 1.42; color: #16181d;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ---- header ---- */
+  header { border-bottom: 2px solid #16181d; padding-bottom: 9px; margin-bottom: 13px; }
+  h1 { font-size: 20pt; font-weight: 700; letter-spacing: -.4px; margin-bottom: 4px; }
+  .contact { font-size: 8.8pt; color: #3d4453; line-height: 1.55; }
+  .contact a { color: #3d4453; text-decoration: none; }
+  .contact .sep { color: #a8aebc; margin: 0 5px; }
+
+  /* ---- section headings ---- */
+  h2 {
+    font-size: 10.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: .09em;
+    color: #16181d; margin: 15px 0 7px; padding-bottom: 3px;
+    border-bottom: 1px solid #d5d9e0;
+  }
+
+  h3 { font-size: 10.6pt; font-weight: 700; margin-bottom: 1px; }
+  h3 .role { font-weight: 400; color: #3d4453; }
+  h4 { font-size: 9.6pt; font-weight: 600; color: #3d4453; margin: 4px 0 2px; }
+
+  .entry { margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
+  .entry:last-child { margin-bottom: 0; }
+  .meta { font-size: 8.6pt; color: #6b7280; font-style: italic; margin-bottom: 3px; }
+
+  ul { margin: 4px 0 0 0; padding-left: 15px; }
+  li { margin-bottom: 2.2px; }
+
+  p { margin: 4px 0; }
+
+  .skills { font-size: 9.4pt; line-height: 1.5; }
+  .skills b { font-weight: 700; }
+  .skills-row { margin-bottom: 2.5px; }
+
+  .edu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .edu-row .when { font-size: 8.6pt; color: #6b7280; font-style: italic; white-space: nowrap; }
+
+  .page-break { break-before: page; page-break-before: always; }
+  .avoid { break-inside: avoid; page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Michael Chun Kin Wu</h1>
+  <div class="contact">
+    <strong>Phone:</strong> 6124 2099
+    <span class="sep">|</span>
+    <strong>Email:</strong> <a href="mailto:wuchunkin123@gmail.com">wuchunkin123@gmail.com</a>
+    <span class="sep">|</span>
+    <strong>GitHub:</strong> <a href="https://github.com/mkwu7380">github.com/mkwu7380</a>
+    <span class="sep">|</span>
+    <strong>LinkedIn:</strong> <a href="https://linkedin.com/in/michael-chun-kin-wu-67952b141">linkedin.com/in/michael-chun-kin-wu</a>
+    <span class="sep">|</span>
+    <span>Hong Kong Permanent Resident — no visa sponsorship required</span>
+  </div>
+</header>
+
+<h2>Profile Summary</h2>
+<p>Mobile and software developer building native iOS apps (Swift, SwiftUI) for major Hong Kong financial and payment platforms, with working knowledge of Android (Kotlin) from aligning iOS and Android implementations, and full-stack experience in React JS and Node.js. Experienced in digital identity integration (iAM Smart OAuth), web-to-native architecture, cloud deployment and CI/CD. Leverages AI coding assistants (Claude) to accelerate development and improve code quality, and runs open-source generative image and video models on self-hosted hardware (ComfyUI, Qwen Image).</p>
+
+<h2>Professional Experience</h2>
+
+<div class="entry">
+  <h3>Software Developer, Octopus Cards Limited <span class="role">(Appnovation Secondment)</span></h3>
+  <div class="meta">Sep 2024 – Jun 2026</div>
+  <ul>
+    <li>Architected and delivered native iOS (Swift) features for the Octopus app, aligning architecture, logic and UX with the Android (Kotlin) team to keep feature parity across platforms.</li>
+    <li>Integrated iAM Smart (HKSAR digital identity) OAuth 2.0 authentication on iOS, including app-to-app redirect, authorization code exchange and secure token storage in Keychain; aligned the flow with the Android implementation.</li>
+    <li>Designed the web-to-native architecture embedding React JS web components in native WebViews, with a JavaScript bridge for secure data exchange, deep linking and navigation.</li>
+    <li>Developed React JS front-end modules backed by Node.js services and REST APIs to power in-app web journeys.</li>
+    <li>Coordinated with PMs and third-party vendors; managed sprints in Jira and automated builds via CI/CD.</li>
+    <li>Utilised Claude (AI coding assistant) to accelerate code reviews, prototype architectural designs, and generate boilerplate code.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Swift, iOS, React JS, Node.js, React Native, iAM Smart OAuth 2.0, WebView / JS Bridge, Android (cross-platform alignment), Jira, CI/CD, Claude (AI-assisted development)</p>
+</div>
+
+<div class="entry">
+  <h3>Software Developer, Hang Seng Bank <span class="role">(GreenTomato Secondment)</span></h3>
+  <div class="meta">Aug 2023 – Sep 2024</div>
+  <ul>
+    <li>Created the iOS POC from scratch in SwiftUI, architected with MVVM and clean architecture principles following banking design guidelines.</li>
+    <li>Aligned architecture, business logic and UI behaviour with the Android (Kotlin) team to keep the iOS and Android apps consistent.</li>
+    <li>Translated business requirements into detailed technical designs, reviewed against the Android implementation.</li>
+    <li>Implemented comprehensive unit testing achieving 85% code coverage; strengthened UI and E2E testing to reduce defects.</li>
+    <li>Delivered three major releases on schedule, coordinated with the Android team.</li>
+    <li>Resolved concurrency issues in cloud-deployed workflows, including thread safety, race conditions, and deadlocks.</li>
+    <li>Streamlined iOS build and deployment with Jenkins CI/CD pipelines.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Swift, SwiftUI, MVVM, Clean Architecture, Android (cross-platform alignment), XCTest, Jenkins, CI/CD, AWS, E2E Testing</p>
+</div>
+
+<div class="entry">
+  <h3>iOS Developer, GreenTomato</h3>
+  <div class="meta">Apr 2023 – Aug 2023</div>
+  <ul>
+    <li>Built enterprise iOS app using UIKit with MVVM, integrating RESTful APIs with data caching in an Agile team.</li>
+    <li>Explored KMM (Kotlin Multiplatform Mobile) concepts to accelerate cross-platform development learning curve.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Swift, UIKit, MVVM, Kotlin Multiplatform Mobile (KMM), RESTful APIs</p>
+</div>
+
+<div class="entry">
+  <h3>Movie6 Mobile App</h3>
+  <ul>
+    <li>Fixed UI/logic defects using RxSwift and integrated AI-driven recommendation features with PM.</li>
+    <li>Improved test coverage and refactored legacy code.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> RxSwift, XCTest</p>
+</div>
+
+<h2>Personal Projects</h2>
+
+<div class="entry">
+  <h3>AI Operations Assistant Platform</h3>
+  <div class="meta">2026 – Present</div>
+  <ul>
+    <li>Designed and operate a multi-agent AI automation system with provider failover for guaranteed uptime, and manage OAuth token lifecycle for third-party API integrations — directly transferable to the iAM Smart OAuth work above.</li>
+    <li>Diagnose live production issues through structured root-cause testing rather than assumption, a verify-before-claim discipline suited to data-sensitive operations.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> AI/LLM integration, OAuth &amp; API authentication, workflow automation, production debugging</p>
+</div>
+
+<div class="entry">
+  <h3>Self-Hosted Generative AI Image &amp; Video Pipeline</h3>
+  <div class="meta">2026 – Present</div>
+  <ul>
+    <li>Run open-source image models (Qwen Image text-to-image and image-edit) through ComfyUI on a local GPU machine, instead of relying only on paid cloud APIs.</li>
+    <li>Built a Python wrapper that turns exported ComfyUI workflows into reusable templates with named placeholders (prompt, seed, steps, input image), submits them to the ComfyUI API, polls for completion and collects the outputs, usable from both the command line and scheduled jobs.</li>
+    <li>Automated scheduled daily pipelines that generate storyboard images locally, produce short video clips via a cloud video model, edit them together, and deliver the result through Telegram; an unattended end-to-end run has completed successfully.</li>
+    <li>Designed a fallback so the pipeline switches to a cloud image model when the local machine is unreachable, and checks outputs before delivery.</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> ComfyUI, open-source diffusion models (Qwen Image), Python automation, REST API integration, scheduled workflows, local GPU inference</p>
+</div>
+
+<div class="entry">
+  <h3>Job Application Automation Pipeline</h3>
+  <div class="meta">2026 – Present</div>
+  <ul>
+    <li>Built a Python pipeline that scans job sources and ATS APIs on a schedule (about 12,000 listings per run), filters them with rule-based and LLM scoring, and tailors a CV and cover letter per role, with a fact-check step that rejects claims not backed by the master CV.</li>
+    <li>Delivers each shortlisted job to Telegram as an approval card; one tap sends the application by email over SMTP, or opens a pre-filled ATS form in a browser for a human to review and submit, so nothing is submitted unattended.</li>
+    <li>Operates it in production: persistent job and event store, de-duplication, logged send failures instead of silent ones, and fixes found by reading live logs (a crash-looping Telegram poller, a mail-filing step that stalled for 12 minutes, malformed addresses).</li>
+  </ul>
+  <p class="skills"><b>Skills:</b> Python, LLM integration, workflow automation, Playwright / browser automation, SMTP, Telegram Bot API, SQLite, scheduled jobs</p>
+</div>
+
+<h2>Technical Skills</h2>
+<div class="skills">
+  <div class="skills-row"><b>Languages:</b> Swift, Kotlin, Java, JavaScript, Python, Shell</div>
+  <div class="skills-row"><b>Mobile:</b> iOS (SwiftUI, UIKit), Android (Kotlin, working knowledge), React Native, KMM, iAM Smart OAuth 2.0</div>
+  <div class="skills-row"><b>Web:</b> React JS, Node.js, RESTful APIs, PostgreSQL</div>
+  <div class="skills-row"><b>AI &amp; Automation:</b> LLM/AI agent integration, self-hosted generative AI (ComfyUI, Qwen Image, open-source diffusion models), OAuth &amp; API auth, workflow automation, production monitoring</div>
+  <div class="skills-row"><b>Tools &amp; Platforms:</b> AWS, Jenkins, Fastlane, Jira, Claude (AI Coding Assistant)</div>
+  <div class="skills-row"><b>CI/CD:</b> Jenkins, Fastlane, cloud deployment pipelines (AWS), automated testing &amp; linting workflows</div>
+  <div class="skills-row"><b>Certifications:</b> AWS Cloud Foundations, React</div>
+</div>
+
+<h2>Education</h2>
+<div class="entry">
+  <div class="edu-row">
+    <div><h3>BSc Computer Science</h3><div style="font-size:9.4pt;color:#3d4453;">University of York</div></div>
+    <div class="when">2018 – 2021</div>
+  </div>
+</div>
+<div class="entry">
+  <div class="edu-row">
+    <div><h3>MSc Project Management, Finance and Risk</h3><div style="font-size:9.4pt;color:#3d4453;">City, University of London</div></div>
+    <div class="when">2021 – 2022</div>
+  </div>
+</div>
+
+</body>
+</html>

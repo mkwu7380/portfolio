@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    background: #0a0c10; color: #e8ecf4;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 90px;
+  }
+  .glow {
+    position: absolute; top: -300px; right: -120px; width: 820px; height: 700px;
+    background: radial-gradient(ellipse at center, rgba(74,222,128,.22), rgba(96,165,250,.11) 45%, transparent 70%);
+    filter: blur(14px);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .content { position: relative; z-index: 2; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
+  .mark {
+    width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #4ade80, #14b8a6);
+    color: #04140a; font-size: 20px; font-weight: 800;
+    box-shadow: 0 8px 28px rgba(74,222,128,.3);
+  }
+  .brand span { font-size: 21px; font-weight: 700; letter-spacing: -.02em; color: #9aa5b8; }
+  h1 { font-size: 76px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-bottom: 18px; }
+  .role {
+    font-size: 40px; font-weight: 600; letter-spacing: -.02em; margin-bottom: 28px;
+    background: linear-gradient(100deg, #4ade80, #60a5fa 60%, #a78bfa);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lede { font-size: 24px; color: #9aa5b8; max-width: 860px; line-height: 1.45; }
+  .rule { width: 88px; height: 5px; border-radius: 3px; background: #4ade80; margin-top: 40px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="content">
+    <div class="brand"><div class="mark">MK</div><span>Michael Chun Kin Wu</span></div>
+    <h1>iOS &amp; Mobile<br>Engineer</h1>
+    <div class="role">Swift · watchOS · AI Automation</div>
+    <p class="lede">Native iOS and watchOS apps for Hong Kong's financial platforms, plus a multi-agent AI system and self-hosted generative image and video pipelines.</p>
+    <div class="rule"></div>
+  </div>
+</body>
+</html>

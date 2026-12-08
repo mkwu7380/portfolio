@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" font-family="Inter, -apple-system, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a2130"/>
+      <stop offset="100%" stop-color="#12161f"/>
+    </linearGradient>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="400" fill="#0b0e14"/>
+
+  <!-- stage labels -->
+  <text x="40" y="46" font-size="12" font-weight="600" letter-spacing="2" fill="#4ade80">SCHEDULED PIPELINE · ~12,000 LISTINGS PER RUN</text>
+
+  <!-- boxes -->
+  <g>
+    <rect x="40" y="80" width="180" height="120" rx="12" fill="url(#gA)" stroke="#232a38"/>
+    <text x="130" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e8ecf4">Discover</text>
+    <text x="130" y="142" text-anchor="middle" font-size="12" fill="#9aa5b8">Job boards</text>
+    <text x="130" y="160" text-anchor="middle" font-size="12" fill="#9aa5b8">ATS APIs</text>
+    <text x="130" y="178" text-anchor="middle" font-size="12" fill="#9aa5b8">Alerts · dedupe</text>
+  </g>
+
+  <g>
+    <rect x="270" y="80" width="180" height="120" rx="12" fill="url(#gA)" stroke="#232a38"/>
+    <text x="360" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e8ecf4">Score</text>
+    <text x="360" y="142" text-anchor="middle" font-size="12" fill="#9aa5b8">Rule filters</text>
+    <text x="360" y="160" text-anchor="middle" font-size="12" fill="#9aa5b8">LLM ranking</text>
+    <text x="360" y="178" text-anchor="middle" font-size="12" fill="#9aa5b8">Shortlist</text>
+  </g>
+
+  <g>
+    <rect x="500" y="80" width="180" height="120" rx="12" fill="url(#gA)" stroke="#232a38"/>
+    <text x="590" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e8ecf4">Tailor</text>
+    <text x="590" y="142" text-anchor="middle" font-size="12" fill="#9aa5b8">CV + cover letter</text>
+    <text x="590" y="160" text-anchor="middle" font-size="12" fill="#9aa5b8">Per-role rewrite</text>
+    <text x="590" y="178" text-anchor="middle" font-size="12" fill="#9aa5b8">Fact-check gate</text>
+  </g>
+
+  <g>
+    <rect x="730" y="80" width="180" height="120" rx="12" fill="#4ade80" opacity="0.1"/>
+    <rect x="730" y="80" width="180" height="120" rx="12" fill="none" stroke="#4ade80" stroke-width="1.6"/>
+    <text x="820" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#4ade80">Approve</text>
+    <text x="820" y="142" text-anchor="middle" font-size="12" fill="#9aa5b8">Telegram card</text>
+    <text x="820" y="160" text-anchor="middle" font-size="12" fill="#9aa5b8">One tap = send</text>
+    <text x="820" y="178" text-anchor="middle" font-size="12" fill="#9aa5b8">Human in the loop</text>
+  </g>
+
+  <g>
+    <rect x="960" y="80" width="200" height="120" rx="12" fill="url(#gA)" stroke="#232a38"/>
+    <text x="1060" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#e8ecf4">Deliver</text>
+    <text x="1060" y="142" text-anchor="middle" font-size="12" fill="#9aa5b8">SMTP email</text>
+    <text x="1060" y="160" text-anchor="middle" font-size="12" fill="#9aa5b8">Pre-filled ATS form</text>
+    <text x="1060" y="178" text-anchor="middle" font-size="12" fill="#9aa5b8">Never auto-submitted</text>
+  </g>
+
+  <!-- arrows -->
+  <path d="M 220 140 L 264 140" stroke="#4ade80" stroke-width="2.2" marker-end="url(#a2)"/>
+  <path d="M 450 140 L 494 140" stroke="#4ade80" stroke-width="2.2" marker-end="url(#a2)"/>
+  <path d="M 680 140 L 724 140" stroke="#4ade80" stroke-width="2.2" marker-end="url(#a2)"/>
+  <path d="M 910 140 L 954 140" stroke="#4ade80" stroke-width="2.2" marker-end="url(#a2)"/>
+
+  <!-- loop back -->
+  <path d="M 1060 200 L 1060 244 L 130 244 L 130 206" stroke="#3b4557" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+  <text x="595" y="266" text-anchor="middle" font-size="12" fill="#6b7688">Job &amp; event store · de-duplication · logged send failures, never silent ones</text>
+
+  <!-- guards -->
+  <rect x="40" y="296" width="1120" height="72" rx="12" fill="#0f131b" stroke="#232a38"/>
+  <text x="600" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="#e8ecf4">Safety gates that keep it honest</text>
+  <text x="600" y="348" text-anchor="middle" font-size="12.5" fill="#9aa5b8">Fact-check rejects any claim not backed by the master CV  ·  nothing submitted without an explicit approval  ·  every send logged with its outcome</text>
+</svg>

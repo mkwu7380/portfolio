@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" font-family="Inter, -apple-system, 'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <linearGradient id="gRouter" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5566"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="460" fill="#0b0e14"/>
+
+  <!-- Router -->
+  <rect x="470" y="40" width="260" height="96" rx="14" fill="url(#gRouter)"/>
+  <text x="600" y="80" text-anchor="middle" font-size="25" font-weight="700" fill="#04140a">Claw</text>
+  <text x="600" y="106" text-anchor="middle" font-size="15" font-weight="500" fill="#053b1d">Router · dispatch by prefix</text>
+
+  <!-- connector bus -->
+  <path d="M 600 136 L 600 178" stroke="#4b5566" stroke-width="2.5" fill="none"/>
+  <path d="M 120 178 L 1080 178" stroke="#4b5566" stroke-width="2.5" fill="none"/>
+  <path d="M 120 178 L 120 214" stroke="#4b5566" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 360 178 L 360 214" stroke="#4b5566" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 600 178 L 600 214" stroke="#4b5566" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 840 178 L 840 214" stroke="#4b5566" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 1080 178 L 1080 214" stroke="#4b5566" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Agent cards -->
+  <g>
+    <rect x="30" y="222" width="180" height="150" rx="12" fill="#12161f" stroke="#232a38"/>
+    <text x="120" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="#e8ecf4">🦾  Claw</text>
+    <text x="120" y="284" text-anchor="middle" font-size="12" fill="#9aa5b8">Personal assistant</text>
+    <text x="120" y="303" text-anchor="middle" font-size="12" fill="#9aa5b8">Memory &amp; ledger</text>
+    <text x="120" y="322" text-anchor="middle" font-size="12" fill="#9aa5b8">Telegram</text>
+    <text x="120" y="352" text-anchor="middle" font-size="11" fill="#6b7688">workspace · personal</text>
+  </g>
+
+  <g>
+    <rect x="270" y="222" width="180" height="150" rx="12" fill="#12161f" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="360" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="#e8ecf4">⚡  Coding Bot</text>
+    <text x="360" y="284" text-anchor="middle" font-size="12" fill="#9aa5b8">Swift · SwiftUI</text>
+    <text x="360" y="303" text-anchor="middle" font-size="12" fill="#9aa5b8">watchOS · HealthKit</text>
+    <text x="360" y="322" text-anchor="middle" font-size="12" fill="#9aa5b8">Backend · tooling</text>
+    <text x="360" y="352" text-anchor="middle" font-size="11" fill="#4ade80">workspace · ios</text>
+  </g>
+
+  <g>
+    <rect x="510" y="222" width="180" height="150" rx="12" fill="#12161f" stroke="#232a38"/>
+    <text x="600" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="#e8ecf4">🏢  Company</text>
+    <text x="600" y="284" text-anchor="middle" font-size="12" fill="#9aa5b8">Operations</text>
+    <text x="600" y="303" text-anchor="middle" font-size="12" fill="#9aa5b8">Biz-dev &amp; marketing</text>
+    <text x="600" y="322" text-anchor="middle" font-size="12" fill="#9aa5b8">Finance reporting</text>
+    <text x="600" y="352" text-anchor="middle" font-size="11" fill="#6b7688">workspace · company</text>
+  </g>
+
+  <g>
+    <rect x="750" y="222" width="180" height="150" rx="12" fill="#12161f" stroke="#232a38"/>
+    <text x="840" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="#e8ecf4">📈  Kai</text>
+    <text x="840" y="284" text-anchor="middle" font-size="12" fill="#9aa5b8">IBKR · index futures</text>
+    <text x="840" y="303" text-anchor="middle" font-size="12" fill="#9aa5b8">Options &amp; spreads</text>
+    <text x="840" y="322" text-anchor="middle" font-size="12" fill="#9aa5b8">Risk management</text>
+    <text x="840" y="352" text-anchor="middle" font-size="11" fill="#6b7688">workspace · trading</text>
+  </g>
+
+  <g>
+    <rect x="990" y="222" width="180" height="150" rx="12" fill="#12161f" stroke="#232a38"/>
+    <text x="1080" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="#e8ecf4">🏐  Sports</text>
+    <text x="1080" y="284" text-anchor="middle" font-size="12" fill="#9aa5b8">Volleyball technique</text>
+    <text x="1080" y="303" text-anchor="middle" font-size="12" fill="#9aa5b8">Training design</text>
+    <text x="1080" y="322" text-anchor="middle" font-size="12" fill="#9aa5b8">Sports science</text>
+    <text x="1080" y="352" text-anchor="middle" font-size="11" fill="#6b7688">workspace · sports</text>
+  </g>
+
+  <!-- shared layer -->
+  <rect x="30" y="398" width="1140" height="44" rx="10" fill="#0f131b" stroke="#232a38"/>
+  <text x="600" y="425" text-anchor="middle" font-size="13" fill="#9aa5b8">
+    Shared infrastructure — provider failover chain · OAuth token lifecycle · cron pipelines · per-profile memory &amp; skills
+  </text>
+</svg>
