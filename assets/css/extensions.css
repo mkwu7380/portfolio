@@ -977,3 +977,123 @@ html.pt-boot body::after {
   }
   .contact-link { padding-right: 0; }
 }
+
+/* ------------------------------------------------- globe readout
+   The panel under the dial. It reports whichever node faces the camera,
+   so the globe reads as an index rather than decoration. */
+.globe-readout {
+  margin-top: 18px;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  padding: 18px 20px 16px;
+  min-height: 186px;
+  display: flex;
+  flex-direction: column;
+}
+.gr-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.gr-index { color: var(--accent); font-size: 12px; letter-spacing: .06em; }
+.gr-of { color: var(--ink-4); }
+.gr-tag { margin-left: auto; text-align: right; color: var(--ink-3); letter-spacing: .06em; text-transform: none; }
+.gr-title {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -.012em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.gr-lede {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  /* Three lines is enough to say what it did without pushing the slider
+     out of the sticky column. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gr-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gr-open {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  transition: color .2s, border-color .2s;
+}
+.gr-open:hover { color: var(--accent); border-color: var(--accent); }
+.gr-open .arr { transition: transform .2s; display: inline-block; }
+.gr-open:hover .arr { transform: translateX(3px); }
+.gr-nav { display: flex; gap: 6px; }
+.gr-step {
+  width: 30px; height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid var(--rule-2);
+  cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s;
+}
+.gr-step:hover { color: var(--accent); border-color: var(--accent); background: var(--sel); }
+
+/* No canvas: the readout becomes the index itself. */
+.globe-readout.is-static { min-height: 0; }
+.gr-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  columns: 1;
+}
+.gr-list li { border-top: 1px solid var(--rule); }
+.gr-list li:first-child { border-top: 0; }
+.gr-list a {
+  display: block;
+  padding: 9px 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.gr-list a:hover { color: var(--accent); }
+
+/* The readout crosses over while the dial turns: text drops away before the
+   next project is written in, so the swap lands between two frames of globe
+   motion instead of on top of one. */
+.gr-index, .gr-tag, .gr-title, .gr-lede {
+  transition: opacity .17s ease, transform .17s ease;
+}
+.globe-readout.is-swapping .gr-index,
+.globe-readout.is-swapping .gr-tag,
+.globe-readout.is-swapping .gr-title,
+.globe-readout.is-swapping .gr-lede {
+  opacity: 0;
+  transform: translateY(5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-index, .gr-tag, .gr-title, .gr-lede { transition: none; }
+}

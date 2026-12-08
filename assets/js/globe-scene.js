@@ -10,8 +10,10 @@
  * in sync. Each point is two int16s: longitude and latitude, both scaled
  * from their real range into the signed 16-bit range.
  *
- * The globe is the visual for the own-projects section: the projects are
- * scattered across the world, and the globe is how you look at them.
+ * The globe is the dial for the project set: nineteen nodes ring the sphere,
+ * the node facing the camera is the selected project, and the caller renders
+ * its readout from the onActive callback. Nodes are a selector rather than a
+ * map — the projects share one city, so coordinates would be invented.
  */
 
 import * as THREE from '../vendor/three.module.min.js';
@@ -61,7 +63,10 @@ export function createGlobeScene(container, opts = {}) {
   const {
     onReady = null,
     reducedMotion = false,
-    markers = [],
+    nodes = [],
+    onActive = null,
+    onTurn = null,
+    onSettled = null,
   } = opts;
 
   if (!container) return null;
@@ -223,52 +228,99 @@ export function createGlobeScene(container, opts = {}) {
   );
   root.add(outline);
 
-  /* --- markers: project locations --- */
-  const markerGroup = new THREE.Group();
-  const markerItems = [];
-  const ringGeo = new THREE.RingGeometry(0.028, 0.034, 32);
-  const dotGeo = new THREE.CircleGeometry(0.014, 20);
+  /* --- dial: one node per project, evenly spaced around the equator ---
+   * These are a selector, not geography. Every project in the set was built
+   * in Hong Kong, so pinning them to real coordinates would either stack
+   * nineteen pins on one city or invent offices that never existed. A ring
+   * makes the reading "turning the globe selects a project" instead of
+   * "this project happened at these coordinates".
+   *
+   * The ring is phase-shifted so node 0 sits at the front of the opening
+   * view, which is still the Hong Kong meridian. */
+  const nodeGroup = new THREE.Group();
+  const nodeItems = [];
+  const N = nodes.length;
+  const nodeRingGeo = new THREE.RingGeometry(0.018, 0.023, 28);
+  const nodeDotGeo = new THREE.CircleGeometry(0.008, 16);
+  const nodeHaloGeo = new THREE.RingGeometry(0.040, 0.045, 36);
+  const RING_PHASE = 114.17 * Math.PI / 180;
 
-  markers.forEach((m) => {
+  nodes.forEach((n, i) => {
+    const a = RING_PHASE + (i / Math.max(1, N)) * Math.PI * 2;
     const g = new THREE.Group();
-    const pos = new Float32Array(3);
-    toSphere(m.lon, m.lat, R * 1.002, pos, 0);
+    g.position.set(Math.sin(a) * R * 1.10, 0, Math.cos(a) * R * 1.10);
 
-    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
-      color: ACCENT, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false,
+    const halo = new THREE.Mesh(nodeHaloGeo, new THREE.MeshBasicMaterial({
+      color: ACCENT, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
     }));
-    const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({
-      color: ACCENT, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false,
+    const ring = new THREE.Mesh(nodeRingGeo, new THREE.MeshBasicMaterial({
+      color: INK_SOFT, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false,
     }));
-    g.position.set(pos[0], pos[1], pos[2]);
-    g.add(ring, dot);
-    markerGroup.add(g);
+    const dot = new THREE.Mesh(nodeDotGeo, new THREE.MeshBasicMaterial({
+      color: INK_SOFT, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    g.add(halo, ring, dot);
+    nodeGroup.add(g);
 
-    markerItems.push({ group: g, ring, dot, data: m, phase: markerItems.length * 0.7 });
+    nodeItems.push({ group: g, ring, dot, halo, angle: a, data: n });
   });
-  markerGroup.frustumCulled = false;
-  root.add(markerGroup);
+  nodeGroup.frustumCulled = false;
+  root.add(nodeGroup);
 
   /* -------------------------------------------------------- interaction */
-  // Start with Hong Kong facing the camera rather than Greenwich: the only
-  // marker in the scene is there, and an arbitrary meridian would leave the
-  // first frame looking empty.
-  let spin = -114.17 * Math.PI / 180;   // current yaw
-  let velocity = 0.0;      // drag momentum
+  /* The globe is a dial. Nineteen equally spaced nodes sit on a ring just
+   * outside the sphere; whichever one faces the camera is the selected
+   * project. Dragging turns it, releasing snaps to the nearest node, and
+   * left alone it advances one node every few seconds. */
+  const TAU = Math.PI * 2;
+  const STEP = N ? TAU / N : TAU;
+  const HOLD_MS = 5200;
+  const SNAP_MS = reducedMotion ? 0 : 620;
+
+  let spin = -RING_PHASE;   // node 0 already faces the camera on frame one
+  let velocity = 0.0;       // drag momentum, only used without nodes
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
   let tilt = 0.0;
   let targetTilt = 0.0;
   let pointerId = null;
+  let tween = null;         // { from, to, t0, dur }
+  let holdUntil = performance.now() + HOLD_MS;   // rest on node 0 before advancing
+  let auto = true;
+  let activeIndex = -1;
+
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /** The yaw that puts node i dead centre, on the nearest revolution. */
+  function targetFor(i) {
+    if (!N) return spin;
+    const a = RING_PHASE + i * STEP;
+    return -a + Math.round((spin + a) / TAU) * TAU;
+  }
+
+  /** Which node faces the camera at this yaw. */
+  function indexFor(yaw) {
+    if (!N) return -1;
+    const k = Math.round((-yaw - RING_PHASE) / STEP);
+    return ((k % N) + N) % N;
+  }
+
+  function tweenTo(to, ms) {
+    if (!ms) { spin = to; tween = null; return; }
+    tween = { from: spin, to: to, t0: performance.now(), dur: ms };
+    if (onTurn) onTurn();
+  }
 
   function onDown(e) {
     if (e.button !== undefined && e.button !== 0) return;
     dragging = true;
+    tween = null;
+    velocity = 0;
     pointerId = e.pointerId;
     lastX = e.clientX;
     lastY = e.clientY;
-    velocity = 0;
     renderer.domElement.style.cursor = 'grabbing';
     try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   }
@@ -281,7 +333,7 @@ export function createGlobeScene(container, opts = {}) {
     lastY = e.clientY;
     spin += dx * 0.006;
     velocity = dx * 0.006;
-    targetTilt = Math.max(-0.55, Math.min(0.55, targetTilt + dy * 0.004));
+    targetTilt = Math.max(-0.5, Math.min(0.5, targetTilt + dy * 0.004));
   }
 
   function onUp(e) {
@@ -292,6 +344,10 @@ export function createGlobeScene(container, opts = {}) {
       pointerId = null;
     }
     renderer.domElement.style.cursor = 'grab';
+    // Land on a node rather than wherever the finger stopped, so the readout
+    // never sits between two projects.
+    if (N) tweenTo(targetFor(indexFor(spin)), SNAP_MS);
+    else holdUntil = performance.now() + HOLD_MS;
   }
 
   renderer.domElement.addEventListener('pointerdown', onDown);
@@ -303,11 +359,12 @@ export function createGlobeScene(container, opts = {}) {
   /* --------------------------------------------------------- animation */
   let raf = 0;
   let running = true;
-  let idle = true;   // the idle rotation is on unless the visitor grabs it
+  let idle = true;
   let revealed = false;
   let revealStart = 0;
   const clock = new THREE.Clock();
   const worldPos = new THREE.Vector3();
+  const camPos = camera.position;
 
   function frame() {
     if (!running) return;
@@ -315,15 +372,30 @@ export function createGlobeScene(container, opts = {}) {
 
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.getElapsedTime();
+    const now = performance.now();
 
-    // Idle rotation, plus whatever momentum the drag left behind.
     if (!dragging) {
-      if (idle) spin += (reducedMotion ? 0.04 : 0.16) * dt;
-      velocity *= 0.94;
-      spin += velocity;
+      if (tween) {
+        const p = clamp01((now - tween.t0) / tween.dur);
+        spin = tween.from + (tween.to - tween.from) * easeInOut(p);
+        if (p >= 1) {
+          tween = null;
+          holdUntil = now + HOLD_MS;
+          if (onSettled) onSettled();
+        }
+      } else if (N) {
+        if (auto && !reducedMotion && now >= holdUntil) {
+          tweenTo(targetFor(indexFor(spin) + 1), 900);
+        }
+      } else if (idle) {
+        // Plain globe: the original drift, used when no nodes are supplied.
+        spin += (reducedMotion ? 0.04 : 0.16) * dt;
+        velocity *= 0.94;
+        spin += velocity;
+      }
     }
-    tilt += (targetTilt - tilt) * 0.06;
 
+    tilt += (targetTilt - tilt) * 0.06;
     root.rotation.y = spin;
     root.rotation.x = tilt;
 
@@ -337,24 +409,34 @@ export function createGlobeScene(container, opts = {}) {
 
     landMat.uniforms.uTime.value = t;
 
-    // Markers pulse on their own phase and always face the camera. Each one
-    // is hidden when it rotates behind the globe: the particle field does
-    // not write depth, so the depth test alone would let a far-side marker
-    // show straight through the planet.
-    const camPos = camera.position;
-    markerItems.forEach((m) => {
-      const s = 1 + 0.28 * Math.sin(t * 2.2 + m.phase);
-      m.ring.scale.setScalar(s);
+    /* Nodes. They are hidden as they swing behind the sphere because the
+     * particle field writes no depth; the readout is driven from the same
+     * yaw, so the highlight and the panel can never disagree. */
+    const active = indexFor(spin);
+    if (active !== activeIndex) {
+      activeIndex = active;
+      if (onActive && active >= 0) onActive(active, nodeItems[active].data);
+    }
+
+    nodeItems.forEach((m, i) => {
+      m.group.getWorldPosition(worldPos);
+      const facing = worldPos.clone().normalize().dot(camPos.clone().sub(worldPos).normalize());
+      const vis = clamp01((facing - 0.02) / 0.30);
+      const isOn = i === active;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+
+      m.ring.scale.setScalar(isOn ? 1.45 + 0.10 * pulse : 1);
+      m.halo.scale.setScalar(1 + 0.10 * pulse);
       m.ring.lookAt(camPos);
       m.dot.lookAt(camPos);
+      m.halo.lookAt(camPos);
 
-      m.group.getWorldPosition(worldPos);
-      const facing = worldPos.clone().normalize().dot(
-        camPos.clone().sub(worldPos).normalize()
-      );
-      const vis = Math.max(0, Math.min(1, (facing - 0.02) / 0.28));
-      m.ring.material.opacity = 0.9 * vis;
-      m.dot.material.opacity = 0.95 * vis;
+      const hex = isOn ? ACCENT : INK_SOFT;
+      m.ring.material.color.setHex(hex);
+      m.dot.material.color.setHex(hex);
+      m.ring.material.opacity = (isOn ? 0.95 : 0.55) * (0.30 + 0.70 * vis);
+      m.dot.material.opacity = (isOn ? 1 : 0.7) * (0.30 + 0.70 * vis);
+      m.halo.material.opacity = isOn ? 0.45 * vis : 0;
       m.group.visible = vis > 0.01;
     });
 
@@ -367,8 +449,9 @@ export function createGlobeScene(container, opts = {}) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Pull back a little on narrow screens so the globe never crops.
-    camera.position.z = w < 420 ? 3.95 : (w < 620 ? 3.6 : 3.35);
+    // Pull back on narrow screens so neither the globe nor the node ring
+    // clips: the ring is 2.2 units across and has to fit the frustum.
+    camera.position.z = w < 420 ? 4.42 : (w < 620 ? 4.18 : 4.0);
     camera.updateProjectionMatrix();
     landMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
   }
@@ -384,16 +467,29 @@ export function createGlobeScene(container, opts = {}) {
     /** The globe's current yaw, in radians. */
     getSpin: () => spin,
     /** Set the yaw directly. */
-    setSpin: (v) => { spin = v; },
-    /** Nudge the spin, used by the scroll-to-rotate binding. */
+    setSpin: (v) => { spin = v; tween = null; },
+    /** Nudge the spin. */
     nudge: (v) => { spin += v; },
     /** Stop the idle rotation without stopping the render loop. */
     setIdle: (on) => { idle = on; },
+    /** Turn the auto-advance on or off (it pauses while the readout is hovered). */
+    setAuto: (on) => {
+      auto = on;
+      if (on) holdUntil = performance.now() + HOLD_MS;
+    },
+    /** Move the dial by n nodes, easing there. */
+    step: (n = 1) => {
+      const to = targetFor(indexFor(spin) + n);
+      tweenTo(to, 560);
+      holdUntil = performance.now() + HOLD_MS;
+    },
+    /** The node currently facing the camera, or -1 without nodes. */
+    getActive: () => activeIndex,
     /** Pause rendering when the globe is off screen. */
     setRunning: (on) => {
       if (on === running) return;
       running = on;
-      if (on) { clock.getDelta(); frame(); }
+      if (on) { clock.getDelta(); holdUntil = performance.now() + HOLD_MS; frame(); }
       else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     },
     /** Release the WebGL context. */
@@ -410,9 +506,14 @@ export function createGlobeScene(container, opts = {}) {
       landMat.dispose();
       gridGroup.children.forEach((l) => l.geometry.dispose());
       gridMat.dispose();
-      markerItems.forEach((m) => { m.ring.material.dispose(); m.dot.material.dispose(); });
-      ringGeo.dispose();
-      dotGeo.dispose();
+      nodeItems.forEach((m) => {
+        m.ring.material.dispose();
+        m.dot.material.dispose();
+        m.halo.material.dispose();
+      });
+      nodeRingGeo.dispose();
+      nodeDotGeo.dispose();
+      nodeHaloGeo.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
