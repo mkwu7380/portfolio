@@ -342,7 +342,10 @@ export async function initOwnProjects() {
   // A hash typed or edited by hand does not fire popstate, only hashchange.
   window.addEventListener('hashchange', goToHash);
 
-  // The first frame reports its own active stage; make sure the highlight is
-  // never left on the opening stage if the scene opened somewhere else.
-  if (scene.getStage() >= 0 && scene.getStage() !== opening) paint(scene.getStage());
+  // The opening stage is authoritative until the globe reports otherwise.
+  // Do not reconcile against scene.getStage() here: selectStage() only
+  // starts a tween, and if the globe is below the fold no frame has run, so
+  // getStage() still holds the pre-tween index and would paint that over the
+  // stage we just chose. The onStage callback corrects the highlight as soon
+  // as the first real frame lands.
 }
