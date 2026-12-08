@@ -10,6 +10,7 @@ import { initPalette } from './palette.js';
 import { initWork } from './work.js';
 import { initSimulator } from './simulator.js';
 import { initFitForm } from './fit-form.js';
+import { initOwnProjects } from './own-projects.js';
 
 const page = document.body.dataset.page || 'index';
 
@@ -221,3 +222,4 @@ initTransition();
 if (page === 'work') initWork();
 if (page === 'about') initSimulator();
 if (page === 'contact') initFitForm();
+if (page === 'index') initOwnProjects();
