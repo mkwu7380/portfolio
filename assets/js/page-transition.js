@@ -312,6 +312,10 @@ function playReveal() {
     duration: DUR.reveal,
     done: function () { stage.hide(); },
   });
+
+  // Waking a backgrounded tab or losing the frame loop must never leave
+  // the sheet parked over the page: force it off once reveal is due.
+  window.setTimeout(function () { if (stage) stage.hide(); }, DUR.reveal + 500);
 }
 
 /* -------------------------------------------------------- back/forward */
@@ -327,6 +331,10 @@ function wireHistory() {
   window.addEventListener('pagereveal', function (e) {
     if (e.viewTransition) return;   // the browser is driving it
     if (reducedMotion()) { clearBoot(); return; }
+    // pagereveal also fires on a plain first load, where nothing is
+    // travelling between documents. Without this guard the sheet mounts
+    // and never lifts, leaving the whole page hidden behind it.
+    if (!window.__ptArrive) return;
     revealed = false;
     playReveal();
   });
@@ -380,6 +388,7 @@ async function boot() {
   } else {
     // Warm the renderer up while the visitor reads, so the first click is
     // instant. The canvas stays off screen until it is needed.
+    stage.hide();
     const warm = function () { if (!stage) stage = makeStage(); };
     if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
     else window.setTimeout(warm, 1200);
