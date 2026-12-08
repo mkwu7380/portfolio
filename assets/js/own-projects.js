@@ -17,11 +17,8 @@
  * one city or invent offices that never existed.
  */
 
-import { PROJECTS } from './data/projects.js';
+import { PROJECTS, CATEGORIES as projectCategories } from './data/projects.js';
 import { STAGES, nodesForStage } from './data/branch-tree.js';
-
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** The projects under a stage, in the order the tree draws its twigs. */
 const projectsOf = (stageId) =>
@@ -67,6 +64,14 @@ export async function initOwnProjects() {
       else row.removeAttribute('aria-current');
     });
 
+    // An open card owns the highlight for as long as it is open: repainting
+    // the stage must not quietly drop the branch the reader is reading.
+    if (selected !== null) {
+      currentProject = selected;
+      if (scene) scene.highlightProject(selected);
+      markLit(selected);
+    }
+
     if (opts && opts.scroll) showRow(i, true);
   }
 
@@ -100,7 +105,275 @@ export async function initOwnProjects() {
     if (li) li.classList.add('is-lit');
   }
 
+  /* ------------------------------------------------------- project panel
+   * A project node is an address, not a departure. Selecting one opens the
+   * project here — the card is filled from the same projects.json the work
+   * page cards are generated from, so the two cannot disagree, and the row
+   * keeps its href so a reader without JS still lands on the full case
+   * study.
+   *
+   * The card is anchored at the node's own screen point and clamped inside
+   * the globe column. When there is no node on screen — no WebGL, a narrow
+   * column, a stage whose tree is still growing — the same element docks
+   * under the canvas instead, so the content is never lost. */
+  const panel = document.getElementById('projPanel');
+  const pEl = panel && {
+    num: panel.querySelector('.pp-num'),
+    cat: panel.querySelector('.pp-cat'),
+    title: panel.querySelector('.pp-title'),
+    tag: panel.querySelector('.pp-tag'),
+    lede: panel.querySelector('.pp-lede'),
+    points: panel.querySelector('.pp-points'),
+    stack: panel.querySelector('.pp-stack'),
+    more: panel.querySelector('.pp-more'),
+  };
+
+  let selected = null;      // index into the current stage's projects
+  let settleRaf = 0;
+  let settleUntil = 0;      // how long the card may wait for its node
+
+  const CAT_LABEL = {};
+  (projectCategories || []).forEach((c) => { CAT_LABEL[c.key] = c.label; });
+
+  function fillPanel(p) {
+    if (!pEl || !p) return;
+    pEl.num.textContent = 'p-' + p.i;
+    pEl.cat.textContent = (p.c || []).map((k) => CAT_LABEL[k] || k).join(' · ');
+    pEl.title.textContent = p.t;
+    pEl.tag.textContent = p.tag || '';
+    pEl.lede.textContent = p.l || '';
+    pEl.points.textContent = '';
+    (p.b || []).forEach((b) => {
+      const li = document.createElement('li');
+      li.textContent = b;
+      pEl.points.appendChild(li);
+    });
+    pEl.stack.textContent = '';
+    (p.g || []).forEach((g) => {
+      const s = document.createElement('span');
+      s.textContent = g;
+      pEl.stack.appendChild(s);
+    });
+    pEl.more.setAttribute('href', 'work.html#p-' + p.i);
+  }
+
+  /** Sit the card on the node, or dock it when there is no node to sit on. */
+  function placePanel() {
+    if (!panel || selected === null || !col) return;
+
+    /* With no globe the column is a notice strip above the CV, so a card
+     * docked there would open far from the row that was clicked. It goes
+     * into the stage row itself instead: the row expands into the project. */
+    const host = !scene ? rows[current] : col;
+    if (host && panel.parentElement !== host) host.appendChild(panel);
+
+    /* A card opened from a CV row on a stage the globe has not reached yet
+     * has no node to sit on for a second: the globe has to turn, then the
+     * tree has to grow. Rather than show the card docked and then jerk it
+     * onto the node, it waits — invisible but rendered, so it can be
+     * measured — and appears where it belongs. If the node never turns up,
+     * the wait expires and the docked layout is the fallback.
+     *
+     * Waiting is only worth it where anchoring is actually possible: the
+     * column has to be the card's containing block. When the layout has
+     * stacked, nothing will ever anchor it, so it docks and shows at once
+     * instead of vanishing for two seconds. */
+    const mayWait = !!scene && panel.offsetParent === col && performance.now() < settleUntil;
+
+    const dock = (waiting) => {
+      panel.classList.add('is-docked');
+      panel.classList.remove('is-above');
+      panel.classList.toggle('is-waiting', !!waiting && mayWait);
+      panel.style.left = panel.style.top = '';
+      panel.style.removeProperty('--pp-origin');
+    };
+    if (!scene) { dock(false); return; }
+    if (typeof scene.treeVisible === 'function' && !scene.treeVisible()) { dock(true); return; }
+    const anchor = scene.tipAnchor(scene.getStage(), selected);
+    if (!anchor) { dock(true); return; }
+
+    // The card is absolutely positioned inside the globe column, so it can
+    // only be anchored if the column is actually its containing block. The
+    // column is sticky on a wide screen and static once it stacks (and
+    // static again under .is-flat) — a static column hands the card to the
+    // whole <section>, and the card lands somewhere unrelated. Measure it
+    // rather than re-deriving the breakpoints here.
+    if (panel.offsetParent !== col) { dock(false); return; }
+
+    const cb = col.getBoundingClientRect();
+    if (!cb.width || cb.width < 300) { dock(false); return; }
+    panel.classList.remove('is-docked', 'is-waiting');
+
+    const pw = panel.offsetWidth;
+    const ph = panel.offsetHeight;
+    if (!pw || !ph) return;
+
+    const px = anchor.x - cb.left;      // node, in column space
+
+    // Horizontally the card stays inside the globe column, so it never
+    // covers the CV text beside it.
+    let left = px - 28;
+    left = Math.max(4, Math.min(left, cb.width - pw - 4));
+
+    /* Vertically it only has to stay on screen. A project card is nearly as
+     * tall as the column, so clamping it to the column would leave nowhere
+     * to sit and it would end up on top of the node it came from. Clamping
+     * to the viewport lets it hang over the page margin instead, and the
+     * arrow keeps saying which node it belongs to. */
+    const nodePageY = anchor.y;
+    let top = nodePageY + 18;                                   // prefers below
+    let above = false;
+    if (top + ph > window.innerHeight - 10) {
+      const over = nodePageY - ph - 18;
+      if (over >= 10) { top = over; above = true; }
+      else top = Math.max(10, window.innerHeight - ph - 10);
+    }
+    panel.classList.toggle('is-above', above);
+    panel.style.left = left + 'px';
+    panel.style.top = (top - cb.top) + 'px';
+    // Grow out of the node, not out of the card's own centre.
+    panel.style.setProperty('--pp-origin', (px - left) + 'px ' + (nodePageY - top) + 'px');
+    // The arrow follows the node along the card's edge.
+    const arrowX = Math.max(10, Math.min(px - left - 6, pw - 22));
+    panel.style.setProperty('--pp-arrow', arrowX + 'px');
+  }
+
+  /* A tree takes ~1.5s to grow after a stage turns, so the node a reader
+   * just clicked may not be measurable yet (or the stage it belongs to may
+   * still be turning into place). Re-place for a couple of seconds rather
+   * than snapping to the docked layout and jumping afterwards. */
+  function settlePosition() {
+    settleUntil = performance.now() + 2600;
+    if (settleRaf) return;
+    const until = settleUntil;
+    const tick = () => {
+      settleRaf = 0;
+      if (selected === null || !panel || panel.hidden) return;
+      placePanel();
+      if (performance.now() < until) settleRaf = requestAnimationFrame(tick);
+      else {
+        // The wait is over. If the node never arrived, stop hiding the card
+        // and let it read as the docked block it now is.
+        panel.classList.remove('is-waiting');
+        placePanel();
+      }
+    };
+    settleRaf = requestAnimationFrame(tick);
+  }
+
+  function setExpanded(li, on) {
+    if (!li) return;
+    const a = li.querySelector('a');
+    if (a) a.setAttribute('aria-expanded', on ? 'true' : 'false');
+    li.classList.toggle('is-open', on);
+  }
+
+  function openProject(k, opts) {
+    const projects = projectsOf(stageId(current));
+    const p = projects[k];
+    if (!p || !panel) return;
+    spine.querySelectorAll('.gr-twig.is-open').forEach((n) => setExpanded(n, false));
+    selected = k;
+    currentProject = k;
+    if (scene) { scene.highlightProject(k); scene.setAuto(false); }
+    markLit(k);
+    setExpanded(rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + k + '"]'), true);
+    fillPanel(p);
+    panel.hidden = false;
+    placePanel();
+    settlePosition();
+    if (!(opts && opts.silent)) {
+      writeHash(current, p.i, 'push');
+      if (opts && opts.focus) {
+        const close = panel.querySelector('.pp-close');
+        if (close) close.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function closeProject(opts) {
+    if (selected === null) return;
+    const wasSelected = selected;
+    selected = null;
+    currentProject = -1;
+    if (panel) panel.hidden = true;
+    spine.querySelectorAll('.gr-twig.is-open').forEach((n) => setExpanded(n, false));
+    if (scene) {
+      scene.highlightProject(-1);
+      // The tour stays stopped. It was stopped when the reader first took
+      // hold, and resuming it here would drag the stage out from under them
+      // the moment they closed a card.
+    }
+    markLit(-1);
+    if (!(opts && opts.silent)) writeHash(current, '', 'replace');
+    if (opts && opts.restoreFocus) {
+      const li = rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + wasSelected + '"]');
+      const a = li && li.querySelector('a');
+      if (a) a.focus({ preventScroll: true });
+    }
+  }
+
+  if (panel) {
+    const close = panel.querySelector('.pp-close');
+    if (close) close.addEventListener('click', () => closeProject({ restoreFocus: true }));
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeProject({ restoreFocus: true }); }
+    });
+    // Escape closes from anywhere in the section, not only inside the card.
+    spine.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || selected === null) return;
+      e.preventDefault();
+      closeProject({ restoreFocus: true });
+    });
+  }
+
   paint(0);
+
+  /* A project row opens its card in place. This is wired before the globe is
+   * attempted, because it is the whole story without WebGL — there the CV is
+   * the only index and the card is the only way to open a project. */
+  function wireRows() {
+    spine.querySelectorAll('.gr-twig').forEach((li) => {
+      const k = Number(li.dataset.proj);
+      const row = li.closest('.spine-stage');
+      const a = li.querySelector('a');
+
+      // Hovering a row lights that branch in the 3D tree, and marks the row
+      // the same way the arrow keys do, so the two agree on what is lit.
+      li.addEventListener('mouseenter', () => {
+        if (selected !== null) return;
+        if (!row || !row.classList.contains('is-current')) return;
+        currentProject = k;
+        if (scene) scene.highlightProject(k);
+        markLit(k);
+      });
+      li.addEventListener('mouseleave', () => {
+        if (selected !== null) return;
+        currentProject = -1;
+        if (scene) scene.highlightProject(-1);
+        markLit(-1);
+      });
+
+      if (!a) return;
+      a.addEventListener('click', (e) => {
+        // A modified click is a request for the real page — a new tab, the
+        // full case study. Only a plain click opens in place.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        take();
+        const idx = STAGES.findIndex((s) => s.id === (row && row.dataset.stage));
+        if (idx >= 0 && idx !== current) {
+          // With a globe, turn it to the row's stage so the node the card
+          // belongs to exists. Without one there is no stage to select, so
+          // only the bookkeeping moves — no highlight promising a tree.
+          if (scene) goTo(idx); else current = idx;
+        }
+        openProject(k, { focus: true });
+      });
+    });
+  }
+  wireRows();
 
   /* --------------------------------------------------------- no-WebGL UI
    * The globe needs a canvas; the CV does not. With no scene the spine is
@@ -135,31 +408,41 @@ export async function initOwnProjects() {
    * with stages nobody picked. */
   const stageId = (i) => (STAGES[i] && STAGES[i].id) || '';
 
+  /* A stage is addressable, and so is a project within it:
+   *   #stage-6        the stage
+   *   #stage-6/p-14   the stage, with project 14 open
+   * A bare #p-14 is not usable on this page: the Selected section already
+   * gives p-01..p-03 to its own cards. */
   function readHash() {
-    const id = (window.location.hash || '').replace(/^#/, '');
-    if (!id) return -1;
-    return STAGES.findIndex((s) => s.id === id);
+    const raw = (window.location.hash || '').replace(/^#/, '');
+    if (!raw) return { stage: -1, proj: '' };
+    const [sid, pid] = raw.split('/');
+    const i = STAGES.findIndex((s) => s.id === sid);
+    return { stage: i, proj: (pid || '').replace(/^p-/, '') };
   }
 
-  function writeHash(i, mode) {
+  function writeHash(i, proj, mode) {
     const id = stageId(i);
     if (!id) return;
-    const target = '#' + id;
+    const target = '#' + id + (proj ? '/p-' + proj : '');
     if (window.location.hash === target) return;
     const url = window.location.pathname + window.location.search + target;
-    if (mode === 'push') window.history.pushState({ stage: id }, '', url);
-    else window.history.replaceState({ stage: id }, '', url);
+    const state = { stage: id, proj: proj || '' };
+    if (mode === 'push') window.history.pushState(state, '', url);
+    else window.history.replaceState(state, '', url);
   }
 
   // The deep-linked stage, if the URL names one. The globe is turned to it
   // once the scene exists.
   const initial = readHash();
+  const initialStage = initial.stage;
+  const initialProj = initial.proj;
   // With no stage in the URL, open on the stage carrying the most of the
   // tree — the most CV bullets plus the most projects. The education rows
   // have neither, so opening on the first stage would show bare ground on
   // the section's first frame, which is the one frame that has to explain
   // what the section is for.
-  let opening = initial;
+  let opening = initialStage;
   if (opening < 0) {
     let best = -1;
     STAGES.forEach((s, i) => {
@@ -173,7 +456,7 @@ export async function initOwnProjects() {
   try {
     // Version the specifier: the module URL is cached aggressively, and a
     // stale globe module silently keeps an old projection after a deploy.
-    ({ createGlobeScene } = await import('./globe-scene.js?v=12'));
+    ({ createGlobeScene } = await import('./globe-scene.js?v=13'));
   } catch (_) {
     fallbackMode();
     return;
@@ -189,18 +472,53 @@ export async function initOwnProjects() {
     if (scene) scene.setAuto(false);
   }
 
+  /* A programmatic turn is a tween, and a tween sweeps the globe past every
+   * stage in between — each one reported as it goes. Those intermediate
+   * stages are not places the reader went, so they must not repaint the
+   * readout or close the card that was just opened. Only the destination is
+   * a real arrival. */
+  let pending = -1;
+
   try {
     scene = createGlobeScene(stage, {
       reducedMotion: reduced,
       stages: STAGES.map((s) => ({ ...s, projects: projectsOf(s.id) })),
-      onStage: (i) => { lastIndex = i; paint(i); },
+      onStage: (i) => {
+        if (pending >= 0) {
+          // Mid-turn: ignore every stage the globe sweeps through and wait
+          // for the one the reader actually asked for.
+          if (i !== pending) return;
+          pending = -1;
+        }
+        lastIndex = i;
+        // The node a card was anchored to belongs to the old stage; it is
+        // gone. Close rather than leave a card floating over another tree.
+        if (selected !== null && i !== current) closeProject({ silent: true });
+        paint(i);
+      },
       // A drag on the globe is the reader taking hold: stop the tour.
       onInteract: () => take(),
+      // A tap on a tip node: the node itself becomes the project.
+      onProject: (i, k) => {
+        if (i < 0) return;
+        if (i !== current) paint(i);
+        openProject(k, { focus: false });
+      },
+      // Hovering a node lights its row, exactly as hovering the row lights
+      // the node. One highlight, whichever side the pointer is on.
+      onProjectHover: (k) => {
+        if (selected !== null) return;   // an open card owns the highlight
+        currentProject = k;
+        markLit(k);
+      },
       onSettled: (i) => {
+        // The tween has arrived. Whatever index it passes from here on is a
+        // real arrival, not something it swept past.
+        pending = -1;
         // The globe settled on a stage. If the reader chose it, the URL was
         // already pushed; if the globe advanced on its own, the entry is
         // replaced so the history is not filled with unattended turns.
-        if (i >= 0 && !userTook) writeHash(i, 'replace');
+        if (i >= 0 && !userTook) writeHash(i, '', 'replace');
       },
     });
   } catch (_) {
@@ -226,11 +544,38 @@ export async function initOwnProjects() {
     // Instant: the section's first frame must already show the chosen stage.
     scene.selectStage(STAGES[opening].id, { instant: true });
     lastIndex = opening;
-    paint(opening, { scroll: initial >= 0 });
-    // The opening stage is the starting point, not a new history entry.
-    if (initial >= 0) writeHash(opening, 'replace');
+    paint(opening, { scroll: initialStage >= 0 });
     showRow(opening, false);
   }
+
+  /* A URL may name a project as well as a stage: #stage-6/p-14 opens the
+   * page with that project already open. The project is the more specific
+   * half of the address, so if the stage it names does not hold it — a
+   * hand-edited or copied URL — the stage that does hold it wins, and the
+   * address bar is rewritten to say where the reader actually is. */
+  let openK = -1;
+  if (initialProj) {
+    const here = projectsOf(stageId(opening)).findIndex((p) => p.i === initialProj);
+    if (here >= 0) {
+      openK = here;
+    } else {
+      const owner = STAGES.findIndex((s) => projectsOf(s.id).some((p) => p.i === initialProj));
+      if (owner >= 0) {
+        opening = owner;
+        scene.selectStage(STAGES[owner].id, { instant: true });
+        lastIndex = owner;
+        paint(owner, { scroll: true });
+        showRow(owner, false);
+        openK = projectsOf(stageId(owner)).findIndex((p) => p.i === initialProj);
+      }
+    }
+  }
+  // The address bar names the stage, and the project when one is open. The
+  // opening is a starting point, not a new history entry.
+  if (initialStage >= 0 || initialProj) {
+    writeHash(opening, openK >= 0 ? initialProj : '', 'replace');
+  }
+  if (openK >= 0) openProject(openK, { silent: true, focus: false });
 
   /* The globe is expensive enough to leave off screen: stop rendering it
    * once the section scrolls away, and resume when it comes back. */
@@ -245,21 +590,31 @@ export async function initOwnProjects() {
    * The globe turns to a stage; the URL follows it. */
   function goTo(i) {
     take();
+    // A card belongs to the tree it was opened from; turning the globe to
+    // another stage takes that tree away.
+    closeProject({ silent: true });
     const target = scene.selectStage(STAGES[i].id);
     if (target >= 0) {
+      pending = target;
       lastIndex = target;
       paint(target, { scroll: true });
-      writeHash(target, 'push');
+      writeHash(target, '', 'push');
+    } else {
+      pending = -1;
     }
   }
 
   function step(dir) {
     take();
+    closeProject({ silent: true });
     const target = scene.step(dir);
     if (target >= 0) {
+      pending = target;
       lastIndex = target;
       paint(target, { scroll: true });
-      writeHash(target, 'push');
+      writeHash(target, '', 'push');
+    } else {
+      pending = -1;
     }
   }
 
@@ -301,43 +656,51 @@ export async function initOwnProjects() {
       e.preventDefault();
       const dir = e.key === 'ArrowUp' ? -1 : 1;
       const next = (currentProject + dir + projects.length) % projects.length;
-      currentProject = next;
-      scene.highlightProject(next);
-      markLit(next);
+      if (selected !== null) {
+        // A card is open: walking the projects swaps the card's subject.
+        openProject(next, { focus: false });
+      } else {
+        currentProject = next;
+        scene.highlightProject(next);
+        markLit(next);
+      }
       const li = rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + next + '"]');
       if (li) li.scrollIntoView({ block: 'nearest' });
+      return;
     }
-  });
-
-  // Hovering a project row lights up that branch in the 3D tree, and marks
-  // the row the same way the arrow keys do, so the two agree on what is lit.
-  spine.querySelectorAll('.gr-twig').forEach((li) => {
-    const k = Number(li.dataset.proj);
-    const row = li.closest('.spine-stage');
-    li.addEventListener('mouseenter', () => {
-      if (!row || !row.classList.contains('is-current')) return;
-      currentProject = k;
-      scene.highlightProject(k);
-      markLit(k);
-    });
-    li.addEventListener('mouseleave', () => {
-      currentProject = -1;
-      scene.highlightProject(-1);
-      markLit(-1);
-    });
+    // Enter opens whatever node is lit; Escape closes the open card.
+    if (e.key === 'Enter' && currentProject >= 0) {
+      e.preventDefault();
+      take();
+      openProject(currentProject, { focus: true });
+      return;
+    }
+    if (e.key === 'Escape' && selected !== null) {
+      e.preventDefault();
+      closeProject({ restoreFocus: true });
+    }
   });
 
   // Reading the CV is the reader taking hold too — the highlight should not
   // wander off the row they are looking at.
   spine.addEventListener('focusin', () => scene.setAuto(false));
 
-  /* Back and Forward: the globe turns to the stage the history names. */
+  /* Back and Forward: the globe turns to the stage the history names, and
+   * opens or closes the project it names. */
   function goToHash() {
-    const i = readHash();
+    const { stage: i, proj } = readHash();
     if (i < 0) return;
     if (scene) scene.selectStage(STAGES[i].id);
+    pending = i;
     lastIndex = i;
     paint(i, { scroll: true });
+    if (proj) {
+      const k = projectsOf(stageId(i)).findIndex((p) => p.i === proj);
+      if (k >= 0) openProject(k, { silent: true, focus: false });
+      else closeProject({ silent: true });
+    } else {
+      closeProject({ silent: true });
+    }
   }
   window.addEventListener('popstate', goToHash);
   // A hash typed or edited by hand does not fire popstate, only hashchange.

@@ -192,7 +192,8 @@ def career_spine():
             for k, nde in enumerate(projects):
                 cat = CAT_BY_ID.get(nde['i'], {})
                 rows.append(
-                    '<li class="gr-twig" data-proj="%d"><a href="work.html#p-%s">'
+                    '<li class="gr-twig" data-proj="%d"><a href="work.html#p-%s"'
+                    ' aria-controls="projPanel" aria-expanded="false">'
                     '<span class="gr-twig-num">%s</span>'
                     '<span class="gr-twig-title">%s</span></a>'
                     '<span class="gr-twig-tag">%s</span></li>'
@@ -304,6 +305,28 @@ def build_home():
                 <span class="globe-key"><i></i>10 stages · 19 projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
+
+              <!-- A project node opens here rather than navigating away. The
+                   text is filled in from projects.json by own-projects.js, so
+                   it cannot drift from the work page cards. Without JS this
+                   element stays hidden and the twig link navigates as before. -->
+              <div class="proj-panel" id="projPanel" role="region"
+                   aria-labelledby="projPanelTitle" hidden>
+                <button type="button" class="pp-close" aria-label="Close project">
+                  <span aria-hidden="true">×</span>
+                </button>
+                <p class="pp-kicker">
+                  <span class="pp-num"></span>
+                  <span class="pp-cat"></span>
+                </p>
+                <h3 class="pp-title" id="projPanelTitle"></h3>
+                <p class="pp-tag"></p>
+                <p class="pp-lede"></p>
+                <ul class="pp-points"></ul>
+                <p class="tags pp-stack"></p>
+                <a class="pp-more inline-link" href="#">Read the full case
+                  <span class="arr">→</span></a>
+              </div>
               {NO_GLOBE_NOTE}
             </div>
 

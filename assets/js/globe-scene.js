@@ -77,6 +77,8 @@ export function createGlobeScene(container, opts = {}) {
     onTurn = null,
     onSettled = null,
     onInteract = null,
+    onProject = null,
+    onProjectHover = null,
   } = opts;
 
   if (!container) return null;
@@ -413,6 +415,8 @@ export function createGlobeScene(container, opts = {}) {
   let treeLineMat = null;
   let treeTips = [];
   let treeGrow = 0;
+  let treeVisNow = 0;       // tree opacity this frame; gates the hit test
+  let hoverProj = -1;       // project under the pointer, -1 for none
   let treeActiveIndex = -1;
   let highlightIndex = -1;
 
@@ -754,6 +758,18 @@ export function createGlobeScene(container, opts = {}) {
   let auto = true;
   let activeIndex = -1;
 
+  /* Pointer bookkeeping for the tap test. A tip node is a few pixels wide,
+   * and the same canvas is the drag surface, so "click" has to be told apart
+   * from "drag that ended on a node": count travel and time between down and
+   * up, and only a short, nearly still release counts as a tap. */
+  let downX = 0;
+  let downY = 0;
+  let downAt = 0;
+  let travel = 0;
+  const TAP_SLOP = 6;       // px of movement still counted as a tap
+  const TAP_MS = 400;       // longer than this is a hold, not a tap
+  const TIP_HIT_PX = 18;    // a tip is 3.6-4.9 px across; aim like a thumb
+
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -773,8 +789,56 @@ export function createGlobeScene(container, opts = {}) {
 
   function tweenTo(to, ms) {
     if (!ms) { spin = to; tween = null; return; }
-    tween = { from: spin, to: to, t0: performance.now(), dur: ms };
+    tween = { from: spin, to, t0: performance.now(), dur: ms };
     if (onTurn) onTurn();
+  }
+
+  /* --- projecting a tip to the screen --------------------------------
+   * A tip node is 3.6-4.9 px across at the sizes this canvas runs at, which
+   * is far too small to raycast against a mesh: you would be asking the
+   * reader to hit a four-pixel ring exactly. So a pointer is matched in
+   * screen space instead, with a thumb-sized tolerance. There are at most
+   * ten tips on the active stage, so a linear scan costs nothing. */
+  const tipWorld = new THREE.Vector3();
+  const tipView = new THREE.Vector3();
+
+  /** Screen position of a tip, in client px, or null if it is not on
+   *  screen yet. Shared by the hit test and by the panel's anchor. */
+  function tipPoint(stageIndex, proj) {
+    const canvas = renderer.domElement;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const tip = treeTips.find((t) => t.stage === stageIndex && t.proj === proj);
+    if (!tip || !tip.group) return null;
+    tip.group.getWorldPosition(tipWorld);
+    // Anything behind the camera projects to a mirrored point that could
+    // easily land inside the hit radius, so reject it in view space.
+    tipView.copy(tipWorld).applyMatrix4(camera.matrixWorldInverse);
+    if (tipView.z > -0.1) return null;
+    const p = tipWorld.project(camera);
+    return {
+      x: r.left + (p.x * 0.5 + 0.5) * r.width,
+      y: r.top + (-p.y * 0.5 + 0.5) * r.height,
+      w: r.width,
+      h: r.height,
+    };
+  }
+
+  /** The project under a client point on the active stage, or -1. */
+  function pickProject(clientX, clientY) {
+    if (treeActiveIndex < 0 || treeVisNow < 0.5) return -1;
+    let best = -1;
+    let bestD = TIP_HIT_PX;
+    for (const tip of treeTips) {
+      if (tip.stage !== treeActiveIndex) continue;
+      // A tip still growing is a moving target; ignore it until it lands.
+      if (treeGrow < tip.order + TREE_TRAVEL * 0.9) continue;
+      const pt = tipPoint(tip.stage, tip.proj);
+      if (!pt) continue;
+      const d = Math.hypot(pt.x - clientX, pt.y - clientY);
+      if (d < bestD) { bestD = d; best = tip.proj; }
+    }
+    return best;
   }
 
   function onDown(e) {
@@ -788,16 +852,33 @@ export function createGlobeScene(container, opts = {}) {
     pointerId = e.pointerId;
     lastX = e.clientX;
     lastY = e.clientY;
+    downX = e.clientX;
+    downY = e.clientY;
+    downAt = performance.now();
+    travel = 0;
     renderer.domElement.style.cursor = 'grabbing';
     try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   }
 
   function onMove(e) {
-    if (!dragging) return;
+    if (!dragging) {
+      // Not dragging: the pointer is just passing over. Light the node it is
+      // over so a tip reads as something you can open, not decoration.
+      if (onProjectHover) {
+        const hit = pickProject(e.clientX, e.clientY);
+        if (hit !== hoverProj) {
+          hoverProj = hit;
+          onProjectHover(hit);
+        }
+        renderer.domElement.style.cursor = hit >= 0 ? 'pointer' : 'grab';
+      }
+      return;
+    }
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     lastX = e.clientX;
     lastY = e.clientY;
+    travel += Math.abs(dx) + Math.abs(dy);
     spin += dx * 0.006;
     velocity = dx * 0.006;
     targetTilt = Math.max(-0.5, Math.min(0.5, targetTilt + dy * 0.004));
@@ -811,6 +892,17 @@ export function createGlobeScene(container, opts = {}) {
       pointerId = null;
     }
     renderer.domElement.style.cursor = 'grab';
+    // A short, still press is a tap on whatever node sits under it. A drag
+    // that merely ended on top of a node is not, or turning the globe would
+    // open a project every time the finger came to rest on a tip.
+    if (e.type === 'pointerup' && onProject &&
+        travel <= TAP_SLOP && performance.now() - downAt <= TAP_MS) {
+      const hit = pickProject(e.clientX, e.clientY);
+      if (hit >= 0) {
+        onProject(treeActiveIndex, hit);
+        return;
+      }
+    }
     // Land on a stage rather than wherever the finger stopped, so the readout
     // never sits between two stages.
     if (N) tweenTo(targetFor(indexFor(spin)), SNAP_MS);
@@ -945,6 +1037,7 @@ export function createGlobeScene(container, opts = {}) {
       const facing = worldPos.clone().normalize().dot(camPos.clone().sub(worldPos).normalize());
       treeVis = clamp01((facing - 0.02) / 0.30);
     }
+    treeVisNow = treeVis;
     treeUniforms.uOpacity.value = treeVis;
     landMat.uniforms.uClear.value = treeActiveIndex >= 0
       ? treeVis * clamp01(treeGrow * 2.2)
@@ -1028,6 +1121,17 @@ export function createGlobeScene(container, opts = {}) {
     },
     /** Light up one project of the current stage. -1 clears it. */
     highlightProject: (i) => { highlightIndex = i; },
+    /** Where a project's node sits on screen right now, in client px:
+     *  { x, y, w, h } where w/h are the canvas box, or null if the node is
+     *  behind the camera or has not grown yet. Used to anchor the panel. */
+    tipAnchor: (stageIndex, proj) => {
+      const tip = treeTips.find((t) => t.stage === stageIndex && t.proj === proj);
+      if (!tip || !tip.group) return null;
+      if (treeGrow < tip.order + TREE_TRAVEL * 0.9) return null;
+      return tipPoint(stageIndex, proj);
+    },
+    /** True once the visible tree has actually faded in. */
+    treeVisible: () => treeVisNow > 0.5,
     /** The projects belonging to a stage, in twig order. */
     projectsOfStage: (i) => {
       const s = stages[i];
