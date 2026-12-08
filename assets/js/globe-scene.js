@@ -96,7 +96,7 @@ export function createGlobeScene(container, opts = {}) {
   const colors = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
 
-  const cLand = new THREE.Color(INK_SOFT);
+  const cLand = new THREE.Color(0x3d3b32);
   const cAccent = new THREE.Color(ACCENT);
   const tmp = new THREE.Color();
 
@@ -122,7 +122,7 @@ export function createGlobeScene(container, opts = {}) {
     depthWrite: false,
     uniforms: {
       uTime: { value: 0 },
-      uSize: { value: 2.4 },
+      uSize: { value: 2.9 },
       uPixelRatio: { value: renderer.getPixelRatio() },
       uReveal: { value: 0 },
     },
