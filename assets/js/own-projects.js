@@ -33,7 +33,7 @@ export async function initOwnProjects() {
   try {
     // Version the specifier: the module URL is cached aggressively, and a
     // stale globe module silently keeps an old projection after a deploy.
-    ({ createGlobeScene } = await import('./globe-scene.js?v=3'));
+    ({ createGlobeScene } = await import('./globe-scene.js?v=4'));
   } catch (_) {
     fail();
     return;
