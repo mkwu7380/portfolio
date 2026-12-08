@@ -7,13 +7,29 @@ the Hermes agent profiles (ios, personal, company, trading, sports).
 
 ```
 index.html                 single-page site
-assets/css/style.css       styles (dark theme, responsive, print rules)
-assets/js/main.js          filters, mobile nav, scroll reveal
+assets/css/style.css       styles (light editorial theme, responsive, print rules)
+assets/js/main.js          filters, mobile nav, scroll reveal, skip link, hero bootstrap
+assets/js/hero-scene.js    Three.js procedural gait rig (orbit / cadence / analysis overlay)
+assets/vendor/              vendored Three.js 0.180.0 (three.module + three.core)
 assets/img/                screenshots + architecture diagrams (SVG)
 cv/cv.html                 print source for the PDF CV
 cv/Michael-Chun-Kin-Wu-CV.pdf   downloadable CV
 cv/og-card.html            source for the social share image
 ```
+
+## Design
+
+Light editorial/technical: paper ground, ink type, one burnt-sienna accent,
+hairline rules instead of shadows, serif display type, mono labels.
+No build step, no package manager, no CDN — Three.js is vendored locally so the
+site works offline and `assets/vendor/three.module.min.js` always ships with its
+companion `assets/vendor/three.core.min.js`.
+
+The hero is a real engineering visualisation, not decoration: a procedural gait
+rig whose cadence, stride length and ground-contact readouts are derived from the
+same walk-cycle parameters that drive the animation. Drag to orbit, scroll to
+change cadence, click the rig to toggle the analysis vectors. Without WebGL the
+hero falls back to a static telemetry panel rather than an empty box.
 
 ## Local preview
 
