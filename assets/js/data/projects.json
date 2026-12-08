@@ -5,7 +5,7 @@
     "tag": "iOS · SwiftUI · HealthKit",
     "l": "A walking-quality tracker for iPhone and Apple Watch. Reads real HealthKit and Core Motion data, scores each gait on symmetry and impact, and turns it into a report a doctor can read.",
     "b": [
-      "Native SwiftUI app backed by HealthKit and Core Motion, with a 358-commit history built over four years.",
+      "Native SwiftUI app backed by HealthKit and Core Motion, with a 425-commit history.",
       "Encodes gait signals into a health score, then renders a physician-facing report — an actual product decision, not a demo screen.",
       "Production release with real App Store screenshots, marketing assets and a watchOS companion sharing one Swift framework."
     ],

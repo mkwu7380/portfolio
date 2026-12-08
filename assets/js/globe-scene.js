@@ -140,6 +140,10 @@ export function createGlobeScene(container, opts = {}) {
       uSize: { value: 2.9 },
       uPixelRatio: { value: renderer.getPixelRatio() },
       uReveal: { value: 0 },
+      // The patch of land the active tree is growing out of. It clears as
+      // the tree grows, because those are the particles that left.
+      uAnchor: { value: new THREE.Vector3(0, 0, 1) },
+      uClear: { value: 0 },
     },
     vertexShader: /* glsl */ `
       attribute float aSeed;
@@ -147,6 +151,8 @@ export function createGlobeScene(container, opts = {}) {
       uniform float uSize;
       uniform float uPixelRatio;
       uniform float uReveal;
+      uniform vec3 uAnchor;
+      uniform float uClear;
       varying vec3 vColor;
       varying float vFade;
       void main() {
@@ -162,6 +168,10 @@ export function createGlobeScene(container, opts = {}) {
         vec3 n = normalize(wp.xyz);
         float facing = dot(n, normalize(cameraPosition - wp.xyz));
         vFade = smoothstep(-0.02, 0.30, facing);
+        // Land under the growing tree has left the surface to become it, so
+        // the field opens up and the tree stops being lost in it.
+        float ang = acos(clamp(dot(normalize(position), uAnchor), -1.0, 1.0));
+        vFade *= 1.0 - uClear * 0.94 * smoothstep(0.68, 0.30, ang);
         // Each point breathes on its own phase.
         float pulse = 0.72 + 0.28 * sin(uTime * 1.6 + aSeed * 6.2831);
         // Points arrive in a wave, so the globe assembles rather than
@@ -371,14 +381,15 @@ export function createGlobeScene(container, opts = {}) {
   const TREE_LEAF_ARM_N = 9;     // samples along the branch to a cluster
   const TREE_TWIG_N = 26;        // samples along a project twig
   const TREE_TWIG_GRAIN = 2;     // particles per twig cross-section
+  const TREE_SCALE = 1.5;       // how tall the tree stands over the globe
   // Point sizes are in CSS pixels, scaled by the device pixel ratio. The
   // land dots are 2.9. The tree is closer to the camera and reads as a
   // body of separate dots, so its points are a little larger — but only a
   // little: overlapping points accumulate into a solid column and the
   // particle structure disappears.
-  const TREE_SIZE_TRUNK = 3.4;
-  const TREE_SIZE_LEAF = 4.2;
-  const TREE_SIZE_TWIG = 3.8;
+  const TREE_SIZE_TRUNK = 4.6;
+  const TREE_SIZE_LEAF = 5.2;
+  const TREE_SIZE_TWIG = 4.6;
 
   const treeRoot = new THREE.Group();
   treeRoot.frustumCulled = false;
@@ -426,11 +437,21 @@ export function createGlobeScene(container, opts = {}) {
       // +Y is up, +X is the tangent.
       const ux = Math.sin(a), uz = Math.cos(a);
       const bx = Math.cos(a), bz = -Math.sin(a);
-      const toRoot = (lx, ly, lz) => new THREE.Vector3(
-        lx * bx + lz * ux,
-        ly,
-        lx * bz + lz * uz,
-      );
+      // The tree is authored in a local frame whose origin sits on the
+      // surface (z = 1) with +Z pointing out of the planet. Scale about
+      // that origin so the trunk keeps its footing but stands tall enough
+      // to carry the section — at 1.0 it is under half a radius and reads
+      // as a bud on the globe rather than the thing being shown.
+      const toRoot = (lx, ly, lz) => {
+        const sx = lx * TREE_SCALE;
+        const sy = ly * TREE_SCALE;
+        const sz = 1 + (lz - 1) * TREE_SCALE;
+        return new THREE.Vector3(
+          sx * bx + sz * ux,
+          sy,
+          sx * bz + sz * uz,
+        );
+      };
 
       const rnd = seeded(hashString(st.id || 'stage-' + si));
       const lonDeg = ((a * 180 / Math.PI) % 360 + 360) % 360;
@@ -538,8 +559,8 @@ export function createGlobeScene(container, opts = {}) {
         const b = trunkAt(tk);
         const side = (k % 2 === 0) ? 1 : -1;
         const reach = 0.17 + 0.09 * Math.sin(Math.PI * ((k + 0.5) / Math.max(1, projects.length)));
-        const tip = new THREE.Vector3(b.x + side * reach, b.y + 0.11 + reach * 0.25, b.z + 0.04);
-        const ctrl = new THREE.Vector3(b.x + side * reach * 0.45, b.y + 0.13, b.z + 0.11);
+        const tip = new THREE.Vector3(b.x + side * reach, b.y + 0.06 + reach * 0.18, b.z + 0.04);
+        const ctrl = new THREE.Vector3(b.x + side * reach * 0.45, b.y + 0.09, b.z + 0.11);
         const pts = [];
         const ord = [];
         for (let i = 0; i < TREE_TWIG_N; i++) {
@@ -633,7 +654,7 @@ export function createGlobeScene(container, opts = {}) {
             if (r > 0.5) discard;
             float a = (1.0 - smoothstep(0.14, 0.5, r)) * vAlpha;
             if (a < 0.01) discard;
-            gl_FragColor = vec4(vColor, a * 0.92);
+            gl_FragColor = vec4(vColor, a);
           }
         `,
       });
@@ -906,6 +927,16 @@ export function createGlobeScene(container, opts = {}) {
     treeUniforms.uTime.value = t;
     treeUniforms.uHighlight.value = highlightIndex;
 
+    /* The land the tree grew out of is gone — it became the tree. Clear a
+     * patch around the active anchor so the canopy has paper behind it
+     * instead of being lost in the dot field it just left. The anchor is a
+     * direction in the land's own space, which is the space the shader
+     * normalises, so this needs no per-frame matrix work. */
+    if (treeActiveIndex >= 0) {
+      const aa = RING_PHASE + (treeActiveIndex / Math.max(1, N)) * Math.PI * 2;
+      landMat.uniforms.uAnchor.value.set(Math.sin(aa), 0, Math.cos(aa));
+    }
+
     // Visibility follows the anchor the tree is grown from.
     let treeVis = 0;
     if (treeActiveIndex >= 0 && nodeItems[treeActiveIndex]) {
@@ -915,6 +946,9 @@ export function createGlobeScene(container, opts = {}) {
       treeVis = clamp01((facing - 0.02) / 0.30);
     }
     treeUniforms.uOpacity.value = treeVis;
+    landMat.uniforms.uClear.value = treeActiveIndex >= 0
+      ? treeVis * clamp01(treeGrow * 2.2)
+      : 0;
 
     // Tip nodes: each project in the stage, with its own arrival time.
     for (const tip of treeTips) {

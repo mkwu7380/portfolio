@@ -687,62 +687,117 @@ html.pt-boot body::after {
   background: var(--paper);
 }
 
-/* ------------------------------------------------- home: own projects */
+/* --------------------------------------------------- home: career spine
+ * The globe is the index; this is the same tree in words. It is generated
+ * from branch-tree.json, so it is complete before any script runs — the
+ * globe only moves a highlight along it. */
 .own-grid {
   display: grid;
-  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-  gap: 64px;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 56px;
   align-items: start;
 }
 .own-globe-col { position: sticky; top: calc(var(--nav-h) + 32px); }
 
-.own-list { border-top: 1px solid var(--rule); }
-.own-item {
-  padding: 34px 0 36px;
-  border-bottom: 1px solid var(--rule);
+/* Without a globe there are not two columns of anything: the notice sits
+ * above the CV and the CV gets the full measure. */
+.own-grid.is-flat { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.own-grid.is-flat .own-globe-col { position: static; }
+/* Full width, the notice would otherwise stretch into a tall empty panel. */
+.own-grid.is-flat .globe-fallback { max-width: 520px; min-height: 0; padding: 22px; }
+
+/* On a wide screen the CV is its own scroll column beside the pinned
+ * globe, so turning the globe never scrolls the page out from under the
+ * reader — it scrolls the text. The column is capped at the viewport so
+ * the two stay side by side for the whole section. */
+.spine {
+  border-top: 1px solid var(--rule);
+  max-height: calc(100vh - var(--nav-h) - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-2) transparent;
 }
-.own-head {
+.spine::-webkit-scrollbar { width: 6px; }
+.spine::-webkit-scrollbar-thumb { background: var(--rule-2); }
+.spine::-webkit-scrollbar-track { background: transparent; }
+/* Nothing is turning, so there is nothing to keep in view beside the globe:
+ * the CV becomes normal flow and reads as one document. */
+.spine.is-static {
+  border-top-color: var(--rule-2);
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.spine-stage {
+  padding: 26px 0 28px;
+  border-bottom: 1px solid var(--rule);
+  /* The highlight slides in from the left margin, so the CV never reflows
+   * as the globe turns. */
+  border-left: 2px solid transparent;
+  padding-left: 0;
+  transition: border-color .3s ease, padding-left .3s ease, background .3s ease;
+}
+.spine-stage.is-current {
+  border-left-color: var(--accent);
+  padding-left: 16px;
+  background: linear-gradient(to right, var(--sel), transparent 42%);
+}
+.is-static .spine-stage.is-current { background: none; }
+
+.spine-head {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin: 0 0 8px;
 }
-.own-num {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  color: var(--accent);
-}
-.own-when {
+.spine-period {
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--ink-4);
 }
-.own-item h3 {
+.spine-jump {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 3px 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .18s, color .18s, border-color .18s;
+}
+.spine-stage:hover .spine-jump,
+.spine-stage.is-current .spine-jump,
+.spine-jump:focus-visible { opacity: 1; }
+.spine-jump:hover { color: var(--accent); border-color: var(--accent); }
+.is-static .spine-jump { display: none; }
+
+.spine-role {
   font-family: var(--serif);
-  font-size: 25px;
-  line-height: 1.24;
+  font-size: 22px;
+  line-height: 1.26;
   font-weight: 400;
-  letter-spacing: -.015em;
-  margin-bottom: 14px;
+  letter-spacing: -.012em;
+  margin: 0 0 12px;
 }
-.own-item ul { list-style: none; display: grid; gap: 10px; }
-.own-item li {
-  position: relative;
-  padding-left: 22px;
-  color: var(--ink-2);
-  font-size: 15px;
-  line-height: 1.62;
+.spine-stage .gr-bullets { margin-bottom: 12px; }
+.spine-stage .gr-skills { margin-bottom: 12px; }
+
+@media (max-width: 900px) {
+  .own-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .own-globe-col { position: static; }
+  /* Stacked, the page is the scroll column; a nested scroller would trap
+   * the reader's momentum inside the CV. */
+  .spine { max-height: none; overflow: visible; padding-right: 0; }
 }
-.own-item li::before {
-  content: "";
-  position: absolute; left: 2px; top: 11px;
-  width: 7px; height: 1px;
-  background: var(--rule-2);
-}
-.own-item li b { color: var(--ink); font-weight: 600; }
 
 /* --------------------------------------------------- about: career rows */
 .career { border-top: 1px solid var(--rule); }
@@ -978,95 +1033,18 @@ html.pt-boot body::after {
   .contact-link { padding-right: 0; }
 }
 
-/* ------------------------------------------------- globe readout
-   The panel under the dial. It reports whichever node faces the camera,
-   so the globe reads as an index rather than decoration. */
-.globe-readout {
-  margin-top: 18px;
-  border: 1px solid var(--rule);
-  background: var(--paper-2);
-  padding: 18px 20px 16px;
-  min-height: 186px;
-  display: flex;
-  flex-direction: column;
-}
-.gr-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 10px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.gr-index { color: var(--accent); font-size: 12px; letter-spacing: .06em; }
-.gr-of { color: var(--ink-4); }
-.gr-tag { margin-left: auto; text-align: right; color: var(--ink-3); letter-spacing: .06em; text-transform: none; }
-.gr-title {
-  font-family: var(--serif);
-  font-size: 21px;
-  line-height: 1.2;
-  letter-spacing: -.012em;
-  margin: 0 0 8px;
-  color: var(--ink);
-}
-.gr-lede {
-  font-size: 13.5px;
-  line-height: 1.62;
-  color: var(--ink-2);
-  margin: 0 0 14px;
-  /* Three lines is enough to say what it did without pushing the slider
-     out of the sticky column. */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.gr-foot {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.gr-open {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 2px;
-  transition: color .2s, border-color .2s;
-}
-.gr-open:hover { color: var(--accent); border-color: var(--accent); }
-.gr-open .arr { transition: transform .2s; display: inline-block; }
-.gr-open:hover .arr { transform: translateX(3px); }
-.gr-nav { display: flex; gap: 6px; }
-.gr-step {
-  width: 30px; height: 30px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  line-height: 1;
-  color: var(--ink-3);
-  background: transparent;
-  border: 1px solid var(--rule-2);
-  cursor: pointer;
-  transition: color .18s, border-color .18s, background .18s;
-}
-.gr-step:hover { color: var(--accent); border-color: var(--accent); background: var(--sel); }
+/* ------------------------------------------------ career spine: readout
+   Shared by the CV spine beside the globe. Everything here is generated
+   from branch-tree.json, so these are the CV's own type styles. */
 
-/* The stage's period — the span of the role, not just its title. */
-.gr-period {
+/* The stage's position in the career and its kind (Role / Education). */
+.gr-index { color: var(--accent); font-size: 12px; letter-spacing: .06em; }
+.gr-tag {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .08em;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   color: var(--ink-3);
-  margin: 0 0 12px;
 }
 
 /* The CV bullets for this stage: the leaves of the tree, in words. */
@@ -1075,40 +1053,29 @@ html.pt-boot body::after {
   margin: 0 0 14px;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 9px;
 }
 .gr-bullets li {
   position: relative;
-  padding-left: 16px;
-  font-size: 13px;
-  line-height: 1.58;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--ink-2);
 }
 .gr-bullets li::before {
-  content: '';
+  content: "";
   position: absolute;
-  left: 0;
-  top: .62em;
+  left: 2px;
+  top: 11px;
   width: 7px;
   height: 1px;
-  background: var(--accent);
+  background: var(--rule-2);
 }
-.gr-bullets[hidden] { display: none; }
 
+/* The skills this stage exercised. */
 .gr-skills { margin: 0 0 14px; }
-.gr-skills[hidden] { display: none; }
 
 /* The projects hanging off this stage: the twigs, listed. */
-.gr-projects { margin: 0 0 14px; }
-.gr-subhead {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin: 0 0 6px;
-  font-weight: 400;
-}
 .gr-tree {
   list-style: none;
   margin: 0;
@@ -1147,79 +1114,19 @@ html.pt-boot body::after {
   letter-spacing: .05em;
   color: var(--ink-4);
 }
-.gr-none {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--ink-3);
-  margin: 0;
-  padding: 10px 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
 
-/* No canvas: the readout becomes the index itself. */
-.globe-readout.is-static { min-height: 0; }
-.gr-static-note {
-  font-size: 13px;
-  line-height: 1.6;
+/* Prev / next beside the globe. */
+.gr-nav { display: flex; gap: 6px; }
+.gr-step {
+  width: 30px; height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
   color: var(--ink-3);
-  margin: 0 0 18px;
+  background: transparent;
+  border: 1px solid var(--rule-2);
+  cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s;
 }
-.gr-stages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: none;
-}
-.gr-static-stage {
-  border-top: 1px solid var(--rule);
-  padding: 16px 0 18px;
-}
-.gr-static-stage:first-child { border-top: 0; padding-top: 0; }
-.gr-static-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin-bottom: 6px;
-}
-.gr-static-head .gr-tag { margin-left: auto; }
-.gr-list {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  max-height: 300px;
-  overflow-y: auto;
-  columns: 1;
-}
-.gr-list li { border-top: 1px solid var(--rule); }
-.gr-list li:first-child { border-top: 0; }
-.gr-list a {
-  display: block;
-  padding: 9px 0;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  text-decoration: none;
-}
-.gr-list a:hover { color: var(--accent); }
-
-/* The readout crosses over while the dial turns: text drops away before the
-   next project is written in, so the swap lands between two frames of globe
-   motion instead of on top of one. */
-.gr-index, .gr-tag, .gr-title, .gr-lede {
-  transition: opacity .17s ease, transform .17s ease;
-}
-.globe-readout.is-swapping .gr-index,
-.globe-readout.is-swapping .gr-tag,
-.globe-readout.is-swapping .gr-title,
-.globe-readout.is-swapping .gr-lede {
-  opacity: 0;
-  transform: translateY(5px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .gr-index, .gr-tag, .gr-title, .gr-lede { transition: none; }
-}
+.gr-step:hover { color: var(--accent); border-color: var(--accent); background: var(--sel); }

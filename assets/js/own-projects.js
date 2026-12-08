@@ -1,21 +1,20 @@
 /* Portfolio — the CV tree
  *
- * The globe is the index for the whole career. Ten stage anchors ring the
- * sphere; the one facing the camera is the selected stage, and its tree
- * grows out of the planet — the trunk is the role, a leaf cluster per CV
- * bullet, and a twig per project, each twig ending in a tip node.
+ * The globe indexes the whole career. Ten stage anchors ring the sphere;
+ * the one facing the camera is the selected stage, and its tree grows out
+ * of the planet — the trunk is the role, a leaf cluster per CV bullet, and
+ * a twig per project, each twig ending in a tip node.
  *
- * The panel below the globe reads out the selected stage: what the role
- * was, what the CV says was done in it, and which projects hang off it.
- * That is the same tree the 3D shows, in words.
+ * The CV beside the globe is the same tree in words. It is rendered by the
+ * generator from branch-tree.json, so every stage, every bullet and every
+ * project link is in the HTML before this module runs. This file never
+ * writes that text: it only moves a highlight along it as the globe turns,
+ * which keeps the two from ever disagreeing and leaves the section fully
+ * readable without JavaScript or WebGL.
  *
  * The anchors are a selector, not a map — every project here was built in
  * Hong Kong, so pinning them to coordinates would either stack ten pins on
  * one city or invent offices that never existed.
- *
- * WebGL is optional. Without it the panel becomes a plain index of all ten
- * stages and all nineteen projects, so the section never depends on the
- * canvas to be useful.
  */
 
 import { PROJECTS } from './data/projects.js';
@@ -23,13 +22,6 @@ import { STAGES, nodesForStage } from './data/branch-tree.js';
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-const KIND_LABEL = {
-  education: 'Education',
-  role: 'Role',
-  personal: 'Personal project',
-  ownwork: 'Own work',
-};
 
 /** The projects under a stage, in the order the tree draws its twigs. */
 const projectsOf = (stageId) =>
@@ -42,207 +34,94 @@ export async function initOwnProjects() {
   const stage = document.getElementById('globeStage');
   if (!stage) return;
 
+  const spine = document.getElementById('careerSpine');
+  if (!spine) return;
+
+  // The static CV, one element per stage, in document order.
+  const rows = Array.from(spine.querySelectorAll('.spine-stage'));
+  if (rows.length !== STAGES.length) return;
+
   const fallback = document.getElementById('globeFallback');
   const col = stage.parentElement;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let scene = null;
 
-  /* ------------------------------------------------------------ readout */
-  const readout = document.createElement('div');
-  readout.className = 'globe-readout';
-  readout.setAttribute('role', 'group');
-  readout.setAttribute('aria-label', 'Career stage selected on the globe');
-
-  const cap = col && col.querySelector('.globe-cap');
-  if (cap && cap.parentNode) cap.parentNode.insertBefore(readout, cap.nextSibling);
-  else if (col) col.appendChild(readout);
-
-  const elMeta = document.createElement('p');
-  elMeta.className = 'gr-meta';
-  const elIndex = document.createElement('span');
-  elIndex.className = 'gr-index';
-  const elOf = document.createElement('span');
-  elOf.className = 'gr-of';
-  const elTag = document.createElement('span');
-  elTag.className = 'gr-tag';
-  elMeta.append(elIndex, elOf, elTag);
-
-  const elTitle = document.createElement('h3');
-  elTitle.className = 'gr-title';
-  const elPeriod = document.createElement('p');
-  elPeriod.className = 'gr-period';
-
-  const elBullets = document.createElement('ul');
-  elBullets.className = 'gr-bullets';
-
-  const elSkills = document.createElement('div');
-  elSkills.className = 'tags gr-skills';
-
-  const elProjects = document.createElement('div');
-  elProjects.className = 'gr-projects';
-
-  const elFoot = document.createElement('div');
-  elFoot.className = 'gr-foot';
-  const elOpen = document.createElement('a');
-  elOpen.className = 'gr-open';
-  elOpen.href = 'work.html';
-  const elNav = document.createElement('div');
-  elNav.className = 'gr-nav';
-  const btnPrev = document.createElement('button');
-  btnPrev.type = 'button';
-  btnPrev.className = 'gr-step';
-  btnPrev.dataset.dir = '-1';
-  btnPrev.setAttribute('aria-label', 'Previous stage');
-  btnPrev.textContent = '‹';
-  const btnNext = document.createElement('button');
-  btnNext.type = 'button';
-  btnNext.className = 'gr-step';
-  btnNext.dataset.dir = '1';
-  btnNext.setAttribute('aria-label', 'Next stage');
-  btnNext.textContent = '›';
-  elNav.append(btnPrev, btnNext);
-  elFoot.append(elOpen, elNav);
-
-  readout.append(elMeta, elTitle, elPeriod, elBullets, elSkills, elProjects, elFoot);
-
-  /* The readout is part of the turn, not a caption that snaps afterwards:
-   * text fades out as the globe leaves a stage, stays gone while it
-   * travels, and comes back as it lands. Dragging is the exception — the
-   * visitor is moving the globe themselves, so the text follows live. */
   let current = -1;
   let lastIndex = 0;
-  let swapping = false;
   let currentProject = -1;
 
-  function paint(i) {
-    const s = STAGES[i];
-    if (!s) return;
+  /* ------------------------------------------------------------- readout
+   * The stage the globe has settled on is the row the reader's eye is on.
+   * Auto-advance moves the highlight but never scrolls the page — the
+   * reader's place is theirs. Deliberate navigation does scroll, because
+   * there the reader asked to go somewhere. */
+  function paint(i, opts) {
+    if (!STAGES[i]) return;
     current = i;
-    const projects = projectsOf(s.id);
+    currentProject = -1;
 
-    elIndex.textContent = String(i + 1).padStart(2, '0');
-    elOf.textContent = '/ ' + STAGES.length + ' stages';
-    elTag.textContent = KIND_LABEL[s.kind] || s.kind;
-    elTitle.textContent = s.role;
-    elPeriod.textContent = s.period || '';
+    rows.forEach((row, k) => {
+      const on = k === i;
+      row.classList.toggle('is-current', on);
+      if (on) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    });
 
-    elBullets.innerHTML = (s.bullets || [])
-      .map((b) => '<li>' + esc(b) + '</li>')
-      .join('');
-    elBullets.hidden = !(s.bullets || []).length;
+    if (opts && opts.scroll) showRow(i, true);
+  }
 
-    elSkills.innerHTML = (s.skills || [])
-      .map((k) => '<span>' + esc(k) + '</span>')
-      .join('');
-    elSkills.hidden = !(s.skills || []).length;
-
-    if (projects.length) {
-      elProjects.innerHTML =
-        '<h4 class="gr-subhead">Projects from this stage</h4>' +
-        '<ul class="gr-tree">' +
-        projects.map((p, k) =>
-          '<li class="gr-twig" data-proj="' + k + '">' +
-          '<a href="work.html#p-' + esc(p.i) + '">' +
-          '<span class="gr-twig-num">' + esc(p.i) + '</span>' +
-          '<span class="gr-twig-title">' + esc(p.t) + '</span>' +
-          '</a>' +
-          '<span class="gr-twig-tag">' + esc(p.tag) + '</span>' +
-          '</li>'
-        ).join('') +
-        '</ul>';
-      elProjects.hidden = false;
-      elOpen.textContent = 'All projects ';
-      elOpen.appendChild(Object.assign(document.createElement('span'), {
-        className: 'arr', textContent: '→',
-      }));
-      elOpen.setAttribute('aria-label', 'Open the full project index');
-    } else {
-      elProjects.innerHTML =
-        '<p class="gr-none">No project in the catalogue is attributed to this ' +
-        'stage. The work described above is the record of it.</p>';
-      elProjects.hidden = false;
-      elOpen.textContent = 'All projects ';
-      elOpen.appendChild(Object.assign(document.createElement('span'), {
-        className: 'arr', textContent: '→',
-      }));
-      elOpen.setAttribute('aria-label', 'Open the full project index');
+  /* Bring a stage into view. On a wide screen the CV is its own scroll
+   * column beside the pinned globe, so this moves that column and not the
+   * page. Below that breakpoint the column is normal flow, and the page
+   * scrolls as usual. */
+  function showRow(i, smooth) {
+    const row = rows[i];
+    if (!row) return;
+    const scrollable = spine.scrollHeight - spine.clientHeight > 4;
+    if (!scrollable) {
+      row.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+      return;
     }
-
-    // Hovering a twig lights up that branch in the 3D tree, and marks the
-    // row the same way the arrow keys do, so the two agree on what is lit.
-    elProjects.querySelectorAll('.gr-twig').forEach((li) => {
-      const k = Number(li.dataset.proj);
-      li.addEventListener('mouseenter', () => {
-        currentProject = k;
-        if (scene) scene.highlightProject(k);
-        markLit(k);
-      });
-      li.addEventListener('mouseleave', () => {
-        currentProject = -1;
-        if (scene) scene.highlightProject(-1);
-        markLit(-1);
-      });
+    const rb = row.getBoundingClientRect();
+    const sb = spine.getBoundingClientRect();
+    const delta = rb.top - sb.top - 8;
+    if (Math.abs(delta) < 4) return;
+    spine.scrollTo({
+      top: spine.scrollTop + delta,
+      behavior: (smooth && !reduced) ? 'smooth' : 'auto',
     });
   }
 
   /** Mark the project row the reader has selected, if any. */
   function markLit(k) {
-    readout.querySelectorAll('.gr-twig.is-lit').forEach((n) => n.classList.remove('is-lit'));
-    if (k < 0) return;
-    const li = readout.querySelector('.gr-twig[data-proj="' + k + '"]');
+    spine.querySelectorAll('.gr-twig.is-lit').forEach((n) => n.classList.remove('is-lit'));
+    if (k < 0 || !rows[current]) return;
+    const li = rows[current].querySelector('.gr-twig[data-proj="' + k + '"]');
     if (li) li.classList.add('is-lit');
-  }
-
-  function beginSwap() {
-    if (reduced || swapping) return;
-    swapping = true;
-    readout.classList.add('is-swapping');
-  }
-
-  function settle() {
-    if (!swapping) return;
-    paint(lastIndex);
-    readout.classList.remove('is-swapping');
-    swapping = false;
   }
 
   paint(0);
 
   /* --------------------------------------------------------- no-WebGL UI
-   * The dial needs a canvas; a list does not. With no scene the readout
-   * becomes a plain index so every stage and every project is still one
-   * click away. */
+   * The globe needs a canvas; the CV does not. With no scene the spine is
+   * already the complete index, so all this has to do is hide the canvas
+   * and say why it is empty. */
   function fallbackMode() {
     stage.hidden = true;
+    stage.setAttribute('aria-hidden', 'true');
     if (fallback) fallback.hidden = false;
     const hint = col && col.querySelector('.globe-hint');
     if (hint) hint.hidden = true;
-
-    const stageList = STAGES.map((s, i) => {
-      const projects = projectsOf(s.id);
-      const links = projects.length
-        ? '<ul class="gr-list">' + projects.map((p) =>
-            '<li><a href="work.html#p-' + esc(p.i) + '">' + esc(p.t) + '</a></li>').join('') + '</ul>'
-        : '';
-      return (
-        '<li class="gr-static-stage">' +
-        '<div class="gr-static-head"><span class="gr-index">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="gr-tag">' + esc(KIND_LABEL[s.kind] || s.kind) + '</span></div>' +
-        '<h3 class="gr-title">' + esc(s.role) + '</h3>' +
-        '<p class="gr-period">' + esc(s.period || '') + '</p>' +
-        ((s.bullets || []).length
-          ? '<ul class="gr-bullets">' + s.bullets.map((b) => '<li>' + esc(b) + '</li>').join('') + '</ul>'
-          : '') +
-        links +
-        '</li>'
-      );
-    }).join('');
-
-    readout.classList.add('is-static');
-    readout.innerHTML =
-      '<p class="gr-static-note">All ' + STAGES.length + ' stages of the CV and all ' +
-      PROJECTS.length + ' projects. The interactive globe needs WebGL — this index does not.</p>' +
-      '<ol class="gr-stages">' + stageList + '</ol>';
+    spine.classList.add('is-static');
+    // No globe means no selected stage, so nothing should look selected —
+    // a highlight would promise a tree that is not there.
+    rows.forEach((row) => {
+      row.classList.remove('is-current');
+      row.removeAttribute('aria-current');
+    });
+    // The globe column had nothing to hold; give the CV the full width.
+    const grid = spine.closest('.own-grid');
+    if (grid) grid.classList.add('is-flat');
   }
 
   /* -------------------------------------------------------- deep linking
@@ -275,12 +154,26 @@ export async function initOwnProjects() {
   // The deep-linked stage, if the URL names one. The globe is turned to it
   // once the scene exists.
   const initial = readHash();
+  // With no stage in the URL, open on the stage carrying the most of the
+  // tree — the most CV bullets plus the most projects. The education rows
+  // have neither, so opening on the first stage would show bare ground on
+  // the section's first frame, which is the one frame that has to explain
+  // what the section is for.
+  let opening = initial;
+  if (opening < 0) {
+    let best = -1;
+    STAGES.forEach((s, i) => {
+      const weight = (s.bullets || []).length + projectsOf(s.id).length;
+      if (weight > best) { best = weight; opening = i; }
+    });
+  }
+  if (opening < 0) opening = 0;
 
   let createGlobeScene = null;
   try {
     // Version the specifier: the module URL is cached aggressively, and a
     // stale globe module silently keeps an old projection after a deploy.
-    ({ createGlobeScene } = await import('./globe-scene.js?v=6'));
+    ({ createGlobeScene } = await import('./globe-scene.js?v=11'));
   } catch (_) {
     fallbackMode();
     return;
@@ -290,16 +183,20 @@ export async function initOwnProjects() {
     return;
   }
 
+  let userTook = false;
+  function take() {
+    userTook = true;
+    if (scene) scene.setAuto(false);
+  }
+
   try {
     scene = createGlobeScene(stage, {
       reducedMotion: reduced,
       stages: STAGES.map((s) => ({ ...s, projects: projectsOf(s.id) })),
-      onStage: (i) => { lastIndex = i; if (!swapping) paint(i); },
-      onTurn: () => beginSwap(),
+      onStage: (i) => { lastIndex = i; paint(i); },
       // A drag on the globe is the reader taking hold: stop the tour.
       onInteract: () => take(),
       onSettled: (i) => {
-        settle();
         // The globe settled on a stage. If the reader chose it, the URL was
         // already pushed; if the globe advanced on its own, the entry is
         // replaced so the history is not filled with unattended turns.
@@ -316,13 +213,17 @@ export async function initOwnProjects() {
 
   if (fallback) fallback.hidden = true;
   stage.classList.add('is-live');
+  // With a live globe the canvas is the control: it can take focus and the
+  // arrow keys. Without one the spine is just reading matter.
+  stage.tabIndex = 0;
 
-  if (initial >= 0) {
-    scene.selectStage(STAGES[initial].id);
-    lastIndex = initial;
-    paint(initial);
-    // The deep-linked stage is the starting point, not a new history entry.
-    writeHash(initial, 'replace');
+  if (opening >= 0) {
+    scene.selectStage(STAGES[opening].id);
+    lastIndex = opening;
+    paint(opening, { scroll: initial >= 0 });
+    // The opening stage is the starting point, not a new history entry.
+    if (initial >= 0) writeHash(opening, 'replace');
+    showRow(opening, false);
   }
 
   /* The globe is expensive enough to leave off screen: stop rendering it
@@ -334,30 +235,57 @@ export async function initOwnProjects() {
     io.observe(stage);
   }
 
-  /* The globe turns to a stage; the URL follows it. */
-  let userTook = false;
-  function take() {
-    userTook = true;
-    scene.setAuto(false);
+  /* -------------------------------------------------------------- nav UI
+   * The globe turns to a stage; the URL follows it. */
+  function goTo(i) {
+    take();
+    const target = scene.selectStage(STAGES[i].id);
+    if (target >= 0) {
+      lastIndex = target;
+      paint(target, { scroll: true });
+      writeHash(target, 'push');
+    }
   }
 
-  readout.querySelectorAll('.gr-step').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      take();
-      const target = scene.step(Number(btn.dataset.dir) || 1);
+  function step(dir) {
+    take();
+    const target = scene.step(dir);
+    if (target >= 0) {
+      lastIndex = target;
+      paint(target, { scroll: true });
       writeHash(target, 'push');
+    }
+  }
+
+  // Prev/next beside the globe, so the tour is drivable by pointer as well
+  // as by drag and by keyboard.
+  const nav = document.createElement('div');
+  nav.className = 'gr-nav';
+  [['-1', '‹', 'Previous stage'], ['1', '›', 'Next stage']].forEach(([dir, glyph, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gr-step';
+    b.dataset.dir = dir;
+    b.setAttribute('aria-label', label);
+    b.textContent = glyph;
+    b.addEventListener('click', () => step(Number(dir)));
+    nav.appendChild(b);
+  });
+  const cap = col && col.querySelector('.globe-cap');
+  if (cap) cap.appendChild(nav);
+
+  // "On globe" on a CV row turns the globe to that stage.
+  spine.querySelectorAll('.spine-jump').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const i = STAGES.findIndex((s) => s.id === btn.dataset.stage);
+      if (i >= 0) goTo(i);
     });
   });
-
-  readout.addEventListener('focusin', () => scene.setAuto(false));
-  readout.addEventListener('focusout', () => { if (!userTook) scene.setAuto(true); });
 
   stage.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
-      take();
-      const target = scene.step(e.key === 'ArrowLeft' ? -1 : 1);
-      writeHash(target, 'push');
+      step(e.key === 'ArrowLeft' ? -1 : 1);
       return;
     }
     // Up and down walk the projects hanging off the selected stage.
@@ -370,10 +298,32 @@ export async function initOwnProjects() {
       currentProject = next;
       scene.highlightProject(next);
       markLit(next);
-      const li = readout.querySelector('.gr-twig[data-proj="' + next + '"]');
+      const li = rows[current] && rows[current].querySelector('.gr-twig[data-proj="' + next + '"]');
       if (li) li.scrollIntoView({ block: 'nearest' });
     }
   });
+
+  // Hovering a project row lights up that branch in the 3D tree, and marks
+  // the row the same way the arrow keys do, so the two agree on what is lit.
+  spine.querySelectorAll('.gr-twig').forEach((li) => {
+    const k = Number(li.dataset.proj);
+    const row = li.closest('.spine-stage');
+    li.addEventListener('mouseenter', () => {
+      if (!row || !row.classList.contains('is-current')) return;
+      currentProject = k;
+      scene.highlightProject(k);
+      markLit(k);
+    });
+    li.addEventListener('mouseleave', () => {
+      currentProject = -1;
+      scene.highlightProject(-1);
+      markLit(-1);
+    });
+  });
+
+  // Reading the CV is the reader taking hold too — the highlight should not
+  // wander off the row they are looking at.
+  spine.addEventListener('focusin', () => scene.setAuto(false));
 
   /* Back and Forward: the globe turns to the stage the history names. */
   function goToHash() {
@@ -381,13 +331,13 @@ export async function initOwnProjects() {
     if (i < 0) return;
     if (scene) scene.selectStage(STAGES[i].id);
     lastIndex = i;
-    paint(i);
+    paint(i, { scroll: true });
   }
   window.addEventListener('popstate', goToHash);
   // A hash typed or edited by hand does not fire popstate, only hashchange.
   window.addEventListener('hashchange', goToHash);
 
-  // The first frame reports its own active stage; make sure the readout is
-  // never left on stage 01 if the scene opens somewhere else.
-  if (scene.getStage() > 0) paint(scene.getStage());
+  // The first frame reports its own active stage; make sure the highlight is
+  // never left on the opening stage if the scene opened somewhere else.
+  if (scene.getStage() >= 0 && scene.getStage() !== opening) paint(scene.getStage());
 }

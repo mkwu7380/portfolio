@@ -5,7 +5,7 @@ The source file is the already-verified deployed index.html. We split it on
 its section markers and re-assemble four pages, so every project card,
 timeline entry, stack row and contact link is carried over byte-for-byte.
 """
-import re, os, html, sys
+import json, re, os, html, sys
 
 # Self-contained: the source lives in this repo, and the output root can be
 # overridden so the drift guard can regenerate into a scratch directory.
@@ -127,65 +127,82 @@ FOOTER = """<!-- =+ FOOTER =+ -->
         <a href="contact.html">Contact</a>
         <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
-      <p>Built with plain HTML, CSS and JS · Gait rig rendered with Three.js</p>
+      <p>Built with plain HTML, CSS and JS · Globe and career tree rendered with Three.js</p>
     </div>
   </footer>"""
 
 # ---------------------------------------------------------------- hero
 HERO = section('HERO')
 
-def rewrite_hero():
-    h = HERO.replace('<main id="main">', '')
-    # The hero's "See the work" action now points at the work page.
-    h = h.replace('<a href="#projects" class="btn btn-ghost">See the work</a>',
-                  '<a href="work.html" class="btn btn-ghost">See the work</a>')
+# ---------------------------------------------------------------- data
+# The career spine and the project catalogue are read from the canonical
+# JSON, so the home page's CV facts cannot drift from the tree data.
+DATA = os.path.join(os.path.abspath(os.path.join(HERE, '..', '..')), 'assets', 'js', 'data')
+TREE = json.load(open(os.path.join(DATA, 'branch-tree.json'), encoding='utf-8'))
+CATALOGUE = json.load(open(os.path.join(DATA, 'projects.json'), encoding='utf-8'))
+CAT_BY_ID = {p['i']: p for p in CATALOGUE}
 
-    # Extra telemetry readouts for the console. The contact readout gets a
-    # label so the row reads as measurements rather than bare numbers.
-    h = h.replace(
-        '<span id="outContact">SWING</span>',
-        '<span>CONTACT <b id="outContact">58%</b></span>\n          <span>STEPS <b id="outSteps">0</b></span>\n          <span>PHASE <b id="outPhase">0%</b></span>')
+KIND_LABEL = {
+    'education': 'Education',
+    'role': 'Role',
+    'personal': 'Personal project',
+    'ownwork': 'Own work',
+}
 
-    # The interaction hint moves into the console, which already carries
-    # the same guidance, so it no longer collides with the readout.
-    h = h.replace(
-        '<span class="stage-label br">Scroll \u2014 cadence<br>Click \u2014 analysis</span>',
-        '')
-    assert 'stage-label br' not in h, 'the interaction hint was not removed'
 
-    # The control console sits directly under the rig.
-    console = """
-      <div class="hero-console" id="heroConsole" hidden>
-        <div class="console-head">
-          <span class="console-label">Gait rig console</span>
-          <span class="console-note">Drag to orbit · scroll to change cadence · click for vectors</span>
-        </div>
-        <div class="console-row">
-          <button type="button" class="console-btn" id="rigPlay" aria-pressed="false">
-            <span data-rig-play-label>Pause</span>
-          </button>
-          <label class="console-field">
-            <span>Cadence</span>
-            <input type="range" id="rigCadence" min="30" max="200" step="1" value="74"
-                   aria-label="Cadence in steps per minute">
-            <span class="console-out" id="rigCadenceVal">74 spm</span>
-          </label>
-          <label class="console-field">
-            <span>Phase</span>
-            <input type="range" id="rigPhase" min="0" max="100" step="1" value="0"
-                   aria-label="Position in the walk cycle">
-            <span class="console-out" id="rigPhaseVal">0%</span>
-          </label>
-          <button type="button" class="console-btn" id="rigAnalysis" aria-pressed="false">
-            <span data-rig-analysis-label>Show vectors</span>
-          </button>
-        </div>
-      </div>
-"""
-    h = h.replace('    </div>\n\n    <div class="hero-stats">',
-                  console + '\n    </div>\n\n    <div class="hero-stats">')
-    assert 'heroConsole' in h, 'console not injected'
-    return h.strip()
+def e(text):
+    """Escape a data string for HTML text content."""
+    return html.escape(str(text), quote=False)
+
+
+def career_spine():
+    """The CV, rendered from branch-tree.json.
+
+    This is the no-JS baseline of the home page's career section: every
+    stage, every CV bullet and every project link, in plain HTML. The
+    globe is the enhancement layered on top of it, not the only way to
+    read the CV.
+    """
+    stages = []
+    for n, s in enumerate(TREE['stages'], 1):
+        projects = [nde for nde in TREE['nodes'] if nde.get('stage') == s['id']]
+        bullets = s.get('bullets') or []
+        skills = s.get('skills') or []
+
+        parts = ['<article class="spine-stage" data-stage="%s">' % e(s['id'])]
+        parts.append(
+            '<p class="spine-head">'
+            '<span class="gr-index">%02d</span>'
+            '<span class="gr-tag">%s</span>'
+            '<span class="spine-period">%s</span>'
+            '<button type="button" class="spine-jump" data-stage="%s"'
+            ' aria-label="Show stage %d on the globe">On globe</button>'
+            '</p>' % (n, e(KIND_LABEL.get(s['kind'], s['kind'])),
+                      e(s.get('period') or ''), e(s['id']), n))
+        parts.append('<h3 class="spine-role">%s</h3>' % e(s['role']))
+
+        if bullets:
+            parts.append('<ul class="gr-bullets">' +
+                         ''.join('<li>%s</li>' % e(b) for b in bullets) + '</ul>')
+        if skills:
+            parts.append('<p class="tags gr-skills">' +
+                         ''.join('<span>%s</span>' % e(k) for k in skills) + '</p>')
+        if projects:
+            rows = []
+            for k, nde in enumerate(projects):
+                cat = CAT_BY_ID.get(nde['i'], {})
+                rows.append(
+                    '<li class="gr-twig" data-proj="%d"><a href="work.html#p-%s">'
+                    '<span class="gr-twig-num">%s</span>'
+                    '<span class="gr-twig-title">%s</span></a>'
+                    '<span class="gr-twig-tag">%s</span></li>'
+                    % (k, e(nde['i']), e(nde['i']),
+                       e(cat.get('t') or nde.get('l') or ''), e(cat.get('tag') or '')))
+            parts.append('<ul class="gr-tree">' + ''.join(rows) + '</ul>')
+        parts.append('</article>')
+        stages.append(''.join(parts))
+    return '\n'.join(stages)
+
 
 # ---------------------------------------------------------------- cards
 PROJECTS = section('PROJECTS')
@@ -236,175 +253,46 @@ def build_home():
     feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in {'01', '02', '03'}]
     feat_html = '\n'.join(feat)
 
-    experience = """
-      <!-- =+ EXPERIENCE =+ -->
-      <section class="section" id="experience">
+    career = f"""
+      <!-- =+ CAREER =+ -->
+      <section class="section" id="career">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="kicker">01 / Experience</p>
-            <h2>Where the work has been</h2>
+            <p class="kicker">01 / Career</p>
+            <h2>Ten stages, one tree</h2>
             <p class="sec-sub">
-              Three years across fintech, seconded into client teams. The through-line is
-              shipping mobile features that survive contact with production traffic — and
-              keeping the Android counterpart in step.
-            </p>
-          </div>
-
-          <div class="tl">
-
-            <article class="tl-item reveal">
-              <div class="tl-meta">
-                <span class="tl-date">Sep 2024 — Jun 2026</span>
-                <span class="tl-badge">Secondment</span>
-              </div>
-              <div>
-                <h3>Software Developer <span class="tl-org">· Octopus Cards Limited, via Appnovation</span></h3>
-                <ul>
-                  <li>Architected and delivered native <b>iOS (Swift)</b> features for the Octopus app, aligning architecture, logic and UX with the Android (Kotlin) team to keep feature parity across platforms.</li>
-                  <li>Integrated <b>iAM Smart</b> — HKSAR digital identity — <b>OAuth 2.0</b> authentication on iOS, including app-to-app redirect, authorization-code exchange and secure token storage in the Keychain, aligned with the Android implementation.</li>
-                  <li>Designed the <b>web-to-native architecture</b>: React JS web components embedded in native WebViews, with a JavaScript bridge for secure data exchange, deep linking and navigation.</li>
-                  <li>Developed React JS front-end modules backed by <b>Node.js services</b> and REST APIs powering in-app web journeys.</li>
-                  <li>Coordinated with PMs and third-party vendors; managed sprints in Jira and automated builds via CI/CD.</li>
-                  <li>Used <b>Claude</b> as an AI coding assistant to accelerate code reviews, prototype architectural designs and generate boilerplate.</li>
-                </ul>
-                <div class="tags"><span>Swift</span><span>React JS</span><span>Node.js</span><span>iAM Smart OAuth 2.0</span><span>WebView / JS bridge</span><span>Android alignment</span><span>Jira</span><span>CI/CD</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item reveal">
-              <div class="tl-meta">
-                <span class="tl-date">Aug 2023 — Sep 2024</span>
-                <span class="tl-badge">Secondment</span>
-              </div>
-              <div>
-                <h3>Software Developer <span class="tl-org">· Hang Seng Bank, via GreenTomato</span></h3>
-                <ul>
-                  <li>Created the <b>iOS POC from scratch in SwiftUI</b>, architected with MVVM and clean-architecture principles following banking design guidelines.</li>
-                  <li>Aligned architecture, business logic and UI behaviour with the Android (Kotlin) team to keep the iOS and Android apps consistent.</li>
-                  <li>Translated business requirements into detailed technical designs, reviewed against the Android implementation.</li>
-                  <li>Implemented comprehensive unit testing reaching <b>85% code coverage</b>; strengthened UI and E2E testing to reduce defects.</li>
-                  <li>Delivered <b>three major releases on schedule</b>, coordinated with the Android team.</li>
-                  <li>Resolved concurrency issues in cloud-deployed workflows — thread safety, race conditions and deadlocks.</li>
-                  <li>Streamlined iOS build and deployment with <b>Jenkins</b> CI/CD pipelines.</li>
-                </ul>
-                <div class="tags"><span>SwiftUI</span><span>MVVM</span><span>Clean Architecture</span><span>XCTest</span><span>E2E testing</span><span>Jenkins</span><span>CI/CD</span><span>AWS</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item reveal">
-              <div class="tl-meta">
-                <span class="tl-date">Apr 2023 — Aug 2023</span>
-              </div>
-              <div>
-                <h3>iOS Developer <span class="tl-org">· GreenTomato</span></h3>
-                <ul>
-                  <li>Built an enterprise iOS app in <b>UIKit with MVVM</b>, integrating RESTful APIs with data caching in an Agile team.</li>
-                  <li>Explored <b>Kotlin Multiplatform Mobile (KMM)</b> concepts to accelerate the cross-platform learning curve.</li>
-                </ul>
-                <div class="tags"><span>UIKit</span><span>MVVM</span><span>KMM</span><span>RESTful APIs</span><span>Caching</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item reveal">
-              <div class="tl-meta">
-                <span class="tl-date">Project</span>
-              </div>
-              <div>
-                <h3>Movie6 Mobile App <span class="tl-org">· GreenTomato</span></h3>
-                <ul>
-                  <li>Fixed UI and logic defects using <b>RxSwift</b> and integrated AI-driven recommendation features with the product manager.</li>
-                  <li>Improved test coverage and refactored legacy code.</li>
-                </ul>
-                <div class="tags"><span>RxSwift</span><span>XCTest</span></div>
-              </div>
-            </article>
-
-          </div>
-
-          <p class="section-foot">
-            <a class="inline-link" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Read the full CV <span class="arr">→</span></a>
-          </p>
-        </div>
-      </section>"""
-
-    own_projects = """
-      <!-- =+ OWN PROJECTS =+ -->
-      <section class="section" id="own">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <p class="kicker">02 / Own projects</p>
-            <h2>Built for myself, running now</h2>
-            <p class="sec-sub">
-              Not client work and not demos — three systems I designed, operate and fix
-              when they break. All of them run on hardware in Hong Kong. The globe indexes
-              every project here: turn it and the panel says what that one did.
+              The globe indexes the whole career: ten anchors, one per stage, and the
+              projects that came out of each. Turn it and the CV below follows — the
+              same tree the 3D draws, in words, with every project link live.
             </p>
           </div>
 
           <div class="own-grid">
             <div class="own-globe-col">
               <div class="globe-stage" id="globeStage" tabindex="0" role="img"
-                   aria-label="A particle globe built from land points, ringed with nineteen project nodes. Turning it selects a project and the panel below reads out what that project did. Drag it, or use the left and right arrow keys, to turn it."></div>
+                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage; the CV below reads out that stage and the projects it produced. Drag it, or use the left and right arrow keys, to turn it."></div>
 
               <div class="globe-fallback" id="globeFallback" hidden>
                 <p class="globe-fallback-note">
-                  These three systems run on one machine in Hong Kong. The interactive
-                  globe needs WebGL — the project index below does not.
+                  The interactive globe needs WebGL. The CV below does not — every
+                  stage and every project is right here.
                 </p>
               </div>
 
               <p class="globe-cap">
-                <span class="globe-key"><i></i>19 projects</span>
+                <span class="globe-key"><i></i>10 stages · 19 projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
             </div>
 
-            <div class="own-list">
-
-              <article class="own-item reveal">
-                <div class="own-head">
-                  <span class="own-num">01</span>
-                  <span class="own-when">2026 — Present</span>
-                </div>
-                <h3>AI Operations Assistant Platform</h3>
-                <ul>
-                  <li>Designed and operate a <b>multi-agent AI automation system</b> with provider failover for guaranteed uptime, and manage OAuth token lifecycle for third-party API integrations.</li>
-                  <li>Diagnose live production issues through structured root-cause testing rather than assumption — a verify-before-claim discipline suited to data-sensitive operations.</li>
-                </ul>
-                <div class="tags"><span>AI / LLM integration</span><span>OAuth &amp; API auth</span><span>Workflow automation</span><span>Production debugging</span></div>
-              </article>
-
-              <article class="own-item reveal">
-                <div class="own-head">
-                  <span class="own-num">02</span>
-                  <span class="own-when">2026 — Present</span>
-                </div>
-                <h3>Self-Hosted Generative AI Image &amp; Video Pipeline</h3>
-                <ul>
-                  <li>Run open-source image models <b>(Qwen Image text-to-image and image-edit)</b> through ComfyUI on a local GPU machine instead of relying only on paid cloud APIs.</li>
-                  <li>Built a Python wrapper turning exported ComfyUI workflows into reusable templates with named placeholders — prompt, seed, steps, input image — submitting to the ComfyUI API, polling for completion and collecting outputs, usable from the CLI and scheduled jobs.</li>
-                  <li>Automated daily pipelines that generate storyboard images locally, produce short clips via a cloud video model, edit them together and deliver through Telegram; an unattended end-to-end run has completed.</li>
-                  <li>Designed a fallback to a cloud image model when the local machine is unreachable, and checks outputs before delivery.</li>
-                </ul>
-                <div class="tags"><span>ComfyUI</span><span>Qwen Image</span><span>Python automation</span><span>REST API</span><span>Local GPU inference</span></div>
-              </article>
-
-              <article class="own-item reveal">
-                <div class="own-head">
-                  <span class="own-num">03</span>
-                  <span class="own-when">2026 — Present</span>
-                </div>
-                <h3>Job Application Automation Pipeline</h3>
-                <ul>
-                  <li>Python pipeline scanning job sources and ATS APIs on a schedule — <b>about 12,000 listings per run</b> — filtering with rule-based and LLM scoring, then tailoring a CV and cover letter per role with a fact-check step that rejects claims not backed by the master CV.</li>
-                  <li>Delivers each shortlisted job to Telegram as an approval card; one tap sends the application over SMTP or opens a pre-filled ATS form for a human to review, so nothing is submitted unattended.</li>
-                  <li>Operated in production: persistent job and event store, de-duplication, logged send failures instead of silent ones, and fixes found by reading live logs.</li>
-                </ul>
-                <div class="tags"><span>Python</span><span>LLM integration</span><span>Playwright</span><span>SMTP</span><span>Telegram Bot API</span><span>SQLite</span></div>
-              </article>
-
+            <div class="spine" id="careerSpine">
+{career_spine()}
             </div>
           </div>
+
+          <p class="section-foot">
+            <a class="inline-link" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Read the full CV <span class="arr">→</span></a>
+          </p>
         </div>
       </section>"""
 
@@ -452,9 +340,7 @@ def build_home():
 
     body = f"""{hero}
 
-{experience}
-
-{own_projects}
+{career}
 
       <!-- =+ SELECTED =+ -->
       <section class="section section-alt" id="selected">
@@ -614,25 +500,25 @@ def build_about():
           </div>
 
           <div class="career">
-            <a class="career-row" href="index.html#experience">
+            <a class="career-row" href="index.html#career">
               <span class="career-date">Sep 2024 — Jun 2026</span>
               <span class="career-role">Software Developer</span>
               <span class="career-org">Octopus Cards Limited <em>via Appnovation</em></span>
               <span class="career-go">iOS + web-to-native <span class="arr">→</span></span>
             </a>
-            <a class="career-row" href="index.html#experience">
+            <a class="career-row" href="index.html#career">
               <span class="career-date">Aug 2023 — Sep 2024</span>
               <span class="career-role">Software Developer</span>
               <span class="career-org">Hang Seng Bank <em>via GreenTomato</em></span>
               <span class="career-go">SwiftUI POC, 85% coverage <span class="arr">→</span></span>
             </a>
-            <a class="career-row" href="index.html#experience">
+            <a class="career-row" href="index.html#career">
               <span class="career-date">Apr 2023 — Aug 2023</span>
               <span class="career-role">iOS Developer</span>
               <span class="career-org">GreenTomato</span>
               <span class="career-go">UIKit + MVVM <span class="arr">→</span></span>
             </a>
-            <a class="career-row" href="index.html#experience">
+            <a class="career-row" href="index.html#career">
               <span class="career-date">Project</span>
               <span class="career-role">iOS Developer</span>
               <span class="career-org">Movie6 Mobile App</span>
@@ -910,6 +796,30 @@ titles = [re.sub(r'<[^>]+>', '', re.search(r'<h3>(.*?)</h3>', a, re.S).group(1))
 for t in titles:
     assert any(t in c for c in OUT.values()), f'lost title {t}'
 print(f'all {len(titles)} card titles present across pages: OK')
+
+# The 19 cards are still authored in HTML (they carry images and OSS
+# attribution that the JSON catalogue does not), so nothing in the build
+# would otherwise notice if one drifted from projects.json. Compare every
+# field the catalogue claims to own.
+def _flat(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
+
+_card_html = re.findall(r'<article\b[^>]*class="card[^"]*".*?</article>', OUT['work.html'], re.S)
+assert len(_card_html) == len(CATALOGUE), (len(_card_html), len(CATALOGUE))
+for _c, _p in zip(_card_html, CATALOGUE):
+    _pid = re.search(r'id="p-(\w+)"', _c).group(1)
+    _t = _flat(re.search(r'<h3>(.*?)</h3>', _c, re.S).group(1))
+    _l = _flat(re.search(r'<p class="card-lede">(.*?)</p>', _c, re.S).group(1))
+    _b = [_flat(x) for x in re.findall(r'<li>(.*?)</li>',
+          re.search(r'<ul class="card-list">(.*?)</ul>', _c, re.S).group(1), re.S)]
+    _g = re.findall(r'<span>([^<]+)</span>',
+                    re.search(r'<div class="tags">(.*?)</div>', _c, re.S).group(1))
+    assert _pid == _p['i'], f'card order: {_pid} vs catalogue {_p["i"]}'
+    assert _t == _flat(_p['t']), f'p-{_pid} title drifted from the catalogue'
+    assert _l == _flat(_p['l']), f'p-{_pid} lede drifted from the catalogue'
+    assert _b == [_flat(x) for x in _p['b']], f'p-{_pid} bullets drifted from the catalogue'
+    assert _g == _p['g'], f'p-{_pid} tags drifted from the catalogue'
+print(f'all {len(_card_html)} cards match projects.json: OK')
 for fn, c in OUT.items():
     assert c.count('<main id="main">') == 1, fn
     assert c.count('</main>') == 1, fn
