@@ -70,7 +70,8 @@ def build_head(title, desc, page):
 
     # The split-page components live in their own stylesheet.
     h = h.replace('<link rel="stylesheet" href="assets/css/style.css">',
-                  '<link rel="stylesheet" href="assets/css/style.css">\n<link rel="stylesheet" href="assets/css/extensions.css">')
+                  f'<link rel="stylesheet" href="assets/css/style.css?v={CSS_STAMP}">\n'
+                  f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">')
     # A boot panel painted before the first frame, so the incoming page
     # never flashes before the transition sheet takes over. HEAD has
     # already been trimmed of its own </head>, so the script is appended.
@@ -268,8 +269,30 @@ def _js_stamp():
 JS_STAMP = _js_stamp()
 
 
+def _css_stamp():
+    # Same idea for the stylesheets: a palette or type change must never meet
+    # a cached copy of the old CSS (Pages serves max-age=600).
+    h = hashlib.sha1()
+    css_dir = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'assets', 'css')
+    for name in sorted(n for n in os.listdir(css_dir) if n.endswith('.css')):
+        h.update(name.encode())
+        with open(os.path.join(css_dir, name), 'rb') as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:10]
+
+
+CSS_STAMP = _css_stamp()
+
+
 # ---------------------------------------------------------------- shared
+KICKER_RE = re.compile(r'\n?[ \t]*<(p|div) class="kicker">.*?</\1>', re.S)
+
+
 def page(name, title, desc, body, extra_js=''):
+    # Sections open on their <h2>. Label lines above headings (and their
+    # "01 / Career" numbering) repeat what the heading says, so they are
+    # stripped here once rather than chunk by chunk.
+    body = KICKER_RE.sub('', body)
     head = build_head(title, desc, name)
     scripts = f'\n    <script type="module" src="assets/js/main.js?v={JS_STAMP}"></script>'
     if extra_js:
@@ -323,12 +346,10 @@ def build_home():
         <div class="wrap">
           <div class="sec-head reveal">
             <p class="kicker">01 / Career</p>
-            <h2>Ten stages, one tree</h2>
+            <h2>How the work grew</h2>
             <p class="sec-sub">
-              Ten anchors, one per stage. Pick one and the tree grows out of it:
-              the trunk is the role, every leaf cluster is a bullet from the CV,
-              every twig ends at a project. The words are written on the tree, and
-              the stage's details sit beside it.
+              From a degree in York to production apps in Hong Kong. Pick a stage to
+              see the role, what it delivered, and the projects that came out of it.
             </p>
           </div>
 
@@ -339,8 +360,8 @@ def build_home():
 
               <div class="globe-fallback" id="globeFallback" hidden>
                 <p class="globe-fallback-note">
-                  The interactive globe needs WebGL. The CV below does not — every
-                  stage and every project is right here.
+                  The interactive globe needs WebGL. Every stage and every project
+                  is listed below.
                 </p>
               </div>
 
@@ -355,7 +376,7 @@ def build_home():
                    without JS, or on a search engine. -->
               <aside class="cv-card" id="cvCard" aria-labelledby="cvCardRole" hidden>
                 <div class="cv-head">
-                  <p class="cv-kicker">
+                  <p class="cv-meta">
                     <span class="cv-kind"></span>
                     <span class="cv-period"></span>
                   </p>
@@ -379,7 +400,7 @@ def build_home():
                 <button type="button" class="pp-close" aria-label="Close project">
                   <span aria-hidden="true">×</span>
                 </button>
-                <p class="pp-kicker">
+                <p class="pp-meta">
                   <span class="pp-num"></span>
                   <span class="pp-cat"></span>
                 </p>
@@ -412,41 +433,13 @@ def build_home():
     hero = """
       <header class="hero" id="top">
         <div class="wrap">
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <div class="eyebrow"><span class="mark"></span>Hong Kong · Available for senior iOS &amp; web roles</div>
-
-              <h1 class="hero-title">
-                <span class="line">Michael</span>
-                <span class="line">Chun Kin&nbsp;Wu</span>
-              </h1>
-
-              <div class="hero-role">Software Engineer</div>
-              <div class="hero-focus">Native iOS · Web · Backend services · AI automation</div>
-            </div>
-
-            <div class="hero-aside">
-              <p class="hero-lede">
-                I write software that ships to production and stays there. Most of my
-                work is native <b>iOS and web</b> for banks and payment platforms —
-                and the same years cover <b>backend services</b>, <b>AI automation</b>
-                and <b>real-time 3D</b> in the browser.
-              </p>
-
-              <div class="hero-actions">
-                <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" class="btn" download>
-                  Download CV <span class="arr">→</span>
-                </a>
-                <a href="work.html" class="btn btn-ghost">See the work</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-stats">
-            <div class="stat"><b>3+</b><span>Years shipping production apps</span></div>
-            <div class="stat"><b>85%</b><span>Unit-test coverage on banking POC</span></div>
-            <div class="stat"><b>19</b><span>Projects built end to end</span></div>
-            <div class="stat"><b>5</b><span>Self-hosted AI agents</span></div>
+          <h1 class="hero-title">Michael Chun Kin&nbsp;Wu</h1>
+          <p class="hero-lede">
+            Software engineer in Hong Kong, shipping native <b>iOS and web</b> for banks
+            and payment platforms, plus backend services, AI automation and real-time 3D.
+          </p>
+          <div class="hero-actions">
+            <a href="work.html" class="btn">View the work <span class="arr">→</span></a>
           </div>
         </div>
       </header>"""
@@ -461,7 +454,7 @@ def build_home():
           <header class="sec-head">
             <p class="kicker">Selected work</p>
             <h2 class="sec-title">Three things worth reading first</h2>
-            <p class="sec-sub">The full catalogue lives on the work page — 19 projects, filterable by stack and category.</p>
+            <p class="sec-sub">All 19 projects are on the work page, filterable by stack and category.</p>
           </header>
           <div class="cards-home">
 {feat_html}
@@ -482,25 +475,21 @@ def build_home():
           </header>
           <div class="focus-grid">
             <a class="focus-item" href="work.html?cat=mobile">
-              <span class="focus-num">01</span>
               <h3>Native iOS</h3>
-              <p>SwiftUI, UIKit and HealthKit apps in the App Store — iPhone and Apple Watch shipping from one codebase.</p>
+              <p>SwiftUI, UIKit and HealthKit apps in the App Store, with iPhone and Apple Watch shipping from one codebase.</p>
               <span class="focus-go">See iOS work <span class="arr">→</span></span>
             </a>
             <a class="focus-item" href="work.html?cat=web">
-              <span class="focus-num">02</span>
               <h3>Web &amp; APIs</h3>
-              <p>React and vanilla front ends over Django, Node and Postgres — auth, queues, containers and real deploys.</p>
+              <p>React and vanilla front ends over Django, Node and Postgres, with auth, queues, containers and real deploys.</p>
               <span class="focus-go">See web work <span class="arr">→</span></span>
             </a>
             <a class="focus-item" href="work.html?cat=ai">
-              <span class="focus-num">03</span>
               <h3>AI automation</h3>
               <p>Agent routing, LLM pipelines and Playwright-driven workflows that replace manual process.</p>
               <span class="focus-go">See AI work <span class="arr">→</span></span>
             </a>
             <a class="focus-item" href="work.html?cat=3d">
-              <span class="focus-num">04</span>
               <h3>Real-time 3D</h3>
               <p>WebGL geometry, procedural rigs and shader work running on the browser's own GPU.</p>
               <span class="focus-go">See 3D work <span class="arr">→</span></span>
@@ -536,7 +525,7 @@ def build_work():
         <div class="wrap">
           <p class="kicker">Work</p>
           <h1 class="page-title">Nineteen projects, and how they were built</h1>
-          <p class="page-lede">Every project here shipped something real — an app on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
+          <p class="page-lede">Every project here shipped something real: an app on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
         </div>
       </section>
 
@@ -607,26 +596,26 @@ def build_about():
             <p class="kicker">01 / Career</p>
             <h2>Four roles, one direction</h2>
             <p class="sec-sub">
-              The shape of it in four lines. Every role, with scope and outcomes, is
-              written out in full on the home page.
+              Four roles in four lines. Scope and outcomes for each one are on the
+              home page and in the CV.
             </p>
           </div>
 
           <div class="career">
             <a class="career-row" href="index.html#career">
-              <span class="career-date">Sep 2024 — Jun 2026</span>
+              <span class="career-date">Sep 2024 – Jun 2026</span>
               <span class="career-role">Software Developer</span>
               <span class="career-org">Octopus Cards Limited <em>via Appnovation</em></span>
               <span class="career-go">iOS + web-to-native <span class="arr">→</span></span>
             </a>
             <a class="career-row" href="index.html#career">
-              <span class="career-date">Aug 2023 — Sep 2024</span>
+              <span class="career-date">Aug 2023 – Sep 2024</span>
               <span class="career-role">Software Developer</span>
               <span class="career-org">Hang Seng Bank <em>via GreenTomato</em></span>
               <span class="career-go">SwiftUI POC, 85% coverage <span class="arr">→</span></span>
             </a>
             <a class="career-row" href="index.html#career">
-              <span class="career-date">Apr 2023 — Aug 2023</span>
+              <span class="career-date">Apr 2023 – Aug 2023</span>
               <span class="career-role">iOS Developer</span>
               <span class="career-org">GreenTomato</span>
               <span class="career-go">UIKit + MVVM <span class="arr">→</span></span>
@@ -665,8 +654,8 @@ def build_about():
             <p class="sec-sub">
               The real Claw router dispatches by intent, so a mobile question never
               lands on a trading agent. This runs the same lane rules over your
-              message and shows the routing decision — it is a demo of the logic,
-              not the live system.
+              message and shows the routing decision. It runs the logic, not the
+              live system.
             </p>
           </header>
 
@@ -679,7 +668,7 @@ def build_about():
                        aria-describedby="simHint">
                 <button type="submit" class="btn">Route it</button>
               </div>
-              <p class="sim-hint" id="simHint">Try a few — the examples below are real cases from the system.</p>
+              <p class="sim-hint" id="simHint">Try a few. The examples below are real cases from the system.</p>
             </form>
 
             <div class="sim-examples" aria-label="Example requests">
@@ -807,7 +796,7 @@ def build_contact():
             </div>
             <div class="criteria">
               <h3>Scope</h3>
-              <p>Ownership of a real surface — a client, a service, or a shipped app — not a slice of a roadmap.</p>
+              <p>Ownership of a real surface, whether a client, a service or a shipped app, not a slice of a roadmap.</p>
             </div>
           </div>
         </div>
@@ -822,15 +811,15 @@ def build_contact():
             <h2 class="sec-title">Is this the right role?</h2>
             <p class="sec-sub">
               Three checks that decide whether a conversation is worth having.
-              Answer honestly — the point is to rule each other out early, not
-              to talk you into it.
+              Answer honestly. The point is to rule each other out early, not to
+              talk you into it.
             </p>
           </header>
 
           <form class="fit-form" id="fitForm" novalidate>
             <fieldset class="fit-group">
               <legend>1. Does the role own production code?</legend>
-              <p class="fit-hint">Senior or Staff level, with real systems behind it — not a research spike.</p>
+              <p class="fit-hint">Senior or Staff level, with real systems behind it, not a research spike.</p>
               <div class="fit-options" role="radiogroup" aria-label="Does the role own production code?">
                 <label class="fit-opt"><input type="radio" name="q1" value="yes"><span>Yes</span></label>
                 <label class="fit-opt"><input type="radio" name="q1" value="unsure"><span>Not sure</span></label>

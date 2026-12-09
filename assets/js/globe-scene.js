@@ -27,11 +27,11 @@
 
 import * as THREE from '../vendor/three.module.min.js';
 
-const PAPER = 0xf7f5f0;
-const INK = 0x16150f;
-const INK_SOFT = 0x6f6b5e;
-const ACCENT = 0xb4431f;
-const RULE = 0xc9c3b4;
+const PAPER = 0xf2f3f1;
+const INK = 0x101418;
+const INK_SOFT = 0x525b66;
+const ACCENT = 0x1f4fd1;
+const RULE = 0xbcc2bd;
 
 const R = 1;
 
@@ -113,7 +113,7 @@ export function createGlobeScene(container, opts = {}) {
   const colors = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
 
-  const cLand = new THREE.Color(0x3d3b32);
+  const cLand = new THREE.Color(0x2b333b);
   const cAccent = new THREE.Color(ACCENT);
   const tmp = new THREE.Color();
 
@@ -373,9 +373,9 @@ export function createGlobeScene(container, opts = {}) {
     return best;
   }
 
-  const C_TRUNK = new THREE.Color(0x8a6a4a);
-  const C_LEAF = new THREE.Color(0xb08a5e);
-  const C_TWIG = new THREE.Color(0x77563a);
+  const C_TRUNK = new THREE.Color(0x3d4f63);
+  const C_LEAF = new THREE.Color(0x0f5c55);
+  const C_TWIG = new THREE.Color(0x5f6873);
   const TREE_TRAVEL = 0.30;      // how long one particle takes to arrive
   const TREE_TRUNK_N = 90;       // samples along the trunk
   const TREE_TRUNK_GRAIN = 3;    // particles per trunk cross-section
@@ -429,11 +429,11 @@ export function createGlobeScene(container, opts = {}) {
    * face the camera the way the tip rings already do. Only the active stage
    * shows its words — the other nine stay dark, like their branches. */
   const treeLabels = [];
-  const LABEL_SANS = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
-  const LABEL_MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
-  const LABEL_INK = '#16150f';
-  const LABEL_MUTE = '#57534a';
-  const LABEL_ACCENT = '#b4431f';
+  const LABEL_SANS = '"Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  const LABEL_MONO = LABEL_SANS;  // one family on canvas too; numerals read fine in the grotesk
+  const LABEL_INK = '#101418';
+  const LABEL_MUTE = '#525b66';
+  const LABEL_ACCENT = '#1f4fd1';
 
   /* Draw a stack of text lines into one canvas and hand back the element
    * plus its size in CSS pixels, which is what the sprite gets scaled by. */
@@ -460,7 +460,7 @@ export function createGlobeScene(container, opts = {}) {
       ctx.font = `${l.weight || 500} ${l.px * dpr}px ${l.family || LABEL_SANS}`;
       // A halo in paper colour, because every label sits on a field of land
       // particles: without it the words disappear into the dots.
-      ctx.strokeStyle = 'rgba(247, 245, 239, .94)';
+      ctx.strokeStyle = 'rgba(242, 243, 241, .94)';
       ctx.lineWidth = 3.4 * dpr;
       ctx.lineJoin = 'round';
       ctx.strokeText(l.t, padX * dpr, y);
@@ -483,10 +483,10 @@ export function createGlobeScene(container, opts = {}) {
     const ctx = c.getContext('2d');
     ctx.beginPath();
     ctx.arc((d / 2) * dpr, (d / 2) * dpr, (d / 2) * dpr - 1.2 * dpr, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(247, 245, 239, .96)';
+    ctx.fillStyle = 'rgba(242, 243, 241, .96)';
     ctx.fill();
     ctx.lineWidth = 1.1 * dpr;
-    ctx.strokeStyle = 'rgba(180, 67, 31, .55)';
+    ctx.strokeStyle = 'rgba(31, 79, 209, .55)';
     ctx.stroke();
     ctx.font = `600 ${px * 0.92 * dpr}px ${LABEL_MONO}`;
     ctx.fillStyle = color || LABEL_ACCENT;
@@ -717,7 +717,7 @@ export function createGlobeScene(container, opts = {}) {
         const shortName = full.split(/\s+[—–-]\s+/)[0] || full;
         addLabel(si, 'proj', toRoot(tip.x + side * 0.012, tip.y, tip.z), [
           { t: `${projects[k].i}  ${shortName.length > 22 ? shortName.slice(0, 21) + '…' : shortName}`,
-            px: 10.5, weight: 500, color: '#2c2a24' },
+            px: 10.5, weight: 500, color: '#2b333b' },
         ], { order: 0.34 + 0.16 * tk + 0.20, anchorX: side > 0 ? 0 : 1, alpha: 0.9 });
       }
 

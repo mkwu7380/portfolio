@@ -5,7 +5,7 @@ what is still open, and the exact commands to run. Do not repeat the audits
 that produced this file — they are already run, and their output is committed.
 
 Repo: `mkwu7380/portfolio` · branch `main` · live: <https://mkwu7380.github.io/portfolio/>
-Last known live commit: `795f08e` — *Turn the globe into the project dial*
+Last known live commit: see `git log -1 origin/main`. Pinning a hash here went stale twice.
 
 ---
 
@@ -16,7 +16,9 @@ cd /Users/macbookpro/project/portfolio
 python3 tools/site/run_pipeline.py
 ```
 
-That runs the whole data chain and ends with a drift check. Expected output:
+For any visual change, also run `python3 tools/site/audit_style.py`. It renders the 4 pages in headless Chrome and checks them against the limits in `docs/STYLE-PLAN.md` §1. Exit 0 means pass.
+
+`run_pipeline.py` runs the whole data chain and ends with a drift check. Expected output:
 
 ```
 === pipeline clean ===
