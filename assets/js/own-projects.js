@@ -215,7 +215,10 @@ export async function initOwnProjects() {
     // jumped left and right with every turn read as noise.
     const x = Math.max(10, cb.width - w - 20);
     let y = cy - h * 0.42;
-    y = Math.max(10, Math.min(y, cb.height - h - 10));
+    // Clamp to the canvas, not the column: the column also holds the caption
+    // and the stage controls, and the card must never sit on top of them.
+    const floor = Math.min(cb.height, stage.offsetHeight);
+    y = Math.max(10, Math.min(y, floor - h - 10));
     cvCard.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   }
 
@@ -591,6 +594,49 @@ export async function initOwnProjects() {
     return;
   }
 
+  /* ---------------------------------------------------- scroll-driven tour
+   * On a wide screen with motion allowed, the section pins under the nav and
+   * the page's own scroll walks the stages in order, York to the latest
+   * role: one stretch of scroll per stage. It is a binding, not a takeover.
+   * Turning the globe any other way (buttons, arrow keys, a drag, Back and
+   * Forward) scrolls the page to that stage's stretch, so scroll position and
+   * stage never disagree. Narrow screens and reduced motion keep the plain
+   * section: no pin, and the controls stay the only way to turn. */
+  const pinMQ = window.matchMedia('(min-width: 960px) and (min-height: 620px)');
+  const PIN_STEP_VH = 42;
+  let pinGrid = null;
+  let pinOn = false;
+  let scrollIdx = -1;
+  let lastSource = '';
+  let quietUntil = 0;
+
+  function navH() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
+  }
+  function pinRange() {
+    const r = pinGrid.getBoundingClientRect();
+    const start = r.top + window.scrollY - navH();
+    const span = Math.max(1, pinGrid.offsetHeight - (window.innerHeight - navH()));
+    return { start, span };
+  }
+  // The stage whose stretch the page is in, or -1 above or below the pin.
+  function idxFromScroll() {
+    if (!pinOn) return -1;
+    const { start, span } = pinRange();
+    const p = (window.scrollY - start) / span;
+    if (p < 0 || p > 1) return -1;
+    return Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
+  }
+  function alignScroll(i, force) {
+    if (!pinOn || i < 0) return;
+    const here = idxFromScroll();
+    if (here === i || (here < 0 && !force)) return;
+    const { start, span } = pinRange();
+    quietUntil = performance.now() + 300;
+    scrollIdx = i;
+    window.scrollTo({ top: Math.round(start + ((i + 0.5) / STAGES.length) * span), behavior: 'auto' });
+  }
+
   let userTook = false;
   function take() {
     userTook = true;
@@ -622,7 +668,7 @@ export async function initOwnProjects() {
         paint(i);
       },
       // A drag on the globe is the reader taking hold: stop the tour.
-      onInteract: () => take(),
+      onInteract: () => { lastSource = 'drag'; take(); },
       // A tap on a tip node: the node itself becomes the project.
       onProject: (i, k) => {
         if (i < 0) return;
@@ -640,6 +686,11 @@ export async function initOwnProjects() {
         // The tween has arrived. Whatever index it passes from here on is a
         // real arrival, not something it swept past.
         pending = -1;
+        // A turn the page's scroll did not ask for moves the scroll to match.
+        if (i >= 0 && lastSource && lastSource !== 'scroll') {
+          alignScroll(i, lastSource === 'hash');
+          lastSource = '';
+        }
         // The globe settled on a stage. If the reader chose it, the URL was
         // already pushed; if the globe advanced on its own, the entry is
         // replaced so the history is not filled with unattended turns.
@@ -722,6 +773,7 @@ export async function initOwnProjects() {
    * The globe turns to a stage; the URL follows it. */
   function goTo(i) {
     take();
+    lastSource = 'user';
     // A card belongs to the tree it was opened from; turning the globe to
     // another stage takes that tree away.
     closeProject({ silent: true });
@@ -738,6 +790,7 @@ export async function initOwnProjects() {
 
   function step(dir) {
     take();
+    lastSource = 'user';
     closeProject({ silent: true });
     const target = scene.step(dir);
     if (target >= 0) {
@@ -830,6 +883,7 @@ export async function initOwnProjects() {
   function goToHash() {
     const { stage: i, proj } = readHash();
     if (i < 0) return;
+    lastSource = 'hash';
     if (scene) scene.selectStage(STAGES[i].id);
     pending = i;
     lastIndex = i;
@@ -843,6 +897,51 @@ export async function initOwnProjects() {
     }
   }
   window.addEventListener('resize', placeCv);
+
+  pinGrid = grid;
+  function onPinScroll() {
+    if (!pinOn || performance.now() < quietUntil) return;
+    const i = idxFromScroll();
+    if (i < 0 || i === scrollIdx) return;
+    scrollIdx = i;
+    // Scrolling into the section is the reader taking the tour over.
+    scene.setAuto(false);
+    if (i === current && pending < 0) return;
+    lastSource = 'scroll';
+    closeProject({ silent: true });
+    const target = scene.selectStage(STAGES[i].id);
+    if (target >= 0) {
+      pending = target;
+      lastIndex = target;
+      paint(target);
+      // Scrolling is reading, not navigating: replace, never push.
+      writeHash(target, '', 'replace');
+    }
+  }
+  let pinTick = false;
+  function queuePinScroll() {
+    if (pinTick) return;
+    pinTick = true;
+    requestAnimationFrame(() => { pinTick = false; onPinScroll(); });
+  }
+  function setPin() {
+    const want = !!grid && !reduced && pinMQ.matches;
+    if (want === pinOn) return;
+    pinOn = want;
+    grid.classList.toggle('is-pinned', want);
+    grid.style.setProperty('--stages', String(STAGES.length));
+    grid.style.setProperty('--pin-step', PIN_STEP_VH + 'vh');
+    scrollIdx = -1;
+    placeCv();
+  }
+  setPin();
+  if (pinMQ.addEventListener) pinMQ.addEventListener('change', setPin);
+  window.addEventListener('scroll', queuePinScroll, { passive: true });
+  // A deep link lands on its stage's stretch of the tour, not at the top of it.
+  if (pinOn && initialStage >= 0) {
+    requestAnimationFrame(() => alignScroll(opening, true));
+  }
+
   window.addEventListener('popstate', goToHash);
   // A hash typed or edited by hand does not fire popstate, only hashchange.
   window.addEventListener('hashchange', goToHash);

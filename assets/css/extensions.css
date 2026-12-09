@@ -707,6 +707,25 @@ html.pt-boot body::after {
  * but invisible would only add focus traps for keyboard users. */
 .own-grid.is-live .spine { display: none; }
 
+/* Pinned tour (wide screens, motion allowed; JS adds .is-pinned). The grid
+ * is as tall as one viewport plus one stretch of scroll per stage after the
+ * first, and the globe column sticks under the nav for all of it. */
+.own-grid.is-pinned {
+  display: block;
+  height: calc(100vh - var(--nav-h) + (var(--stages, 10) - 1) * var(--pin-step, 42vh));
+}
+.own-grid.is-pinned .own-globe-col {
+  position: sticky;
+  top: var(--nav-h);
+}
+.own-grid.is-pinned .globe-stage {
+  height: calc(100vh - var(--nav-h) - 64px);
+  min-height: 0;
+  max-height: none;
+}
+/* The card scrolls inside itself rather than outgrowing the canvas. */
+.own-grid.is-pinned .cv-card { max-height: calc(100vh - var(--nav-h) - 84px); }
+
 /* Without a globe there are not two columns of anything: the notice sits
  * above the CV and the CV gets the full measure. */
 .own-grid.is-flat { grid-template-columns: minmax(0, 1fr); gap: 28px; }

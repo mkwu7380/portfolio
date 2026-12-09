@@ -8,7 +8,7 @@ Baseline: `main` @ `e0d39bd`, served locally, measured at 1440x900 on 2026-12-10
 `python3 tools/site/audit_style.py` PASS on all 4 pages: 2 families, 3 body sizes, 0 sub-13px text above the fold, 0 kickers, 0 `transition: all`, and every text token at or above 5.08:1.
 
 Still open:
-- **Step 5, pinned tree stage.** Canvas labels still overlap the sphere.
+- ~~Step 5, pinned tree stage~~. Done. On screens ≥960×620 with motion allowed, the section pins and scroll walks the 10 stages. Buttons, keys, drag and Back/Forward scroll the page to match. Labels sit on paper plates in sRGB, are clamped inside the canvas, and are de-overlapped per frame; a label that can't find a clear spot is dropped. Reduced motion, mobile and no-WebGL keep the unpinned section.
 - **Step 6, asymmetric selected-work split.**
 - **Chip counts.** 33/19/7 tag spans are left, and they carry real stack data. Restyle them as a plain line, or keep them as filter affordances.
 - **Em-dashes.** The ones left are in CV text and project titles, which stay verbatim, plus the `<title>` separator.

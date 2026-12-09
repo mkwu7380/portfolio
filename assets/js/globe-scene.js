@@ -439,8 +439,8 @@ export function createGlobeScene(container, opts = {}) {
    * plus its size in CSS pixels, which is what the sprite gets scaled by. */
   function labelCanvas(lines) {
     const dpr = 2;
-    const padX = 7;
-    const padY = 4;
+    const padX = 8;
+    const padY = 5;
     const gap = 3;
     const scratch = document.createElement('canvas').getContext('2d');
     let w = 0;
@@ -455,15 +455,17 @@ export function createGlobeScene(container, opts = {}) {
     c.height = Math.ceil(h);
     const ctx = c.getContext('2d');
     ctx.textBaseline = 'top';
+    // Every label sits on a field of land particles, so it gets a plate of
+    // paper: a halo around the glyphs still let the dots read through the
+    // counters and made the words look grey.
+    const r = 4 * dpr;
+    ctx.beginPath();
+    ctx.roundRect(dpr, dpr, c.width - 2 * dpr, c.height - 2 * dpr, r);
+    ctx.fillStyle = 'rgba(242, 243, 241, .92)';
+    ctx.fill();
     let y = padY * dpr;
     for (const l of lines) {
       ctx.font = `${l.weight || 500} ${l.px * dpr}px ${l.family || LABEL_SANS}`;
-      // A halo in paper colour, because every label sits on a field of land
-      // particles: without it the words disappear into the dots.
-      ctx.strokeStyle = 'rgba(242, 243, 241, .94)';
-      ctx.lineWidth = 3.4 * dpr;
-      ctx.lineJoin = 'round';
-      ctx.strokeText(l.t, padX * dpr, y);
       ctx.fillStyle = l.color || LABEL_INK;
       ctx.fillText(l.t, padX * dpr, y);
       y += l.px * dpr + gap * dpr;
@@ -488,7 +490,7 @@ export function createGlobeScene(container, opts = {}) {
     ctx.lineWidth = 1.1 * dpr;
     ctx.strokeStyle = 'rgba(31, 79, 209, .55)';
     ctx.stroke();
-    ctx.font = `600 ${px * 0.92 * dpr}px ${LABEL_MONO}`;
+    ctx.font = `600 ${Math.max(13, px * 1.18) * dpr}px ${LABEL_MONO}`;
     ctx.fillStyle = color || LABEL_ACCENT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -509,6 +511,9 @@ export function createGlobeScene(container, opts = {}) {
       ? chipCanvas(opts.chip.text, opts.chip.px, opts.chip.color)
       : labelCanvas(lines);
     const tex = new THREE.CanvasTexture(canvas);
+    // The canvas is sRGB. Untagged, three treats it as linear and the output
+    // pass lightens every label by a stop.
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
@@ -520,7 +525,8 @@ export function createGlobeScene(container, opts = {}) {
     sprite.center.set(opts.anchorX === undefined ? 0.5 : opts.anchorX, 0.5);
     sprite.renderOrder = 20;
     const rec = {
-      stage, kind, sprite, cssW, cssH,
+      stage, kind, sprite, cssW, cssH, baseCY: 0.5, shift: 0,
+      baseCX: opts.anchorX === undefined ? 0.5 : opts.anchorX, shiftX: 0,
       order: opts.order || 0,
       alpha: opts.alpha === undefined ? 1 : opts.alpha,
     };
@@ -673,7 +679,7 @@ export function createGlobeScene(container, opts = {}) {
          * list to match — so the leaf has to carry the number, not a role
          * nobody can see. */
         addLabel(si, 'num', toRoot(hub.x, hub.y + 0.05, hub.z), null,
-          { chip: { text: String(j + 1), px: 9 }, order: 0.16 + 0.34 * tj, alpha: 0.95 });
+          { chip: { text: String(j + 1), px: 11 }, order: 0.16 + 0.34 * tj, alpha: 0.95 });
       }
 
       /* A twig per project, ending in a tip node. Two strands per sample
@@ -715,9 +721,9 @@ export function createGlobeScene(container, opts = {}) {
          * glance, and the full title is one tap away in the node card. */
         const full = String(projects[k].t || '');
         const shortName = full.split(/\s+[—–-]\s+/)[0] || full;
-        addLabel(si, 'proj', toRoot(tip.x + side * 0.012, tip.y, tip.z), [
+        addLabel(si, 'proj', toRoot(tip.x + side * 0.03, tip.y, tip.z), [
           { t: `${projects[k].i}  ${shortName.length > 22 ? shortName.slice(0, 21) + '…' : shortName}`,
-            px: 10.5, weight: 500, color: '#2b333b' },
+            px: 13, weight: 500, color: '#2b333b' },
         ], { order: 0.34 + 0.16 * tk + 0.20, anchorX: side > 0 ? 0 : 1, alpha: 0.9 });
       }
 
@@ -734,8 +740,8 @@ export function createGlobeScene(container, opts = {}) {
         .trim();
       treeCrowns[si] = toRoot(crown.x, crown.y, crown.z);
       addLabel(si, 'role', toRoot(crown.x, crown.y + 0.075, crown.z), [
-        { t: roleName, px: 14, weight: 600, color: LABEL_INK },
-        { t: [company, st.period].filter(Boolean).join(' · '), px: 10,
+        { t: roleName, px: 17, weight: 600, color: LABEL_INK },
+        { t: [company, st.period].filter(Boolean).join(' · '), px: 13,
           weight: 500, family: LABEL_MONO, color: LABEL_MUTE },
       ], { order: 0.44 });
     });
@@ -1210,16 +1216,94 @@ export function createGlobeScene(container, opts = {}) {
       tip.dot.lookAt(camPos);
     }
 
+    declutterLabels();
+
     // The words arrive with their branch and vanish with it.
     for (const L of treeLabels) {
       const on = L.stage === treeActiveIndex;
       const arrived = on ? clamp01((treeGrow - L.order) / TREE_TRAVEL) : 0;
-      const a = arrived * treeVis * L.alpha;
+      const a = arrived * treeVis * L.alpha * (L.fits === false ? 0 : 1);
       L.sprite.material.opacity = a;
       L.sprite.visible = a > 0.02;
     }
 
     renderer.render(scene, camera);
+  }
+
+  /* Labels are placed in 3D, so two twigs that end near each other on screen
+   * write their names on top of one another, or on top of the role title.
+   * Each frame the active stage's labels are laid out in screen space: the
+   * role and the bullet chips stay where they are, and each project name is
+   * nudged up or down by the smallest step that clears everything already
+   * placed. The nudge is eased so a label never jumps while the globe turns. */
+  const _lp = new THREE.Vector3();
+  const _lq = new THREE.Vector3();
+  const _right = new THREE.Vector3();
+  function declutterLabels() {
+    if (treeActiveIndex < 0) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (!w || !h) return;
+    const placed = [];
+    // Sprites are scaled for the depth of the globe's centre, but the tree
+    // reaches towards the camera, so a label's real size on screen is its
+    // world width projected at its own depth, not its nominal CSS width.
+    _right.setFromMatrixColumn(camera.matrixWorld, 0);
+    const rectOf = (L, shift) => {
+      L.sprite.getWorldPosition(_lp);
+      _lq.copy(_lp).addScaledVector(_right, L.sprite.scale.x);
+      _lp.project(camera);
+      _lq.project(camera);
+      const sw = Math.abs(_lq.x - _lp.x) / 2 * w;
+      const k = sw / L.cssW;
+      const sh = L.cssH * k;
+      L.k = k;
+      const x = (_lp.x + 1) / 2 * w;
+      const y = (1 - _lp.y) / 2 * h;
+      const left = x - L.baseCX * sw + L.shiftX * k;
+      const top = y - (1 - L.baseCY) * sh + shift * k;
+      return { l: left, t: top, r: left + sw, b: top + sh };
+    };
+    // Keep every label inside the canvas: one that runs off an edge slides
+    // back along its line rather than being cut mid-word.
+    const EDGE = 6;
+    const clampX = (L) => {
+      L.shiftX = 0;
+      const a = rectOf(L, 0);
+      if (a.l < EDGE) L.shiftX = (EDGE - a.l) / L.k;
+      else if (a.r > w - EDGE) L.shiftX = ((w - EDGE) - a.r) / L.k;
+      L.sprite.center.x = L.baseCX - L.shiftX / L.cssW;
+    };
+    const hits = (a) => placed.some((p) => a.l < p.r - 2 && a.r > p.l + 2 && a.t < p.b - 1 && a.b > p.t + 1);
+    const mine = treeLabels.filter((L) => L.stage === treeActiveIndex);
+    for (const L of mine) { L.fits = true; clampX(L); }
+    // Below 620px the CV card docks directly under the canvas and opens on
+    // the same role, so the crown title would only repeat it, cramped.
+    for (const L of mine) {
+      if (L.kind === 'role' && w < 620) { L.fits = false; continue; }
+      if (L.kind !== 'proj') placed.push(rectOf(L, 0));
+    }
+    const projs = mine.filter((L) => L.kind === 'proj')
+      .map((L) => ({ L, r: rectOf(L, 0) }))
+      .sort((a, b) => a.r.t - b.r.t);
+    for (const { L } of projs) {
+      const step = L.cssH * 0.55;
+      let want = null;
+      for (let k = 0; k <= 12; k++) {
+        const d = k === 0 ? 0 : Math.ceil(k / 2) * step * (k % 2 ? 1 : -1);
+        const a = rectOf(L, d);
+        if (a.t < 2 || a.b > h - 2) continue;
+        if (!hits(a)) { want = d; break; }
+      }
+      // No clear place: the name is dropped rather than written over
+      // another. The twig and its ring stay, and the card lists it.
+      if (want === null) { L.fits = false; continue; }
+      L.shift += (want - L.shift) * (reducedMotion ? 1 : 0.25);
+      if (Math.abs(want - L.shift) < 0.3) L.shift = want;
+      // center.y grows downward on screen: (1 - cy) * h of the label sits above its point.
+      L.sprite.center.y = L.baseCY + L.shift / L.cssH;
+      placed.push(rectOf(L, L.shift));
+    }
   }
 
   function resize() {
