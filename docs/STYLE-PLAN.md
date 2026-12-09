@@ -4,13 +4,13 @@ Source skill: `~/.hermes/projects/personal/research/demolab/skills/gemini-fronte
 (not installed in any Hermes profile; read from the cloned repo).
 Baseline: `main` @ `e0d39bd`, served locally, measured at 1440x900 on 2026-12-10.
 
-**Status (2026-12-10):** option **A, Harbour stone** chosen. Steps 1–6 are done; step 7 (QA) is the gate below, run on every change.
+**Status (2026-12-10):** option **A, Harbour stone** chosen. Steps 1–6 and the chip decision are done; step 7 (QA) is the gate below, run on every change.
 `python3 tools/site/audit_style.py` PASS on all 4 pages: 2 families, 3 body sizes, 0 sub-13px text above the fold, 0 kickers, 0 `transition: all`, and every text token at or above 5.08:1.
 
 Still open (struck items done):
 - ~~Step 5, pinned tree stage~~. Done. On screens ≥960×620 with motion allowed, the section pins and scroll walks the 10 stages. Buttons, keys, drag and Back/Forward scroll the page to match. Labels sit on paper plates in sRGB, are clamped inside the canvas, and are de-overlapped per frame; a label that can't find a clear spot is dropped. Reduced motion, mobile and no-WebGL keep the unpinned section.
 - ~~Step 6, asymmetric selected-work split~~. Done. The lead project spans the full measure (7/12 screenshot, 5/12 copy, title at h2 size); the next two sit at 7/12 and 5/12. No card boxes, each opens on an ink hairline. Stacks to one column under 1080px. The two architecture SVGs were recoloured to the Harbour palette and get a content-hash `?v=` from the generator.
-- **Chip counts.** 33/19/7 tag spans are left, and they carry real stack data. Restyle them as a plain line, or keep them as filter affordances.
+- ~~Chip counts~~. Done (MK chose A). Home: platform pills fold into the stack line as plain words, and the foot stack list is one muted line, so 0 rendered chips. Work keeps its 20 platform pills beside the platform filter. The old 33/19/7 figure came from a class-name regex that counted hidden fallback markup; `audit_style.py` now counts rendered, non-interactive rounded boxes and fails Home above 0.
 - **Em-dashes.** The ones left are in CV text and project titles, which stay verbatim, plus the `<title>` separator.
 
 ---

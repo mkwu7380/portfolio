@@ -349,6 +349,21 @@ NO_GLOBE_NOTE = """<script>
 # ================================================================ HOME
 def build_home():
     feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in {'01', '02', '03'}]
+    # Home reads as a page, not a catalogue: the platform pills fold into the
+    # stack line as plain words (skipping any the line already says), and the
+    # stack list at the foot is styled as one muted sentence in CSS. The work
+    # page keeps the pills, where they sit beside the platform filter.
+    def _fold_plats(card):
+        m = re.search(r'<span class="card-tag">([^<]*)</span><span class="card-plats">(.*?)</span></span>', card, re.S)
+        if not m:
+            return card
+        words = [w.strip() for w in m.group(1).split('·')]
+        # group(2) ends just before the last chip's </span>, so match on the open tag.
+        for p in re.findall(r'<span class="card-plat">([^<]+)', m.group(2)):
+            if p.lower() not in {w.lower() for w in words}:
+                words.append(p)
+        return card.replace(m.group(0), '<span class="card-tag">%s</span>' % ' · '.join(words), 1)
+    feat = [_fold_plats(c) for c in feat]
     feat_html = '\n'.join(feat)
 
     career = f"""

@@ -3,7 +3,7 @@
 
 Serves the repo on a private local port, injects a probe into each page, renders
 it with headless Chrome (fonts and CSS really load) and reads the probe back out
-of the dumped DOM. Static checks (kickers, chips, em-dashes, transition: all,
+of the dumped DOM (rendered chip count included). Static checks (kickers, em-dashes, transition: all,
 token contrast) run on the files.
 
   python3 tools/site/audit_style.py            # table + exit code
@@ -26,6 +26,8 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 PAGES = ['index', 'work', 'about', 'contact']
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
+# Chips are enforced on the home page only: the work page's platform pills sit
+# beside the platform filter by design, and they are reported for every page.
 LIMITS = {'families': 2, 'bodySizes': 3, 'tinyAbove': 0, 'kickers': 0, 'chips': 0,
           'transitionAll': 0, 'minContrast': 4.5, 'h1WidthPct': 60}
 
@@ -50,10 +52,24 @@ setTimeout(() => {
     if (top < vh && r.bottom > 0 && fs < 13 && !el.closest('.skip-link, kbd'))
       tiny.push(fs + 'px ' + el.textContent.trim().slice(0, 28));
   }
+  // A chip is what the reader sees as one: a short, visible, non-interactive
+  // label drawn as a rounded box. Class names are no guide: hidden fallback
+  // markup and plain-text stack lines carry "tag" classes too, and controls
+  // (filters, buttons, links) are allowed to look like controls.
+  let chips = 0;
+  for (const el of document.querySelectorAll('body span, body li, body div, body p, body small, body em')) {
+    if (el.closest('a, button, label, input, select, [role="button"], [hidden], [aria-hidden="true"]')) continue;
+    const t = el.textContent.trim();
+    if (!t || t.length > 40 || el.children.length) continue;
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (!r.width || cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const boxed = parseFloat(cs.borderTopWidth) > 0 || cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    if (boxed && parseFloat(cs.borderTopLeftRadius) >= 6) chips++;
+  }
   const h1 = document.querySelector('h1'), hr = h1 && h1.getBoundingClientRect();
   const out = document.createElement('script');
   out.type = 'application/json'; out.id = '__audit';
-  out.textContent = JSON.stringify({vw: innerWidth, vh, fams, sizes, tiny,
+  out.textContent = JSON.stringify({vw: innerWidth, vh, fams, sizes, tiny, chips,
     h1: h1 ? {fs: parseFloat(getComputedStyle(h1).fontSize), widthPct: Math.round(hr.width / innerWidth * 100)} : null});
   document.body.appendChild(out);
 }, 2500);
@@ -111,7 +127,6 @@ def token_contrast():
 def static_counts(page):
     html = open(os.path.join(ROOT, page + '.html'), encoding='utf-8').read()
     return {'kickers': len(re.findall(r'class="[^"]*\b(kicker|eyebrow)\b', html)),
-            'chips': len(re.findall(r'class="[^"]*\b(chip|tag|badge|pill)\b[^"]*"', html)),
             'emdash': html.count('\u2014')}
 
 
@@ -142,6 +157,8 @@ def main():
         for k, v in checks:
             if v > LIMITS[k]:
                 fails.append('%s: %s=%s (limit %s)' % (p, k, v, LIMITS[k]))
+        if p == 'index' and r['chips'] > LIMITS['chips']:
+            fails.append('index: %d chips rendered (limit %d)' % (r['chips'], LIMITS['chips']))
         if p == 'index' and r['h1'] and r['h1']['widthPct'] < LIMITS['h1WidthPct']:
             fails.append('index: h1 spans %s%% (want >= %s%%)' % (r['h1']['widthPct'], LIMITS['h1WidthPct']))
     if t_all:

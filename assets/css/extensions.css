@@ -203,6 +203,17 @@ html.palette-open { overflow: hidden; }
 .cards-home .card-body { padding: 26px 0 0; }
 .cards-home .card-media { border-bottom: 0; background: var(--paper-2); }
 .cards-home .card h3 { font-weight: 600; letter-spacing: -.02em; }
+/* The stack, as one muted line rather than a row of separated tokens. */
+.cards-home .tags {
+  display: block;
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 18px;
+  line-height: 1.6;
+}
+.cards-home .tags span { color: var(--ink-4); }
+.cards-home .tags span::after { content: " · "; }
+.cards-home .tags span:last-child::after { content: none; }
 
 .cards-home > .card:first-child {
   grid-column: 1 / -1;
