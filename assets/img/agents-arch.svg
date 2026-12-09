@@ -1,87 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 700" width="620" height="700" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 700" width="620" height="700" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9c9789"/>
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6873"/>
     </marker>
   </defs>
 
-  <rect width="620" height="700" fill="#fffefb"/>
+  <rect width="620" height="700" fill="#fafbfa"/>
 
-  <text x="30" y="38" font-size="12" letter-spacing="1.6" fill="#b4431f">MULTI-AGENT PLATFORM · ONE ROUTER, FIVE SPECIALISTS</text>
-  <line x1="30" y1="54" x2="590" y2="54" stroke="#ddd8cc"/>
+  <text x="30" y="38" font-size="12" letter-spacing="1.6" fill="#1f4fd1">MULTI-AGENT PLATFORM · ONE ROUTER, FIVE SPECIALISTS</text>
+  <line x1="30" y1="54" x2="590" y2="54" stroke="#d5d9d4"/>
 
   <!-- Router -->
-  <rect x="150" y="74" width="320" height="76" rx="2" fill="#f2e3d8" stroke="#b4431f" stroke-width="1.6"/>
-  <text x="310" y="106" text-anchor="middle" font-size="24" font-family="'Newsreader', Georgia, serif" fill="#b4431f">Claw</text>
-  <text x="310" y="132" text-anchor="middle" font-size="11" letter-spacing="1.2" fill="#3d3b32">ROUTER · DISPATCH BY INTENT</text>
+  <rect x="150" y="74" width="320" height="76" rx="2" fill="#dbe4fb" stroke="#1f4fd1" stroke-width="1.6"/>
+  <text x="310" y="106" text-anchor="middle" font-size="24" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#1f4fd1">Claw</text>
+  <text x="310" y="132" text-anchor="middle" font-size="11" letter-spacing="1.2" fill="#2b333b">ROUTER · DISPATCH BY INTENT</text>
 
   <!-- bus -->
-  <path d="M 310 150 L 310 178" stroke="#9c9789" stroke-width="1.5" fill="none"/>
-  <path d="M 310 178 L 40 178 L 40 206" stroke="#9c9789" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
-  <path d="M 310 178 L 580 178 L 580 206" stroke="#9c9789" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
-  <path d="M 310 178 L 310 206" stroke="#9c9789" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 310 150 L 310 178" stroke="#5f6873" stroke-width="1.5" fill="none"/>
+  <path d="M 310 178 L 40 178 L 40 206" stroke="#5f6873" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 310 178 L 580 178 L 580 206" stroke="#5f6873" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 310 178 L 310 206" stroke="#5f6873" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
 
   <!-- Agents: 2 columns, 3 rows -->
   <!-- Claw -->
   <g>
-    <rect x="30" y="214" width="270" height="104" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-    <text x="50" y="242" font-size="17" font-family="'Newsreader', Georgia, serif" fill="#16150f">Claw</text>
-    <text x="50" y="266" font-size="11.5" fill="#6f6b5e">Personal assistant</text>
-    <text x="50" y="286" font-size="11.5" fill="#6f6b5e">Memory &amp; ledger · Telegram</text>
-    <line x1="50" y1="296" x2="280" y2="296" stroke="#ddd8cc"/>
-    <text x="50" y="310" font-size="10.5" fill="#9c9789">workspace · personal</text>
+    <rect x="30" y="214" width="270" height="104" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+    <text x="50" y="242" font-size="17" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#101418">Claw</text>
+    <text x="50" y="266" font-size="11.5" fill="#525b66">Personal assistant</text>
+    <text x="50" y="286" font-size="11.5" fill="#525b66">Memory &amp; ledger · Telegram</text>
+    <line x1="50" y1="296" x2="280" y2="296" stroke="#d5d9d4"/>
+    <text x="50" y="310" font-size="10.5" fill="#5f6873">workspace · personal</text>
   </g>
 
   <!-- Coding Bot -->
   <g>
-    <rect x="320" y="214" width="270" height="104" rx="2" fill="#f2e3d8" stroke="#b4431f" stroke-width="1.6"/>
-    <text x="340" y="242" font-size="17" font-family="'Newsreader', Georgia, serif" fill="#b4431f">Coding Bot</text>
-    <text x="340" y="266" font-size="11.5" fill="#3d3b32">Swift · SwiftUI · watchOS</text>
-    <text x="340" y="286" font-size="11.5" fill="#3d3b32">HealthKit · Backend · tooling</text>
-    <line x1="340" y1="296" x2="570" y2="296" stroke="#ddd8cc"/>
-    <text x="340" y="310" font-size="10.5" fill="#b4431f">workspace · ios</text>
+    <rect x="320" y="214" width="270" height="104" rx="2" fill="#dbe4fb" stroke="#1f4fd1" stroke-width="1.6"/>
+    <text x="340" y="242" font-size="17" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#1f4fd1">Coding Bot</text>
+    <text x="340" y="266" font-size="11.5" fill="#2b333b">Swift · SwiftUI · watchOS</text>
+    <text x="340" y="286" font-size="11.5" fill="#2b333b">HealthKit · Backend · tooling</text>
+    <line x1="340" y1="296" x2="570" y2="296" stroke="#d5d9d4"/>
+    <text x="340" y="310" font-size="10.5" fill="#1f4fd1">workspace · ios</text>
   </g>
 
   <!-- Company -->
   <g>
-    <rect x="30" y="338" width="270" height="104" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-    <text x="50" y="366" font-size="17" font-family="'Newsreader', Georgia, serif" fill="#16150f">Company</text>
-    <text x="50" y="390" font-size="11.5" fill="#6f6b5e">Operations · biz-dev</text>
-    <text x="50" y="410" font-size="11.5" fill="#6f6b5e">Marketing · finance reporting</text>
-    <line x1="50" y1="420" x2="280" y2="420" stroke="#ddd8cc"/>
-    <text x="50" y="434" font-size="10.5" fill="#9c9789">workspace · company</text>
+    <rect x="30" y="338" width="270" height="104" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+    <text x="50" y="366" font-size="17" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#101418">Company</text>
+    <text x="50" y="390" font-size="11.5" fill="#525b66">Operations · biz-dev</text>
+    <text x="50" y="410" font-size="11.5" fill="#525b66">Marketing · finance reporting</text>
+    <line x1="50" y1="420" x2="280" y2="420" stroke="#d5d9d4"/>
+    <text x="50" y="434" font-size="10.5" fill="#5f6873">workspace · company</text>
   </g>
 
   <!-- Kai -->
   <g>
-    <rect x="320" y="338" width="270" height="104" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-    <text x="340" y="366" font-size="17" font-family="'Newsreader', Georgia, serif" fill="#16150f">Kai</text>
-    <text x="340" y="390" font-size="11.5" fill="#6f6b5e">IBKR · index futures</text>
-    <text x="340" y="410" font-size="11.5" fill="#6f6b5e">Options · spreads · risk</text>
-    <line x1="340" y1="420" x2="570" y2="420" stroke="#ddd8cc"/>
-    <text x="340" y="434" font-size="10.5" fill="#9c9789">workspace · trading</text>
+    <rect x="320" y="338" width="270" height="104" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+    <text x="340" y="366" font-size="17" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#101418">Kai</text>
+    <text x="340" y="390" font-size="11.5" fill="#525b66">IBKR · index futures</text>
+    <text x="340" y="410" font-size="11.5" fill="#525b66">Options · spreads · risk</text>
+    <line x1="340" y1="420" x2="570" y2="420" stroke="#d5d9d4"/>
+    <text x="340" y="434" font-size="10.5" fill="#5f6873">workspace · trading</text>
   </g>
 
   <!-- Sports -->
   <g>
-    <rect x="30" y="462" width="270" height="104" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-    <text x="50" y="490" font-size="17" font-family="'Newsreader', Georgia, serif" fill="#16150f">Sports</text>
-    <text x="50" y="514" font-size="11.5" fill="#6f6b5e">Volleyball technique</text>
-    <text x="50" y="534" font-size="11.5" fill="#6f6b5e">Training design · sports science</text>
-    <line x1="50" y1="544" x2="280" y2="544" stroke="#ddd8cc"/>
-    <text x="50" y="558" font-size="10.5" fill="#9c9789">workspace · sports</text>
+    <rect x="30" y="462" width="270" height="104" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+    <text x="50" y="490" font-size="17" font-family="'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#101418">Sports</text>
+    <text x="50" y="514" font-size="11.5" fill="#525b66">Volleyball technique</text>
+    <text x="50" y="534" font-size="11.5" fill="#525b66">Training design · sports science</text>
+    <line x1="50" y1="544" x2="280" y2="544" stroke="#d5d9d4"/>
+    <text x="50" y="558" font-size="10.5" fill="#5f6873">workspace · sports</text>
   </g>
 
   <!-- shared layer -->
-  <rect x="320" y="462" width="270" height="104" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-  <text x="340" y="490" font-size="12" letter-spacing="1.2" fill="#16150f">SHARED INFRASTRUCTURE</text>
-  <text x="340" y="514" font-size="11.5" fill="#6f6b5e">Provider failover chain</text>
-  <text x="340" y="534" font-size="11.5" fill="#6f6b5e">OAuth lifecycle · cron jobs</text>
-  <text x="340" y="558" font-size="11.5" fill="#6f6b5e">Per-profile memory &amp; skills</text>
+  <rect x="320" y="462" width="270" height="104" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+  <text x="340" y="490" font-size="12" letter-spacing="1.2" fill="#101418">SHARED INFRASTRUCTURE</text>
+  <text x="340" y="514" font-size="11.5" fill="#525b66">Provider failover chain</text>
+  <text x="340" y="534" font-size="11.5" fill="#525b66">OAuth lifecycle · cron jobs</text>
+  <text x="340" y="558" font-size="11.5" fill="#525b66">Per-profile memory &amp; skills</text>
 
   <!-- footer note -->
-  <rect x="30" y="600" width="560" height="70" rx="2" fill="#f7f5f0" stroke="#c9c3b4"/>
-  <text x="310" y="626" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="#16150f">ISOLATION IS THE POINT</text>
-  <text x="310" y="648" text-anchor="middle" font-size="11" fill="#6f6b5e">Each profile keeps its own tools, memory and skills</text>
-  <text x="310" y="664" text-anchor="middle" font-size="11" fill="#6f6b5e">A mobile question never lands on the trading agent</text>
+  <rect x="30" y="600" width="560" height="70" rx="2" fill="#f2f3f1" stroke="#bcc2bd"/>
+  <text x="310" y="626" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="#101418">ISOLATION IS THE POINT</text>
+  <text x="310" y="648" text-anchor="middle" font-size="11" fill="#525b66">Each profile keeps its own tools, memory and skills</text>
+  <text x="310" y="664" text-anchor="middle" font-size="11" fill="#525b66">A mobile question never lands on the trading agent</text>
 </svg>

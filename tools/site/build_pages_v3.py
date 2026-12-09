@@ -283,6 +283,16 @@ def _css_stamp():
 
 CSS_STAMP = _css_stamp()
 
+# Local SVG artwork carries the site palette, so a palette change must reach
+# readers too: each <img src="assets/img/*.svg"> gets a hash of its own file.
+SVG_RE = re.compile(r'src="(assets/img/[\w.-]+\.svg)"')
+
+
+def _svg_stamped(m):
+    path = os.path.join(os.path.dirname(os.path.dirname(HERE)), m.group(1))
+    with open(path, 'rb') as fh:
+        return f'src="{m.group(1)}?v={hashlib.sha1(fh.read()).hexdigest()[:10]}"'
+
 
 # ---------------------------------------------------------------- shared
 KICKER_RE = re.compile(r'\n?[ \t]*<(p|div) class="kicker">.*?</\1>', re.S)
@@ -293,6 +303,7 @@ def page(name, title, desc, body, extra_js=''):
     # "01 / Career" numbering) repeat what the heading says, so they are
     # stripped here once rather than chunk by chunk.
     body = KICKER_RE.sub('', body)
+    body = SVG_RE.sub(_svg_stamped, body)
     head = build_head(title, desc, name)
     scripts = f'\n    <script type="module" src="assets/js/main.js?v={JS_STAMP}"></script>'
     if extra_js:
@@ -453,7 +464,7 @@ def build_home():
         <div class="wrap">
           <header class="sec-head">
             <p class="kicker">Selected work</p>
-            <h2 class="sec-title">Three things worth reading first</h2>
+            <h2 class="sec-title">Where to start</h2>
             <p class="sec-sub">All 19 projects are on the work page, filterable by stack and category.</p>
           </header>
           <div class="cards-home">
