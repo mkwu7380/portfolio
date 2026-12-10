@@ -116,6 +116,17 @@ footer.colophon a { color: var(--ink-3); }
 .shots img { width: 100%; border: 1px solid var(--rule); border-radius: 0.5rem; display: block; background: #fff; }
 .shots figcaption { color: var(--ink-4); font-size: var(--text-sm); margin-top: 0.4rem; }
 
+.demo { margin: 1.6rem 0; }
+.demo video {
+  width: 100%;
+  max-width: 22rem;
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.demo .meta { margin: 0.6rem 0 0; }
+
 .cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.8rem 0 0; }
 
 .btn {
