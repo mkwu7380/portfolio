@@ -25,7 +25,11 @@ ROOTMAP = {
     '01': ['gaitflow'],
     '02': ['job-hunter'],
     '03': ['hermes/profiles'],
-    '04': ['frienture'],
+    # Frienture is two repos, both on disk: the web front end (`frienture`,
+    # intact, origin wuchunkin/frienture) and the iOS client (`frienture_ios`,
+    # whose .git lost HEAD, config and the older objects). Both are scanned;
+    # the date comes from the intact one, never from the partial one.
+    '04': ['frienture', 'frienture_ios'],
     '05': ['vrm-pipeline'],
     '06': ['mk_ai_setup'],
     '07': ['Jellyfish'],
@@ -149,6 +153,83 @@ def repo_evidence(repo):
     }
 
 
+def partial_repo_evidence(repo):
+    """Read the commits that survive in a damaged repo, without touching it.
+
+    A .git with objects but no HEAD is not a repository to git, so `git log`
+    sees nothing and the project would fall back to file mtimes. The objects
+    are copied to a temp dir, given a HEAD, and every commit object in it is
+    listed. Parents may be missing, so this is a floor on the history, not
+    its start, and it is labelled `partial`."""
+    import shutil
+    import tempfile
+    gd = os.path.join(repo, '.git')
+    if not os.path.isdir(os.path.join(gd, 'objects')):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = os.path.join(tmp, 'g')
+        shutil.copytree(gd, copy, symlinks=True)
+        if not os.path.exists(os.path.join(copy, 'HEAD')):
+            with open(os.path.join(copy, 'HEAD'), 'w') as fh:
+                fh.write('ref: refs/heads/__scan\n')
+        if not os.path.exists(os.path.join(copy, 'config')):
+            with open(os.path.join(copy, 'config'), 'w') as fh:
+                fh.write('[core]\n\trepositoryformatversion = 0\n\tbare = true\n')
+
+        def g(*args):
+            p = subprocess.run(('git', '--git-dir', copy) + args, capture_output=True, text=True, timeout=60)
+            return p.stdout if p.returncode == 0 else ''
+        listing = g('cat-file', '--batch-all-objects', '--batch-check')
+        shas = [ln.split()[0] for ln in listing.splitlines() if ln.split()[1:2] == ['commit']]
+        rows, missing = [], 0
+        for sha in shas:
+            body = g('cat-file', '-p', sha)
+            hdr = dict()
+            for ln in body.split('\n\n', 1)[0].splitlines():
+                k, _, v = ln.partition(' ')
+                hdr.setdefault(k, v)
+            parent = hdr.get('parent')
+            if parent and not g('cat-file', '-t', parent).strip():
+                missing += 1
+            ts = lambda v: datetime.datetime.fromtimestamp(int(v.rsplit(' ', 2)[-2])).strftime('%Y-%m-%d')
+            who = hdr.get('author', '').rsplit(' ', 2)[0]
+            rows.append((ts(hdr['author']), ts(hdr['committer']), who))
+    if not rows:
+        return None
+    ad = sorted(r[0] for r in rows)
+    cd = sorted(r[1] for r in rows)
+    authors = {}
+    for r in rows:
+        authors[r[2]] = authors.get(r[2], 0) + 1
+    return {
+        'repo': os.path.relpath(repo, PROJECTS),
+        'partial': True,
+        'note': '.git has no HEAD/config; %d surviving commit objects, %d with missing parents' % (len(rows), missing),
+        'commits_all_refs': 0,
+        'surviving_commits': len(rows),
+        'first_author_date': ad[0], 'last_author_date': ad[-1],
+        'first_committer_date': cd[0], 'last_committer_date': cd[-1],
+        'origin': None,
+        'authors': sorted(authors.items(), key=lambda kv: -kv[1])[:4],
+        'mk_commits': sum(n for a, n in authors.items() if re.search(r'wuchunkin|mkwu7380|Michael Wu|mk@', a)),
+        'mk_first_author_date': ad[0],
+    }
+
+
+def scan_repo(repo):
+    # A broken .git is not a repo to git, and `git -C` then walks up to any
+    # enclosing repo and reports that one's history. Only trust git when it
+    # resolves to this very directory.
+    top = git(repo, 'rev-parse', '--show-toplevel')
+    if top and os.path.realpath(top) == os.path.realpath(repo):
+        return repo_evidence(repo)
+    return partial_repo_evidence(repo) or {
+        'repo': os.path.relpath(repo, PROJECTS), 'commits_all_refs': 0,
+        'first_author_date': None, 'last_author_date': None,
+        'first_committer_date': None, 'last_committer_date': None,
+        'origin': None, 'authors': [], 'mk_commits': 0, 'mk_first_author_date': None}
+
+
 def earliest_own_file(root):
     best = None
     best_path = None
@@ -191,7 +272,7 @@ def main():
                 entry['candidates'].append({'path': rel, 'exists': False})
                 continue
             repos = find_git_repos(root)
-            cand = {'path': rel, 'exists': True, 'repos': [repo_evidence(r) for r in repos]}
+            cand = {'path': rel, 'exists': True, 'repos': [scan_repo(r) for r in repos]}
             date, path = earliest_own_file(root)
             cand['earliest_own_file'] = {'date': date, 'file': path}
             entry['candidates'].append(cand)
@@ -215,9 +296,12 @@ def main():
                 entry['evidence_file'] = primary['earliest_own_file']['file']
         entry['candidates'] = [
             {'path': c['path'], 'exists': c.get('exists', False),
-             'repos': [{'repo': r['repo'], 'commits': r['commits_all_refs'],
-                        'first': r['first_author_date'], 'last': r['last_author_date'],
-                        'origin': r['origin']} for r in c.get('repos', [])]}
+             'repos': [dict({'repo': r['repo'], 'commits': r['commits_all_refs'],
+                             'first': r['first_author_date'], 'last': r['last_author_date'],
+                             'origin': r['origin']},
+                            **({'partial': True, 'surviving_commits': r['surviving_commits'],
+                                'note': r['note']} if r.get('partial') else {}))
+                       for r in c.get('repos', [])]}
             for c in entry['candidates']]
         out['projects'][idx] = entry
 

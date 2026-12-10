@@ -142,9 +142,14 @@ should become the branch state rather than being thrown away.
   (git, 4 commits, 2026-11-09). `~/project/openclaw/personal` is only a
   job-hunter backup mirror — do not use it.
 - **Mesh Avatar** lives at `~/project/mesh-avatar-studio`.
-- **Frienture** candidates `frienture_ios`, `frienture`, `frienture/frienture_ios`,
-  `frienture/StudioProjects` — the scanner records all of them as alternatives
-  and picks the first that exists. Canonicalise this if you touch Frienture.
+- **Frienture** is canonically two repos: `frienture` (web front end, intact,
+  11 commits 2021-06-02 → 06-19, origin `wuchunkin/frienture`) and
+  `frienture_ios` (iOS client). The iOS `.git` has lost `HEAD`, `config` and the
+  older objects; `scan_chronology.py` reads its 4 surviving commits
+  (2023-10-03 → 12-18) from a temp copy and records them as `partial`. The
+  date comes from the intact web repo only. `frienture/frienture_ios` and
+  `frienture/StudioProjects` do not exist. Repair of the iOS repo is MK's call
+  (its GitHub remote, if any, is not recorded locally).
 - The four pages are generated; `check_drift.py` was green before this commit.
   The stale copy lines in the builder (3 on Home, 1 on Contact) have been fixed.
 
