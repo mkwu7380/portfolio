@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate assets/js/data/projects.js from the JSON catalogue.
 
-`projects.js` used to be hand-maintained, which meant the same 19 projects
+`projects.js` used to be hand-maintained, which meant the same projects
 lived in two files that could disagree. It is now generated: `projects.json`
 is the catalogue of record, `categories.json` holds the category labels, and
 this script writes the ES module the site imports.

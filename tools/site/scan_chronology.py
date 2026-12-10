@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan the 19 catalogue projects for verifiable chronology evidence.
+"""Scan the catalogue projects for verifiable chronology evidence.
 
 Writes assets/js/data/chronology-evidence.json. Every value is derived from
 Git metadata or filesystem timestamps on this machine -- nothing is estimated.
@@ -25,11 +25,6 @@ ROOTMAP = {
     '01': ['gaitflow'],
     '02': ['job-hunter'],
     '03': ['hermes/profiles'],
-    # Frienture is two repos, both on disk: the web front end (`frienture`,
-    # intact, origin wuchunkin/frienture) and the iOS client (`frienture_ios`,
-    # whose .git lost HEAD, config and the older objects). Both are scanned;
-    # the date comes from the intact one, never from the partial one.
-    '04': ['frienture', 'frienture_ios'],
     '05': ['vrm-pipeline'],
     '06': ['mk_ai_setup'],
     '07': ['Jellyfish'],

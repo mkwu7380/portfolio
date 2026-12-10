@@ -3,7 +3,7 @@
 
 Sources, in priority order:
   1. tools/site/source/master_cv.md      (frozen copy of the authoritative CV)
-  2. assets/js/data/projects.json        (the 19-project catalogue)
+  2. assets/js/data/projects.json        (the project catalogue)
   3. assets/js/data/chronology-evidence.json  (output of scan_chronology.py)
 
 Every node in the tree carries the evidence that produced it, so the site can

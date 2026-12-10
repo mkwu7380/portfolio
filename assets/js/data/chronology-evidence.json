@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T15:40:13",
+ "generated": "2026-12-10T16:17:51",
  "machine": "/Users/macbookpro/project",
  "method": {
   "git": "git log --all --format=%ad --date=short (author date) and %cd (committer date)",
@@ -100,51 +100,6 @@
    "basis": "earliest-own-file-mtime",
    "repo": "hermes/profiles",
    "evidence_file": "company/workspace/.config/threads-user.json"
-  },
-  "04": {
-   "candidates": [
-    {
-     "path": "frienture",
-     "exists": true,
-     "repos": [
-      {
-       "repo": "frienture",
-       "commits": 11,
-       "first": "2021-06-02",
-       "last": "2021-06-19",
-       "origin": "git@github.com:wuchunkin/frienture.git"
-      }
-     ]
-    },
-    {
-     "path": "frienture_ios",
-     "exists": true,
-     "repos": [
-      {
-       "repo": "frienture_ios",
-       "commits": 0,
-       "first": "2023-10-03",
-       "last": "2023-12-18",
-       "origin": null,
-       "partial": true,
-       "surviving_commits": 4,
-       "note": ".git has no HEAD/config; 4 surviving commit objects, 4 with missing parents"
-      }
-     ]
-    }
-   ],
-   "since": "2021-06-02",
-   "basis": "git-first-author-date",
-   "repo": "frienture",
-   "commits": 11,
-   "origin": "git@github.com:wuchunkin/frienture.git",
-   "authors": [
-    [
-     "wuchunkin <wuchunkin@hotmail.com>",
-     11
-    ]
-   ],
-   "last_author_date": "2021-06-19"
   },
   "05": {
    "candidates": [

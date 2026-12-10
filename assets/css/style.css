@@ -565,7 +565,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -.02em; }
 
 /* Corner index — editorial detail, replaces badgey chips */
 .card::after {
-  content: attr(data-index);
+  content: attr(data-num);
   position: absolute;
   top: 0; right: 0;
   font-family: var(--sans);

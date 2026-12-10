@@ -7,14 +7,14 @@ the Hermes agent profiles (ios, personal, company, trading, sports).
 
 ```
 index.html                 home — hero, the globe + project dial, selected work, focus areas
-work.html                  all 19 projects — filters, search, sort, grid/list, expandable detail
+work.html                  every project — filters, search, sort, grid/list, expandable detail
 about.html                 experience, stack, multi-agent work, education, router simulator
 contact.html               contact details, CV, copy actions, role-condition form
 assets/css/style.css       styles (light editorial theme, responsive, print rules)
 assets/css/extensions.css  split-page components (palette, workspace, console, simulator)
 assets/js/main.js          shared behaviour, page-aware via <body data-page="...">
 assets/js/page-transition.js  cross-page transition (Three.js sheet, native fallback)
-assets/js/globe-scene.js    Three.js particle globe + the 19-node project dial
+assets/js/globe-scene.js    Three.js particle globe + the project dial (one node per project)
 assets/js/own-projects.js  dial controller, readout, deep link, no-WebGL fallback
 assets/js/palette.js       Cmd/Ctrl+K command palette across pages, actions and projects
 assets/js/work.js          catalogue workspace — URL-backed filters, search, sort, views
@@ -42,10 +42,10 @@ site works offline and `assets/vendor/three.module.min.js` always ships with its
 companion `assets/vendor/three.core.min.js`.
 
 The globe on the home page is a particle sphere built from Natural Earth land
-points, ringed with nineteen nodes — one per project. Turning it selects a
+points, ringed with one node per project — one per project. Turning it selects a
 project and the panel beside it reads out what that project did. Drag it, use
 the left and right arrow keys, or open `work.html#p-XX` directly. Without WebGL
-the same index is rendered as a plain list of all nineteen projects, so nothing
+the same index is rendered as a plain list of every project, so nothing
 is lost.
 
 ## Page transition

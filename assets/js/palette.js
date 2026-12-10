@@ -9,7 +9,7 @@ import { PROJECTS, CATEGORIES } from './data/projects.js';
 
 const PAGES = [
   { title: 'Home', url: 'index.html', meta: 'Hero, selected work, focus areas', group: 'Pages' },
-  { title: 'Work', url: 'work.html', meta: 'All 19 projects, filterable', group: 'Pages' },
+  { title: 'Work', url: 'work.html', meta: 'All projects, filterable', group: 'Pages' },
   { title: 'About', url: 'about.html', meta: 'Experience, stack, agent system, education', group: 'Pages' },
   { title: 'Contact', url: 'contact.html', meta: 'Email, phone, CV, what I am looking for', group: 'Pages' },
 ];

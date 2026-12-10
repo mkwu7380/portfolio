@@ -198,23 +198,6 @@ export const STAGES = [
 
 export const NODES = [
   {
-    "i": "04",
-    "t": "Frienture — Activity Booking Platform",
-    "tag": "iOS · Swift · AWS AppSync",
-    "l": "A multi-platform activity and experience-booking product I built and shipped as a solo founder — native iOS app plus the web front end behind it.",
-    "since": "2021-06-02",
-    "basis": "git-first-author-date",
-    "evidence": {
-      "repo": "frienture",
-      "commits": 11,
-      "origin": "git@github.com:wuchunkin/frienture.git",
-      "file": null
-    },
-    "stage": "stage-2",
-    "link": "date-overlap",
-    "seq": 1
-  },
-  {
     "i": "01",
     "t": "StepFlow — Gait & Activity App",
     "tag": "iOS · SwiftUI · HealthKit",
@@ -229,7 +212,7 @@ export const NODES = [
     },
     "stage": "stage-6",
     "link": "date-overlap",
-    "seq": 2
+    "seq": 1
   },
   {
     "i": "07",
@@ -246,7 +229,7 @@ export const NODES = [
     },
     "stage": "stage-6",
     "link": "date-overlap",
-    "seq": 3
+    "seq": 2
   },
   {
     "i": "10",
@@ -263,7 +246,7 @@ export const NODES = [
     },
     "stage": "stage-6",
     "link": "date-overlap",
-    "seq": 4
+    "seq": 3
   },
   {
     "i": "03",
@@ -280,7 +263,7 @@ export const NODES = [
     },
     "stage": "stage-7",
     "link": "cv-named",
-    "seq": 5
+    "seq": 4
   },
   {
     "i": "09",
@@ -297,7 +280,7 @@ export const NODES = [
     },
     "stage": "stage-6",
     "link": "date-overlap",
-    "seq": 6
+    "seq": 5
   },
   {
     "i": "18",
@@ -314,7 +297,7 @@ export const NODES = [
     },
     "stage": "stage-6",
     "link": "date-overlap",
-    "seq": 7
+    "seq": 6
   },
   {
     "i": "12",
@@ -331,7 +314,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 8
+    "seq": 7
   },
   {
     "i": "13",
@@ -348,7 +331,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 9
+    "seq": 8
   },
   {
     "i": "08",
@@ -365,7 +348,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 10
+    "seq": 9
   },
   {
     "i": "19",
@@ -382,7 +365,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 11
+    "seq": 10
   },
   {
     "i": "02",
@@ -399,7 +382,7 @@ export const NODES = [
     },
     "stage": "stage-9",
     "link": "cv-named",
-    "seq": 12
+    "seq": 11
   },
   {
     "i": "16",
@@ -416,7 +399,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 13
+    "seq": 12
   },
   {
     "i": "17",
@@ -433,7 +416,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 14
+    "seq": 13
   },
   {
     "i": "05",
@@ -450,7 +433,7 @@ export const NODES = [
     },
     "stage": "stage-8",
     "link": "cv-named",
-    "seq": 15
+    "seq": 14
   },
   {
     "i": "11",
@@ -467,7 +450,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 16
+    "seq": 15
   },
   {
     "i": "15",
@@ -484,7 +467,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 17
+    "seq": 16
   },
   {
     "i": "06",
@@ -501,7 +484,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 18
+    "seq": 17
   },
   {
     "i": "14",
@@ -518,7 +501,7 @@ export const NODES = [
     },
     "stage": "stage-10",
     "link": "after-employment",
-    "seq": 19
+    "seq": 18
   }
 ];
 

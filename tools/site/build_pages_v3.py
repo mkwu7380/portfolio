@@ -141,6 +141,15 @@ HERO = section('HERO')
 DATA = os.path.join(os.path.abspath(os.path.join(HERE, '..', '..')), 'assets', 'js', 'data')
 TREE = json.load(open(os.path.join(DATA, 'branch-tree.json'), encoding='utf-8'))
 CATALOGUE = json.load(open(os.path.join(DATA, 'projects.json'), encoding='utf-8'))
+# Every project count in the copy comes from the catalogue, so adding or
+# removing a project never leaves a stale number on a page.
+N_PROJ = len(CATALOGUE)
+_WORDS = ('zero one two three four five six seven eight nine ten eleven twelve '
+          'thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty').split()
+N_WORD = _WORDS[N_PROJ].capitalize() if N_PROJ < len(_WORDS) else str(N_PROJ)
+# Ids are permanent (work.html#p-XX links); the number shown on a card is its
+# place in the catalogue, so removing a project leaves no gap.
+NUM_BY_ID = {p['i']: '%02d' % (k + 1) for k, p in enumerate(CATALOGUE)}
 CAT_BY_ID = {p['i']: p for p in CATALOGUE}
 PLATFORMS = json.load(open(os.path.join(DATA, 'platforms.json'), encoding='utf-8'))
 PLAT_LABEL = {x['key']: x['label'] for x in PLATFORMS}
@@ -220,8 +229,8 @@ def card_markup(article):
     # before re-escaping for the attribute or it doubles up.
     title = html.unescape(re.sub(r'<[^>]+>', '', raw_title)).strip()
     a = a.replace('<article class="card', f'<article id="p-{idx}" class="card', 1)
-    a = a.replace('data-index="%s"' % idx, 'data-index="%s" data-title="%s"' % (
-        idx, html.escape(title, quote=True)), 1)
+    a = a.replace('data-index="%s"' % idx, 'data-index="%s" data-num="%s" data-title="%s"' % (
+        idx, NUM_BY_ID[idx], html.escape(title, quote=True)), 1)
 
     # Which platform a project runs on is catalogue data, not something the
     # card author should have to remember twice: the chips are rendered here
@@ -240,7 +249,7 @@ def card_markup(article):
 CARDS = re.findall(r'<article class="card.*?</article>', PROJECTS, re.S)
 CARDS.sort(key=lambda a: int(re.search(r'data-index="(\d+)"', a).group(1)))
 CARDS = [card_markup(a) for a in CARDS]
-assert len(CARDS) == 19, len(CARDS)
+assert len(CARDS) == N_PROJ, (len(CARDS), N_PROJ)
 
 # ------------------------------------------------------------- cache stamp
 # The stamp is a hash of every script under assets/js. It goes on the main.js
@@ -392,7 +401,7 @@ def build_home():
               </div>
 
               <p class="globe-cap">
-                <span class="globe-key"><i></i>10 stages · 19 projects</span>
+                <span class="globe-key"><i></i>10 stages · {N_PROJ} projects</span>
                 <span class="globe-hint">Drag to browse</span>
               </p>
 
@@ -480,13 +489,13 @@ def build_home():
           <header class="sec-head">
             <p class="kicker">Selected work</p>
             <h2 class="sec-title">Where to start</h2>
-            <p class="sec-sub">All 19 projects are on the work page, filterable by stack and category.</p>
+            <p class="sec-sub">All {N_PROJ} projects are on the work page, filterable by stack and category.</p>
           </header>
           <div class="cards-home">
 {feat_html}
           </div>
           <p class="section-foot">
-            <a class="inline-link" href="work.html">See all 19 projects <span class="arr">→</span></a>
+            <a class="inline-link" href="work.html">See all {N_PROJ} projects <span class="arr">→</span></a>
           </p>
         </div>
       </section>
@@ -550,7 +559,7 @@ def build_work():
       <section class="page-head">
         <div class="wrap">
           <p class="kicker">Work</p>
-          <h1 class="page-title">Nineteen projects, and how they were built</h1>
+          <h1 class="page-title">{N_WORD} projects, and how they were built</h1>
           <p class="page-lede">Every project here shipped something real: an app on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
         </div>
       </section>
@@ -566,7 +575,7 @@ def build_work():
                 <button type="button" class="workspace-clear" id="workClear" aria-label="Clear search" hidden>×</button>
               </div>
               <div class="workspace-tools">
-                <span class="workspace-count" id="workCount" aria-live="polite">19 projects</span>
+                <span class="workspace-count" id="workCount" aria-live="polite">{N_PROJ} projects</span>
                 <label class="workspace-sort">
                   <span>Sort</span>
                   <select id="workSort" aria-label="Sort projects">
@@ -605,7 +614,7 @@ def build_work():
         </div>
       </section>"""
     return page('work.html', 'Work — Michael Chun Kin Wu, Software Engineer',
-                'Nineteen shipped projects across native iOS, web, backend services, AI automation, real-time 3D, finance tooling and sports coaching. Filterable and searchable.',
+                f'{N_WORD} shipped projects across native iOS, web, backend services, AI automation, real-time 3D, finance tooling and sports coaching. Filterable and searchable.',
                 body)
 
 # ================================================================ ABOUT
@@ -918,14 +927,14 @@ for fn, content in OUT.items():
 print('\n--- checks ---')
 for fn, c in OUT.items():
     print(f'{fn:14} main={c.count(chr(60) + "main id=" + chr(34) + "main" + chr(34) + chr(62))}  skip={"skip-link" in c}')
-assert len(re.findall(r'<article [^>]*class="card', OUT['work.html'])) == 19
+assert len(re.findall(r'<article [^>]*class="card', OUT['work.html'])) == N_PROJ
 assert len(re.findall(r'<article [^>]*class="card', OUT['index.html'])) == 3
 titles = [re.sub(r'<[^>]+>', '', re.search(r'<h3>(.*?)</h3>', a, re.S).group(1)).strip() for a in CARDS]
 for t in titles:
     assert any(t in c for c in OUT.values()), f'lost title {t}'
 print(f'all {len(titles)} card titles present across pages: OK')
 
-# The 19 cards are still authored in HTML (they carry images and OSS
+# The catalogue cards are still authored in HTML (they carry images and OSS
 # attribution that the JSON catalogue does not), so nothing in the build
 # would otherwise notice if one drifted from projects.json. Compare every
 # field the catalogue claims to own.

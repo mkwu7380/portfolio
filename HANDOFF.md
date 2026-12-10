@@ -30,7 +30,7 @@ The individual steps, if you need just one:
 
 | Command | Does |
 |---|---|
-| `python3 tools/site/scan_chronology.py` | Walks the 19 project roots on disk and Git, writes `assets/js/data/chronology-evidence.json` |
+| `python3 tools/site/scan_chronology.py` | Walks each catalogue project's roots on disk and Git, writes `assets/js/data/chronology-evidence.json` |
 | `python3 tools/site/build_branch_tree.py` | Joins the CV + evidence + project catalogue into `assets/js/data/branch-tree.json` |
 | `python3 tools/site/check_drift.py` | Regenerates the four pages into a temp dir and diffs them against the committed files |
 | `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html` in place |
@@ -54,7 +54,7 @@ tools/site/
     master_cv.md           # frozen copy of the authoritative CV
     proof_points.md        # frozen copy of the project facts file
 assets/js/data/
-  projects.json            # the 19-project catalogue (source of truth)
+  projects.json            # the project catalogue (source of truth)
   projects.js              # hand-maintained ES module (see §6, item 3)
   chronology-evidence.json # generated: dates + basis + origin per project
   branch-tree.json         # generated: CV spine -> projects, with evidence
@@ -99,11 +99,11 @@ Octopus Cards 2024-09 → three CV personal projects (2026 - Present) →
 *Own work since leaving Octopus Cards Limited*.
 
 **Current split:** 3 `cv-named`, 6 `date-overlap`, 10 `after-employment`.
-All 19 nodes carry a verified date; 0 undated.
+All 18 nodes carry a verified date; 0 undated.
 
 **Where the rendering work starts.** `assets/js/globe-scene.js` already exposes
 `onTurn()` / `onSettled()` / `tweenTo()`. `assets/js/own-projects.js` drives the
-19-node outer-ring dial, the readout, the crossfade, the deep link
+18-node outer-ring dial, the readout, the crossfade, the deep link
 (`work.html#p-XX`), keyboard stepping and the no-WebGL fallback. The dial is
 the interim implementation — the branch tree replaces it, and the dial state
 should become the branch state rather than being thrown away.
@@ -135,21 +135,19 @@ should become the branch state rather than being thrown away.
 
 ## 5. Facts already established (do not re-audit)
 
-- **19 projects**, all with a lede, 3 bullets and a stack.
+- **18 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, 3 bullets and a stack.
 - **CV:** 4 professional roles (Octopus/Appnovation, Hang Seng/GreenTomato,
   GreenTomato iOS, Movie6), 2 degrees, 3 personal projects, 3+ years (not 5).
 - **EveryCompanyClaw**'s real source is `~/project/hermes/projects/company/site`
   (git, 4 commits, 2026-11-09). `~/project/openclaw/personal` is only a
   job-hunter backup mirror — do not use it.
 - **Mesh Avatar** lives at `~/project/mesh-avatar-studio`.
-- **Frienture** is canonically two repos: `frienture` (web front end, intact,
-  11 commits 2021-06-02 → 06-19, origin `wuchunkin/frienture`) and
-  `frienture_ios` (iOS client). The iOS `.git` has lost `HEAD`, `config` and the
-  older objects; `scan_chronology.py` reads its 4 surviving commits
-  (2023-10-03 → 12-18) from a temp copy and records them as `partial`. The
-  date comes from the intact web repo only. `frienture/frienture_ios` and
-  `frienture/StudioProjects` do not exist. Repair of the iOS repo is MK's call
-  (its GitHub remote, if any, is not recorded locally).
+- **Frienture was removed** from the portfolio (MK, 2026-12-10). It is out of
+  `projects.json`, the page source and the scanner's ROOTMAP. Ids are permanent,
+  so `p-04` is retired, not reused. Cards show `data-num` (catalogue position),
+  so there is no gap in the visible numbering. `~/project/frienture_ios/.git` is
+  damaged: its pack has no `.idx`, and HEAD/config are missing. It was left
+  untouched.
 - The four pages are generated; `check_drift.py` was green before this commit.
   The stale copy lines in the builder (3 on Home, 1 on Contact) have been fixed.
 
@@ -188,10 +186,10 @@ should become the branch state rather than being thrown away.
 - Accessible and progressive: keyboard navigation, visible focus, reduced
   motion, a working no-WebGL path, direct-load support, browser Back/Forward,
   mobile behaviour, cross-page focus management.
-- Without WebGL the home page still lists all 19 projects.
+- Without WebGL the home page still lists every project.
 - The CV PDF stays a 3-page A4 PDF.
 - Social metadata uses the absolute GitHub Pages URL, plus a per-page canonical.
-- Keep all 19 projects, the full CV facts, the real media and the accurate
+- Keep every catalogue project, the full CV facts, the real media and the accurate
   OSS/fork attribution.
 
 ---

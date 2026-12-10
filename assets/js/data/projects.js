@@ -86,32 +86,6 @@ export const PROJECTS = [
     ]
   },
   {
-    "i": "04",
-    "t": "Frienture — Activity Booking Platform",
-    "tag": "iOS · Swift · AWS AppSync",
-    "p": [
-      "ios",
-      "web"
-    ],
-    "l": "A multi-platform activity and experience-booking product I built and shipped as a solo founder — native iOS app plus the web front end behind it.",
-    "b": [
-      "Native iOS client in Swift/UIKit with a reusable component layer: styled inputs, CTAs, category tags, search and annotated map views.",
-      "AWS AppSync GraphQL backend with Amplify-generated models and auth hooks, so iOS and web read and write through one typed schema.",
-      "Web front end serving the same catalogue — discovery, booking and location search."
-    ],
-    "g": [
-      "Swift",
-      "UIKit",
-      "AppSync",
-      "GraphQL",
-      "Bootstrap"
-    ],
-    "c": [
-      "mobile",
-      "web"
-    ]
-  },
-  {
     "i": "05",
     "t": "Generative Image & Video Pipeline",
     "tag": "Python · Self-hosted GPU",
