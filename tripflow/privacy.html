@@ -34,10 +34,12 @@
     <thead><tr><th>資料</th><th>來源</th><th>用途</th><th>會唔會離開裝置</th></tr></thead>
     <tbody>
       <tr><td>行程、景點、備註、開支</td><td>你喺 App 入面輸入</td><td>顯示行程、預算、Widget 同 Live Activity</td><td>唔會。只儲存喺你部機。</td></tr>
-      <tr><td>精確位置</td><td>裝置定位，只喺你打開地圖、搵附近景點／餐廳，或者主動回報人流嗰陣使用</td><td>附近搜尋、路線、人流回報</td><td>會。座標會傳去 TripFlow 伺服器做搜尋；唔會背景追蹤。</td></tr>
-      <tr><td>人流回報</td><td>你主動撳「少／中／多」</td><td>校準人流模型</td><td>會。匿名，詳情見下。</td></tr>
-      <tr><td>天氣預報</td><td>MET Norway</td><td>顯示每日天氣</td><td>會。只傳座標同日期。</td></tr>
+      <tr><td>裝置位置</td><td>iOS 定位服務，只喺你打開地圖嗰陣詢問</td><td>喺地圖上顯示你嘅位置（藍點）</td><td>唔會由 TripFlow 讀取或者上傳。藍點係 Apple 地圖自己畫嘅。</td></tr>
+      <tr><td>行程地點座標</td><td>你行程入面嘅景點</td><td>「AI 補齊」搵附近景點、營業時間同人流</td><td>會。只傳當日行程中心點嘅經緯度同日期，唔會傳景點名稱、備註或者開支。</td></tr>
+      <tr><td>人流回報</td><td>你主動撳「少／中／多」</td><td>校準人流模型</td><td>會。傳景點座標、人流等級同匿名編號雜湊值，詳情見下。</td></tr>
+      <tr><td>天氣預報</td><td>MET Norway</td><td>顯示每日天氣</td><td>會。只傳行程地點嘅座標同日期。</td></tr>
       <tr><td>景點相片</td><td>Wikipedia</td><td>顯示景點相片</td><td>會。只傳景點名稱同座標。</td></tr>
+      <tr><td>探索分頁</td><td>App 內置示範資料</td><td>示範景點卡片</td><td>唔會。呢個版本未接駁景點資料庫，卡片係內置示範數據（畫面標示「示範數據 — 未設定 Foursquare API key」）。</td></tr>
       <tr><td>購票連結</td><td>Klook、KKday、Trip.com、GetYourGuide</td><td>帶你去買飛</td><td>你撳連結離開 App 之後，由第三方網站處理，該網站嘅私隱政策適用。</td></tr>
     </tbody>
   </table>
@@ -49,7 +51,7 @@
     <li><strong>匿名編號</strong>：App 第一次回報時隨機產生、只喺呢次安裝有效嘅 UUID，唔係廣告識別碼（IDFA），
       亦唔係裝置識別碼（IDFV），唔可以用嚟識別你本人。伺服器只儲存佢嘅 SHA-256 雜湊值，
       用途只有一個：防止同一個地點重複回報。</li>
-    <li><strong>附近搜尋</strong>：座標只係用嚟查資料庫，唔會寫入資料庫。</li>
+    <li><strong>附近搜尋（AI 補齊）</strong>：當日行程中心點嘅座標同日期只係用嚟查資料庫，唔會寫入資料庫。</li>
     <li><strong>行程、景點、備註、開支</strong>：從來唔會上傳。</li>
   </ul>
 
@@ -71,8 +73,7 @@
 
   <h2>你可以點做</h2>
   <ul>
-    <li><strong>唔想俾位置</strong>：設定 → 私隱與安全性 → 定位服務 → TripFlow → 揀「永不」。功能會受限，
-      但行程、預算同手動加景點照樣用得。</li>
+    <li><strong>唔想俾位置</strong>：設定 → 私隱與安全性 → 定位服務 → TripFlow → 揀「永不」。只會唔再喺地圖上顯示你嘅位置，其他功能照樣用得。</li>
     <li><strong>唔想回報人流</strong>：唔撳「少／中／多」就得，唔會有任何資料傳出。</li>
     <li><strong>備份</strong>：設定 → 匯出備份會產生一個 JSON 檔案，由你決定存去邊或者分享俾邊個。</li>
     <li><strong>刪除所有資料</strong>：刪除 App 就會連同行程同開支一齊刪除。</li>
@@ -89,9 +90,12 @@
     <h2>English summary</h2>
     <p>TripFlow has no accounts, no advertising and no tracking. Trips, stops, notes and expenses are
     stored on your device only and are never uploaded.</p>
-    <p>Precise location is requested only while you use the map, search nearby places or submit a crowd
-    report; it is never collected in the background. Coordinates are sent to the TripFlow backend
-    (Supabase) for nearby-place search, to MET Norway for weather and to Wikipedia for place photos.</p>
+    <p>TripFlow never reads device GPS. When you open a map, iOS asks for location permission and Apple
+    Maps draws the blue dot; those coordinates are handled by Apple Maps and are not received or uploaded
+    by TripFlow. What TripFlow sends to its backend is a place coordinate: the centre of the day you tap
+    "AI 補齊" on (with the date, to fetch nearby sights with opening hours and crowd data), and the place
+    you submit a crowd report for. Place coordinates also go to MET Norway for weather and to Wikipedia
+    for place photos. The Explore tab in this version uses bundled demo data and makes no network request.</p>
     <p>A crowd report stores the place id, the local weekday and hour, the crowd level and a SHA-256 hash
     of a random per-install UUID used only to stop duplicate reports. Raw coordinates are not stored, and
     the identifier is neither IDFA nor IDFV.</p>
