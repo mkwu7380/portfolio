@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripFlow — 私隱政策</title>
+<meta name="description" content="TripFlow 點樣處理位置、行程同人流回報資料：行程只儲存喺裝置、冇帳戶、冇廣告、唔會追蹤你。">
+<link rel="canonical" href="https://mkwu7380.github.io/portfolio/tripflow/privacy.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Michael Chun Kin Wu</a>
+    <nav class="site">
+      <a href="support.html">支援</a>
+      <a href="privacy.html">私隱政策</a>
+    </nav>
+  </header>
+
+  <h1>TripFlow 私隱政策</h1>
+  <p class="meta">生效日期：2026 年 12 月 18 日 · 適用於 TripFlow iOS app</p>
+
+  <p class="lede">TripFlow 冇帳戶、冇廣告、唔會追蹤你。行程同開支只儲存喺你部機。</p>
+
+  <p>呢份政策講 TripFlow 會接觸咩資料、資料會去邊，同你可以點做。內容係照 App 實際行為寫嘅：
+  App 冇帳戶系統、冇第三方分析或者廣告 SDK、冇跨 app 追蹤。</p>
+
+  <h2>TripFlow 會接觸咩資料</h2>
+  <table>
+    <thead><tr><th>資料</th><th>來源</th><th>用途</th><th>會唔會離開裝置</th></tr></thead>
+    <tbody>
+      <tr><td>行程、景點、備註、開支</td><td>你喺 App 入面輸入</td><td>顯示行程、預算、Widget 同 Live Activity</td><td>唔會。只儲存喺你部機。</td></tr>
+      <tr><td>精確位置</td><td>裝置定位，只喺你打開地圖、搵附近景點／餐廳，或者主動回報人流嗰陣使用</td><td>附近搜尋、路線、人流回報</td><td>會。座標會傳去 TripFlow 伺服器做搜尋；唔會背景追蹤。</td></tr>
+      <tr><td>人流回報</td><td>你主動撳「少／中／多」</td><td>校準人流模型</td><td>會。匿名，詳情見下。</td></tr>
+      <tr><td>天氣預報</td><td>MET Norway</td><td>顯示每日天氣</td><td>會。只傳座標同日期。</td></tr>
+      <tr><td>景點相片</td><td>Wikipedia</td><td>顯示景點相片</td><td>會。只傳景點名稱同座標。</td></tr>
+      <tr><td>購票連結</td><td>Klook、KKday、Trip.com、GetYourGuide</td><td>帶你去買飛</td><td>你撳連結離開 App 之後，由第三方網站處理，該網站嘅私隱政策適用。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>伺服器會儲存咩</h2>
+  <ul>
+    <li><strong>人流回報</strong>：地點 ID、當地星期同鐘數、人流等級（少／中／多），同一個匿名編號嘅雜湊值。
+      原始座標唔會儲存。</li>
+    <li><strong>匿名編號</strong>：App 第一次回報時隨機產生、只喺呢次安裝有效嘅 UUID，唔係廣告識別碼（IDFA），
+      亦唔係裝置識別碼（IDFV），唔可以用嚟識別你本人。伺服器只儲存佢嘅 SHA-256 雜湊值，
+      用途只有一個：防止同一個地點重複回報。</li>
+    <li><strong>附近搜尋</strong>：座標只係用嚟查資料庫，唔會寫入資料庫。</li>
+    <li><strong>行程、景點、備註、開支</strong>：從來唔會上傳。</li>
+  </ul>
+
+  <h2>第三方服務</h2>
+  <ul>
+    <li><strong>Apple MapKit</strong>：地圖、地點搜尋、路線時間。</li>
+    <li><strong>TripFlow 伺服器（Supabase）</strong>：景點資料、營業時間、人流模型、人流回報。</li>
+    <li><strong>MET Norway</strong>：天氣預報。</li>
+    <li><strong>Wikipedia</strong>：景點相片。</li>
+  </ul>
+
+  <h2>聯盟連結</h2>
+  <p>購票連結（Klook、KKday、Trip.com、GetYourGuide）之中，部分會帶聯盟參數。如果你經呢啲連結買飛，
+  我可能會收到佣金，唔會令你多付費用。TripFlow 唔會知道你買咗咩。</p>
+
+  <h2>冇廣告、冇追蹤</h2>
+  <p>App 冇廣告 SDK、冇分析 SDK、冇跨 app 追蹤，亦唔會將你嘅資料賣俾或者分享俾資料中介。
+  App 嘅私隱清單（Privacy Manifest）亦寫明唔會追蹤。</p>
+
+  <h2>你可以點做</h2>
+  <ul>
+    <li><strong>唔想俾位置</strong>：設定 → 私隱與安全性 → 定位服務 → TripFlow → 揀「永不」。功能會受限，
+      但行程、預算同手動加景點照樣用得。</li>
+    <li><strong>唔想回報人流</strong>：唔撳「少／中／多」就得，唔會有任何資料傳出。</li>
+    <li><strong>備份</strong>：設定 → 匯出備份會產生一個 JSON 檔案，由你決定存去邊或者分享俾邊個。</li>
+    <li><strong>刪除所有資料</strong>：刪除 App 就會連同行程同開支一齊刪除。</li>
+  </ul>
+
+  <h2>兒童</h2>
+  <p>TripFlow 唔係為 13 歲以下兒童設計，我哋亦唔會明知而收集兒童資料。</p>
+
+  <h2>變更同聯絡</h2>
+  <p>如果政策有重大變更，更新版本會隨 App 更新一齊推出，頁頂嘅生效日期亦會改。有問題請 email
+  <a href="mailto:wuchunkin123@gmail.com">wuchunkin123@gmail.com</a>。</p>
+
+  <section class="en" lang="en">
+    <h2>English summary</h2>
+    <p>TripFlow has no accounts, no advertising and no tracking. Trips, stops, notes and expenses are
+    stored on your device only and are never uploaded.</p>
+    <p>Precise location is requested only while you use the map, search nearby places or submit a crowd
+    report; it is never collected in the background. Coordinates are sent to the TripFlow backend
+    (Supabase) for nearby-place search, to MET Norway for weather and to Wikipedia for place photos.</p>
+    <p>A crowd report stores the place id, the local weekday and hour, the crowd level and a SHA-256 hash
+    of a random per-install UUID used only to stop duplicate reports. Raw coordinates are not stored, and
+    the identifier is neither IDFA nor IDFV.</p>
+    <p>Some ticket links to Klook, KKday, Trip.com and GetYourGuide carry affiliate parameters; TripFlow
+    never sees what you buy. Questions:
+    <a href="mailto:wuchunkin123@gmail.com">wuchunkin123@gmail.com</a>.</p>
+  </section>
+
+  <footer class="colophon">
+    <p>TripFlow · <a href="support.html">支援</a> · <a href="privacy.html">私隱政策</a></p>
+  </footer>
+</div>
+</body>
+</html>
