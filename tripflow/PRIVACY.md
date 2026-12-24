@@ -1,6 +1,6 @@
 # TripFlow 私隱政策
 
-生效日期：2026 年 12 月 24 日 · 適用於 TripFlow iOS app 1.2 或以上版本
+生效日期：2026 年 12 月 25 日 · 適用於 TripFlow iOS app 1.2 或以上版本
 
 TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。
 
@@ -24,6 +24,10 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 - **已同步嘅行程**：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。
 - **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
 - **伺服器記錄**：伺服器供應商 Supabase 可能會短暫保留連線記錄，入面可能有 IP 地址、搜尋字眼同查詢座標。我哋只會用嚟維持服務同查錯。
+
+## 由電郵匯入門票（可以唔用）
+
+如果你自己選擇連接電郵，部 iPhone 會直接用 IMAP 連去你嘅郵件供應商，只讀取、唔會改動或者寄出郵件，用嚟搵機票、酒店同門票。應用程式密碼存喺部機嘅鑰匙圈。郵件同搵到嘅門票只留喺部機，唔會傳去我哋嘅伺服器。
 
 ## 同朋友共用行程
 
@@ -68,5 +72,7 @@ TripFlow never reads device GPS. Explore sends a city’s coordinates or your se
 A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. It is not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
 
 You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.
+
+Email import is optional. If you connect a mailbox, your iPhone connects straight to your mail provider over IMAP, read-only, to find bookings. The app password is kept in the iOS Keychain. Mail and imported tickets stay on your device and never reach our server.
 
 Some ticket links carry affiliate parameters; TripFlow never sees what you buy. Questions: [wuchunkin123@gmail.com](mailto:wuchunkin123@gmail.com).
