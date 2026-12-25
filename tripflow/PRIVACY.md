@@ -1,6 +1,6 @@
 # TripFlow 私隱政策
 
-生效日期：2026 年 12 月 25 日 · 適用於 TripFlow iOS app 1.2 或以上版本
+生效日期：2026 年 12 月 26 日 · 適用於 TripFlow iOS app 1.2 或以上版本
 
 TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。
 
@@ -10,7 +10,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 |---|---|---|
 | 電郵地址同帳戶編號 | 你用 Apple 登入嗰陣。你可以揀 Apple 嘅「隱藏我的電郵」。 | 登入同認得你嘅帳戶 |
 | 行程名、日期、景點、時間同備註 | 登入之後自動同步。冇登入就唔會同步。 | 換機、同朋友一齊編輯 |
-| 開支 | 唔會上傳 | 喺你部機計預算 |
+| 旅伴名、有付款人嘅開支同找數記錄 | 有旅伴嘅行程，用 Apple 登入之後。其他開支唔會上傳。 | 計預算、同旅伴夾錢 |
 | 裝置位置 | TripFlow 唔會讀取或者上傳。地圖上嘅藍點係 Apple 地圖畫嘅。 | 喺地圖顯示你喺邊 |
 | 探索嘅城市座標或者搜尋字眼 | 你用「探索」嗰陣 | 搵景點、餐廳同酒店 |
 | 當日行程中心點嘅座標同日期 | 你撳「AI 補齊」嗰陣 | 搵附近景點、營業時間同人流 |
@@ -22,6 +22,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 
 - **帳戶**：電郵地址、帳戶編號同 Apple 登入編號。我哋唔會問 Apple 攞你個名。
 - **已同步嘅行程**：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。
+- **夾錢資料**：有旅伴嘅行程入面嘅旅伴名、有付款人嘅開支同找數記錄。
 - **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
 - **伺服器記錄**：伺服器供應商 Supabase 可能會短暫保留連線記錄，入面可能有 IP 地址、搜尋字眼同查詢座標。我哋只會用嚟維持服務同查錯。
 
@@ -32,6 +33,10 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 ## 同朋友共用行程
 
 有邀請碼嘅人登入之後就可以加入行程，睇到同改到入面嘅景點、時間同備註。邀請碼最多 14 日有效。唔想朋友見到嘅嘢，唔好寫喺共用行程嘅備註。
+
+## 同旅伴夾錢
+
+有旅伴嘅行程，用 Apple 登入之後，旅伴名、揀咗邊個畀嘅開支（金額、貨幣、類別、備註、邊個有份）同找數記錄會上傳去我哋嘅伺服器（Supabase，新加坡），行程入面嘅每個人都睇到同改到。其他開支只留喺你部機。刪除帳戶時，你可以揀將共享行程嘅呢啲資料留低（唔再同你帳戶有關）或者刪除。匯率由 Frankfurter 提供，只會發出貨幣代號，唔會傳送開支。
 
 ## 刪除資料
 
@@ -66,7 +71,7 @@ TripFlow 唔係為 13 歲以下兒童設計，我哋亦唔會明知而收集兒�
 
 TripFlow has no advertising and no tracking. You can use it without an account, and your trips then stay on your device.
 
-If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Expenses are never uploaded. Anyone who signs in and joins with your invite code can see and edit that trip.
+If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Anyone who signs in and joins with your invite code can see and edit that trip. For trips with companions, once you sign in with Apple, companion names, expenses that have a payer (amount, currency, category, note, who shares it) and settle-up records are uploaded to our server (Supabase, Singapore). Everyone in the trip can see and change them. Other expenses stay on your phone. When you delete your account, you choose whether this data in shared trips stays, no longer linked to your account, or is deleted. Exchange rates come from Frankfurter, which receives only currency codes, never your expenses.
 
 TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
 
