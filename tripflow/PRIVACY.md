@@ -1,0 +1,78 @@
+# TripFlow 私隱政策
+
+生效日期：2026 年 12 月 25 日 · 適用於 TripFlow iOS app 1.2 或以上版本
+
+TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。
+
+## TripFlow 會接觸咩資料
+
+| 資料 | 幾時會離開你部機 | 用途 |
+|---|---|---|
+| 電郵地址同帳戶編號 | 你用 Apple 登入嗰陣。你可以揀 Apple 嘅「隱藏我的電郵」。 | 登入同認得你嘅帳戶 |
+| 行程名、日期、景點、時間同備註 | 登入之後自動同步。冇登入就唔會同步。 | 換機、同朋友一齊編輯 |
+| 開支 | 唔會上傳 | 喺你部機計預算 |
+| 裝置位置 | TripFlow 唔會讀取或者上傳。地圖上嘅藍點係 Apple 地圖畫嘅。 | 喺地圖顯示你喺邊 |
+| 探索嘅城市座標或者搜尋字眼 | 你用「探索」嗰陣 | 搵景點、餐廳同酒店 |
+| 當日行程中心點嘅座標同日期 | 你撳「AI 補齊」嗰陣 | 搵附近景點、營業時間同人流 |
+| 人流回報 | 你撳「少／中／多」嗰陣 | 校準人流估計 |
+| 行程地點嘅座標 | 顯示天氣嗰陣，傳去 MET Norway | 天氣預報 |
+| 景點名稱同座標 | 搵景點相片嗰陣，傳去 Wikipedia 同 Wikimedia | 景點相片 |
+
+## 伺服器會儲存咩
+
+- **帳戶**：電郵地址、帳戶編號同 Apple 登入編號。我哋唔會問 Apple 攞你個名。
+- **已同步嘅行程**：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。
+- **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
+- **伺服器記錄**：伺服器供應商 Supabase 可能會短暫保留連線記錄，入面可能有 IP 地址、搜尋字眼同查詢座標。我哋只會用嚟維持服務同查錯。
+
+## 由電郵匯入門票（可以唔用）
+
+如果你自己選擇連接電郵，部 iPhone 會直接用 IMAP 連去你嘅郵件供應商，只讀取、唔會改動或者寄出郵件，用嚟搵機票、酒店同門票。應用程式密碼存喺部機嘅鑰匙圈。郵件同搵到嘅門票只留喺部機，唔會傳去我哋嘅伺服器。
+
+## 同朋友共用行程
+
+有邀請碼嘅人登入之後就可以加入行程，睇到同改到入面嘅景點、時間同備註。邀請碼最多 14 日有效。唔想朋友見到嘅嘢，唔好寫喺共用行程嘅備註。
+
+## 刪除資料
+
+- **刪除帳戶**：設定 → 刪除帳戶。帳戶、登入資料同只有你一個人用嘅行程會喺伺服器刪除。
+- **共用行程**：刪除帳戶嗰陣由你揀。可以留俾朋友繼續用，你加過嘅景點會留低，但唔會再連去你嘅帳戶。亦可以一齊刪除，朋友嗰邊都會消失。
+- **人流回報**：因為冇連去帳戶，刪除帳戶唔會刪走已經交咗嘅回報。
+- **你部機嘅資料**：刪除帳戶唔會刪走部機入面嘅行程同開支。刪除 App 會刪走部機嘅資料，但唔會刪除已同步嘅行程，要先刪除帳戶。
+- **匯出備份**：設定 → 匯出備份會產生一個 JSON 檔案，由你決定存去邊。
+
+## 第三方服務
+
+- **Apple**：登入、地圖、地點搜尋、路線同 Trip Pass 付款。TripFlow 唔會收到你嘅付款資料。
+- **Supabase**：帳戶、同步同景點資料嘅伺服器。
+- **MET Norway**：天氣預報。
+- **Wikipedia 同 Wikimedia**：景點相片。
+- **Klook、KKday、Trip.com、GetYourGuide**：你撳購票連結之後，由嗰個網站嘅私隱政策規管。部分連結有聯盟參數，你買飛我哋可能有佣金，但唔會知道你買咗咩。
+
+## 冇廣告、冇追蹤
+
+App 冇廣告或者分析 SDK，唔會跨 app 追蹤你，亦唔會將你嘅資料賣俾或者分享俾資料中介。
+
+## 兒童
+
+TripFlow 唔係為 13 歲以下兒童設計，我哋亦唔會明知而收集兒童資料。
+
+## 變更同聯絡
+
+政策有重大變更時，頁頂嘅生效日期會更新。有問題請電郵 [wuchunkin123@gmail.com](mailto:wuchunkin123@gmail.com)。
+
+## English summary
+
+TripFlow has no advertising and no tracking. You can use it without an account, and your trips then stay on your device.
+
+If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Expenses are never uploaded. Anyone who signs in and joins with your invite code can see and edit that trip.
+
+TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
+
+A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. It is not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
+
+You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.
+
+Email import is optional. If you connect a mailbox, your iPhone connects straight to your mail provider over IMAP, read-only, to find bookings. The app password is kept in the iOS Keychain. Mail and imported tickets stay on your device and never reach our server.
+
+Some ticket links carry affiliate parameters; TripFlow never sees what you buy. Questions: [wuchunkin123@gmail.com](mailto:wuchunkin123@gmail.com).
