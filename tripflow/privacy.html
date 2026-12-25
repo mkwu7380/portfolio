@@ -69,6 +69,7 @@
   <ul>
     <li><strong>Apple</strong>：登入、地圖、地點搜尋、路線同 Trip Pass 付款。TripFlow 唔會收到你嘅付款資料。</li>
     <li><strong>Supabase</strong>：帳戶、同步同景點資料嘅伺服器。</li>
+    <li><strong>Frankfurter</strong>（api.frankfurter.dev）：夾錢同開支換算匯率。只會傳貨幣代號，唔會傳金額。</li>
     <li><strong>MET Norway</strong>：天氣預報。</li>
     <li><strong>Wikipedia 同 Wikimedia</strong>：景點相片。</li>
     <li><strong>Klook、KKday、Trip.com、GetYourGuide</strong>：你撳購票連結之後，由嗰個網站嘅私隱政策規管。部分連結有聯盟參數，你買飛我哋可能有佣金，但唔會知道你買咗咩。</li>
@@ -90,6 +91,7 @@
     <p>TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.</p>
     <p>A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. It is not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.</p>
     <p>You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.</p>
+    <p>Currency conversion for expenses uses Frankfurter (api.frankfurter.dev); only currency codes are sent, never amounts.</p>
     <p>Some ticket links carry affiliate parameters; TripFlow never sees what you buy. Questions: <a href="mailto:wuchunkin123@gmail.com">wuchunkin123@gmail.com</a>.</p>
     <p>Email import is optional. If you connect a mailbox, your iPhone connects straight to your mail provider over IMAP, read-only, to find bookings. The app password is kept in the iOS Keychain. Mail and imported tickets stay on your device and never reach our server.</p>
   </section>

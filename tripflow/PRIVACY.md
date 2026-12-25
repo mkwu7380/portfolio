@@ -46,6 +46,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 - **Apple**：登入、地圖、地點搜尋、路線同 Trip Pass 付款。TripFlow 唔會收到你嘅付款資料。
 - **Supabase**：帳戶、同步同景點資料嘅伺服器。
 - **MET Norway**：天氣預報。
+- **Frankfurter**（api.frankfurter.dev）：夾錢同開支換算匯率。只會傳貨幣代號，唔會傳金額。
 - **Wikipedia 同 Wikimedia**：景點相片。
 - **Klook、KKday、Trip.com、GetYourGuide**：你撳購票連結之後，由嗰個網站嘅私隱政策規管。部分連結有聯盟參數，你買飛我哋可能有佣金，但唔會知道你買咗咩。
 
@@ -74,5 +75,7 @@ A crowd report stores the place, the local weekday and hour, the crowd level and
 You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.
 
 Email import is optional. If you connect a mailbox, your iPhone connects straight to your mail provider over IMAP, read-only, to find bookings. The app password is kept in the iOS Keychain. Mail and imported tickets stay on your device and never reach our server.
+
+Currency conversion for expenses uses Frankfurter (api.frankfurter.dev); only currency codes are sent, never amounts.
 
 Some ticket links carry affiliate parameters; TripFlow never sees what you buy. Questions: [wuchunkin123@gmail.com](mailto:wuchunkin123@gmail.com).
