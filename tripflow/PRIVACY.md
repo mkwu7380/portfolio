@@ -15,6 +15,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 | 探索嘅城市座標或者搜尋字眼 | 你用「探索」嗰陣 | 搵景點、餐廳同酒店 |
 | 當日行程中心點嘅座標同日期 | 你撳「AI 補齊」嗰陣 | 搵附近景點、營業時間同人流 |
 | 人流回報 | 你撳「少／中／多」嗰陣 | 校準人流估計 |
+| 地點回報（「執咗」／「時間唔啱」） | 你撳嗰兩個掣嗰陣 | 更正景點資料 |
 | 行程地點嘅座標 | 顯示天氣嗰陣，傳去 MET Norway | 天氣預報 |
 | 景點名稱同座標 | 搵景點相片嗰陣，傳去 Wikipedia 同 Wikimedia | 景點相片 |
 
@@ -24,6 +25,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 - **已同步嘅行程**：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。
 - **夾錢資料**：有旅伴嘅行程入面嘅旅伴名、有付款人嘅開支同找數記錄。
 - **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
+- **地點回報（「執咗」／「時間唔啱」）**：撳咗先會傳送嗰個地點（名同座標，有代號就連埋代號）同一個隨機裝置編號。伺服器只保存地點、回報類別、編號嘅雜湊值同時間，只用嚟避免重複計算，唔會連去你嘅帳戶。
 - **伺服器記錄**：伺服器供應商 Supabase 可能會短暫保留連線記錄，入面可能有 IP 地址、搜尋字眼同查詢座標。我哋只會用嚟維持服務同查錯。
 
 ## 由電郵匯入門票（可以唔用）
@@ -46,7 +48,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 
 - **刪除帳戶**：設定 → 刪除帳戶。帳戶、登入資料同只有你一個人用嘅行程會喺伺服器刪除。
 - **共用行程**：刪除帳戶嗰陣由你揀。可以留俾朋友繼續用，你加過嘅景點會留低，但唔會再連去你嘅帳戶。亦可以一齊刪除，朋友嗰邊都會消失。
-- **人流回報**：因為冇連去帳戶，刪除帳戶唔會刪走已經交咗嘅回報。
+- **人流回報同地點回報**：因為冇連去帳戶，刪除帳戶唔會刪走已經交咗嘅回報。
 - **你部機嘅資料**：刪除帳戶唔會刪走部機入面嘅行程同開支。刪除 App 會刪走部機嘅資料，但唔會刪除已同步嘅行程，要先刪除帳戶。
 - **匯出備份**：設定 → 匯出備份會產生一個 JSON 檔案，由你決定存去邊。
 
@@ -79,7 +81,7 @@ If you sign in with Apple, we store your email address (which can be an Apple pr
 
 TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
 
-A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. It is not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
+A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. If you tap “closed” or “wrong hours” on a place, the app sends that place (name, coordinates and ID if it has one) and the random per-install ID; our server keeps only the place, the kind of report, a hash of that ID and the time. These reports are not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
 
 You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.
 
