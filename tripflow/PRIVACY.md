@@ -1,6 +1,6 @@
 # TripFlow 私隱政策
 
-生效日期：2026 年 12 月 27 日 · 適用於 TripFlow iOS app 1.2 或以上版本
+生效日期：2026 年 12 月 28 日 · 適用於 TripFlow iOS app 1.2 或以上版本
 
 TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。
 
@@ -25,7 +25,8 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 - **已同步嘅行程**：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。
 - **夾錢資料**：有旅伴嘅行程入面嘅旅伴名、有付款人嘅開支同找數記錄。
 - **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
-- **地點回報（「執咗」／「時間唔啱」）**：撳咗先會傳送嗰個地點（名同座標，有代號就連埋代號）同一個隨機裝置編號。伺服器只保存地點、回報類別、編號嘅雜湊值同時間，只用嚟避免重複計算，唔會連去你嘅帳戶。
+- **地點回報（「執咗」／「時間唔啱」）**：撳咗先會傳送嗰個地點（名同座標，有代號就連埋代號）同一個隨機裝置編號。伺服器會保存地點、回報類別、編號嘅雜湊值同時間，只用嚟避免重複計算，唔會連去你嘅帳戶。
+- **網絡地址雜湊**：傳送人流或者地點回報時，伺服器會儲存你網絡地址嘅不可還原雜湊（用一條秘密密碼匙整），只用嚟分辨唔同嘅回報者同防止重複回報，唔會將地址本身同回報一齊儲存。
 - **伺服器記錄**：伺服器供應商 Supabase 可能會短暫保留連線記錄，入面可能有 IP 地址、搜尋字眼同查詢座標。我哋只會用嚟維持服務同查錯。
 
 ## 由電郵匯入門票（可以唔用）
@@ -81,7 +82,7 @@ If you sign in with Apple, we store your email address (which can be an Apple pr
 
 TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
 
-A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. If you tap “closed” or “wrong hours” on a place, the app sends that place (name, coordinates and ID if it has one) and the random per-install ID; our server keeps only the place, the kind of report, a hash of that ID and the time. These reports are not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
+A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. If you tap “closed” or “wrong hours” on a place, the app sends that place (name, coordinates and ID if it has one) and the random per-install ID; our server keeps the place, the kind of report, a hash of that ID and the time. When you send a report, the server keeps a one-way hash of your network address, made with a secret key, only to tell reporters apart and stop repeats. The address itself is not stored with the report. These reports are not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
 
 You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.
 
