@@ -576,7 +576,7 @@ def build_work():
         <div class="wrap">
           <p class="kicker">Work</p>
           <h1 class="page-title">{N_WORD} projects, and how they were built</h1>
-          <p class="page-lede">Every project here shipped something real: apps on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
+          <p class="page-lede">Two apps on the App Store, the automation I run for myself, and the web and 3D work around them. Filter by category or search by stack.</p>
         </div>
       </section>
 
@@ -630,7 +630,7 @@ def build_work():
         </div>
       </section>"""
     return page('work.html', 'Work — Michael Chun Kin Wu, Software Engineer',
-                f'{N_WORD} shipped projects across native iOS, web, backend services, AI automation, real-time 3D, finance tooling and sports coaching. Filterable and searchable.',
+                f'{N_WORD} projects across native iOS, web, backend services, automation, real-time 3D and trading tools. Filterable and searchable.',
                 body)
 
 # ================================================================ ABOUT

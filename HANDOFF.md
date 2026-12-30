@@ -98,8 +98,8 @@ Movie6 → iOS Developer, GreenTomato 2023-04 → Hang Seng 2023-08 →
 Octopus Cards 2024-09 → three CV personal projects (2026 - Present) →
 *Own work since leaving Octopus Cards Limited*.
 
-**Current split:** 3 `cv-named`, 6 `date-overlap`, 11 `after-employment`.
-All 19 nodes carry a verified date; 0 undated.
+**Current split:** 3 `cv-named`, 3 `date-overlap`, 3 `after-employment`.
+All 9 nodes carry a verified date; 0 undated.
 
 **Where the rendering work starts.** `assets/js/globe-scene.js` already exposes
 `onTurn()` / `onSettled()` / `tweenTo()`. `assets/js/own-projects.js` drives the
@@ -135,15 +135,13 @@ should become the branch state rather than being thrown away.
 
 ## 5. Facts already established (do not re-audit)
 
-- **19 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
+- **9 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
 - **Card order is the order of `projects.json`**, not the id. Ids are permanent, so TripFlow is `p-20` and sits second.
 - **App Store links** come from the optional `store` field in `projects.json` (StepFlow and TripFlow have one).
 - **CV:** 4 professional roles (Octopus/Appnovation, Hang Seng/GreenTomato,
   GreenTomato iOS, Movie6), 2 degrees, 3 personal projects, 3+ years (not 5).
-- **EveryCompanyClaw**'s real source is `~/project/hermes/projects/company/site`
-  (git, 4 commits, 2026-11-09). `~/project/openclaw/personal` is only a
-  job-hunter backup mirror — do not use it.
-- **Mesh Avatar** lives at `~/project/mesh-avatar-studio`.
+- **Ten projects were removed** from the site (MK, 2026-12-30): ids 06, 07, 08, 11, 13,
+  15, 16, 17, 18 and 19. Ids are permanent, so do not reuse them. Their folders are untouched.
 - **Frienture was removed** from the portfolio (MK, 2026-12-10). It is out of
   `projects.json`, the page source and the scanner's ROOTMAP. Ids are permanent,
   so `p-04` is retired, not reused. Cards show `data-num` (catalogue position),

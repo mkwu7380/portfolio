@@ -23,10 +23,5 @@
     "key": "finance",
     "label": "Finance",
     "blurb": "Trading systems and quant research"
-  },
-  {
-    "key": "sports",
-    "label": "Sports",
-    "blurb": "Coaching assets and training programming"
   }
 ]

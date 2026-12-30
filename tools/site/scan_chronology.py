@@ -26,22 +26,10 @@ ROOTMAP = {
     '02': ['job-hunter'],
     '03': ['hermes/profiles'],
     '05': ['vrm-pipeline'],
-    '06': ['mk_ai_setup'],
-    '07': ['Jellyfish'],
-    '08': ['ai-drama'],
     '09': ['campus_api'],
     '10': ['taskflow'],
-    '11': ['hermes/projects/ig-research'],
     '12': ['hermes/projects/trading/research/swing_signal'],
-    '13': ['hermes/projects/trading/research'],
     '14': ['jawline-3d'],
-    '15': ['leg-slim'],
-    '16': ['mesh-avatar-studio'],
-    # EveryCompanyClaw's real source is the published-site repo; the
-    # openclaw/personal path holds only a job-hunter backup mirror.
-    '17': ['hermes/projects/company/site', 'openclaw/personal'],
-    '18': ['hermes/projects/personal/scripts'],
-    '19': ['cfa-revise'],
     '20': ['travel-planner'],
 }
 
