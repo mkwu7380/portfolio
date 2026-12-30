@@ -78,7 +78,7 @@ export function initPalette({ page } = {}) {
     <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search projects and pages">
       <div class="palette-field">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
-        <input type="text" class="palette-input" id="paletteInput" placeholder="Search projects, stack, pages…"
+        <input type="text" class="palette-input" id="paletteInput" placeholder="Search the site"
                role="combobox" aria-expanded="true" aria-controls="paletteResults" aria-autocomplete="list" autocomplete="off" spellcheck="false">
         <button type="button" class="palette-esc" tabindex="-1">Close</button>
       </div>

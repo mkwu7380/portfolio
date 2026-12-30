@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: var(--s-4) var(--s-4);
+  padding: var(--s-4) var(--s-5);
   border-bottom: 1px solid var(--rule);
 }
 .palette-field svg {
@@ -47,6 +47,8 @@
 }
 .palette-input {
   flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
   border: 0;
   background: transparent;
   font-family: var(--sans);
@@ -63,30 +65,34 @@
   color: var(--ink-3);
   border: 1px solid var(--rule);
   padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-sm);
   background: var(--paper);
 }
 
 .palette-results {
   max-height: 56vh;
   overflow-y: auto;
-  padding: var(--s-2) 0;
+  padding: var(--s-3);
 }
 .palette-group {
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   color: var(--ink-4);
-  padding: var(--s-3) var(--s-4) var(--s-2);
+  line-height: var(--lh-snug);
+  padding: var(--s-2) var(--s-3);
   margin: 0;
 }
 .palette-item {
   display: flex;
   align-items: baseline;
-  gap: var(--s-3);
-  padding: var(--s-2) var(--s-4);
+  gap: var(--s-1) var(--s-4);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
   text-decoration: none;
   color: var(--ink);
 }
+.palette-item + .palette-group { margin-top: var(--s-4); }
 .palette-item:hover { text-decoration: none; }
 .palette-item.is-active {
   background: var(--sel);
@@ -101,20 +107,21 @@
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
+  line-height: var(--lh-snug);
   color: var(--ink-4);
   text-align: right;
   max-width: 45%;
 }
 .palette-empty {
-  padding: var(--s-5) var(--s-4);
+  padding: var(--s-4) var(--s-3);
   margin: 0;
   color: var(--ink-3);
   font-size: var(--text-sm);
 }
 .palette-foot {
   display: flex;
-  gap: var(--s-4);
-  padding: var(--s-3) var(--s-4);
+  gap: var(--s-5);
+  padding: var(--s-3) var(--s-5);
   border-top: 1px solid var(--rule);
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
@@ -221,6 +228,7 @@ html.palette-open { overflow: hidden; }
   border: 1px solid var(--rule-2);
   border-radius: var(--r-full);
   padding: var(--s-2) var(--s-4);
+  min-height: 44px;
   cursor: pointer;
   transition: border-color .2s ease, color .2s ease;
 }
@@ -634,4 +642,4 @@ main { overflow-x: clip; }
 @media (max-width: 860px) {
   .spine-projects a, .section-foot a { display: inline-block; padding: var(--s-3) 0; }
 }
-.palette-esc { border-radius: var(--r-full); cursor: pointer; }
+.palette-esc { border-radius: var(--r-full); padding: var(--s-1) var(--s-3); cursor: pointer; }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T00:30:03",
+ "generated": "2026-12-31T00:41:21",
  "cvSource": "tools/site/source/master_cv.md",
  "evidenceSource": "assets/js/data/chronology-evidence.json",
  "stages": [
@@ -285,7 +285,7 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "claw",
-    "commits": 172,
+    "commits": 173,
     "origin": null,
     "file": null
    },
