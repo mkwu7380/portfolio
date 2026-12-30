@@ -228,7 +228,7 @@ export function initWork() {
       if (!id) return;
       const card = document.getElementById(id);
       if (!card) return;
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       card.classList.add('is-highlight');
       window.setTimeout(() => card.classList.remove('is-highlight'), 2600);
     }

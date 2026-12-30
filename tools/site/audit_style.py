@@ -28,7 +28,7 @@ CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacO
 
 # Chips are enforced on the home page only: the work page's platform pills sit
 # beside the platform filter by design, and they are reported for every page.
-LIMITS = {'families': 2, 'bodySizes': 3, 'tinyAbove': 0, 'kickers': 0, 'chips': 0,
+LIMITS = {'families': 2, 'bodySizes': 4, 'tinyAbove': 0, 'kickers': 0, 'chips': 0,
           'transitionAll': 0, 'minContrast': 4.5, 'h1WidthPct': 60}
 
 PROBE = r"""<script>

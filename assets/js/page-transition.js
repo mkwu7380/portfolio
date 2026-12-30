@@ -2,7 +2,7 @@
  *
  * A paper sheet rises over the page on the way out and keeps rising off
  * the top on the way in, so the two halves read as one continuous
- * movement. The sheet carries the same hairline grid and burnt-sienna
+ * movement. The sheet carries the same hairline grid and black
  * rule used elsewhere on the site, with a dashed measuring edge that ticks
  * like a footfall.
  *
@@ -123,9 +123,9 @@ function makeStage() {
       uRes: { value: new THREE.Vector2(1, 1) },
       uProgress: { value: 0 },
       uMode: { value: 0 },
-      uPaper: { value: new THREE.Color(0xf2f3f1) },
-      uRule: { value: new THREE.Color(0xbcc2bd) },
-      uAccent: { value: new THREE.Color(0x1f4fd1) },
+      uPaper: { value: new THREE.Color(0xf4f4f4) },
+      uRule: { value: new THREE.Color(0xd6d6d6) },
+      uAccent: { value: new THREE.Color(0x000000) },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,

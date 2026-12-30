@@ -96,7 +96,6 @@ NAV = """<!-- =+ NAV =+ -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="index.html" class="brand" aria-label="Michael Chun Kin Wu — home">
-        <span class="brand-mark">MK</span>
         <span class="brand-name">Michael Chun Kin Wu</span>
       </a>
       <div class="nav-links" id="navLinks">
@@ -128,7 +127,7 @@ FOOTER = """<!-- =+ FOOTER =+ -->
         <a href="contact.html">Contact</a>
         <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
-      <p>Built with plain HTML, CSS and JS · Globe and career tree rendered with Three.js</p>
+      <p>Built with plain HTML, CSS and JS · Earth and walker drawn with Three.js</p>
     </div>
   </footer>"""
 
@@ -170,49 +169,34 @@ def e(text):
 def career_spine():
     """The CV, rendered from branch-tree.json.
 
-    This is the no-JS baseline of the home page's career section: every
-    stage, every CV bullet and every project link, in plain HTML. The
-    globe is the enhancement layered on top of it, not the only way to
-    read the CV.
+    This is the About page's career section: every
+    stage, every CV bullet and every project link, in plain HTML.
     """
     stages = []
-    for n, s in enumerate(TREE['stages'], 1):
+    for s in reversed(TREE['stages']):  # newest first
         projects = [nde for nde in TREE['nodes'] if nde.get('stage') == s['id']]
         bullets = s.get('bullets') or []
         skills = s.get('skills') or []
 
         parts = ['<article class="spine-stage" data-stage="%s">' % e(s['id'])]
-        parts.append(
-            '<p class="spine-head">'
-            '<span class="gr-index">%02d</span>'
-            '<span class="gr-tag">%s</span>'
-            '<span class="spine-period">%s</span>'
-            '<button type="button" class="spine-jump" data-stage="%s"'
-            ' aria-label="Show stage %d on the globe">On globe</button>'
-            '</p>' % (n, e(KIND_LABEL.get(s['kind'], s['kind'])),
-                      e(s.get('period') or ''), e(s['id']), n))
-        parts.append('<h3 class="spine-role">%s</h3>' % e(s['role']))
-
+        meta = [e(m) for m in (s.get('period'), KIND_LABEL.get(s['kind'], s['kind'])) if m]
+        parts.append('<p class="spine-head">%s</p>' % '<br>'.join(meta))
+        parts.append('<div class="spine-body"><h3>%s</h3>' % e(s['role']))
         if bullets:
-            parts.append('<ul class="gr-bullets">' +
+            parts.append('<ul class="spine-list">' +
                          ''.join('<li>%s</li>' % e(b) for b in bullets) + '</ul>')
         if skills:
-            parts.append('<p class="tags gr-skills">' +
+            parts.append('<p class="tags">' +
                          ''.join('<span>%s</span>' % e(k) for k in skills) + '</p>')
         if projects:
             rows = []
-            for k, nde in enumerate(projects):
+            for nde in projects:
                 cat = CAT_BY_ID.get(nde['i'], {})
                 rows.append(
-                    '<li class="gr-twig" data-proj="%d"><a href="work.html#p-%s"'
-                    ' aria-controls="projPanel" aria-expanded="false">'
-                    '<span class="gr-twig-num">%s</span>'
-                    '<span class="gr-twig-title">%s</span></a>'
-                    '<span class="gr-twig-tag">%s</span></li>'
-                    % (k, e(nde['i']), e(nde['i']),
-                       e(cat.get('t') or nde.get('l') or ''), e(cat.get('tag') or '')))
-            parts.append('<ul class="gr-tree">' + ''.join(rows) + '</ul>')
-        parts.append('</article>')
+                    '<li><a href="work.html#p-%s">%s</a></li>'
+                    % (e(nde['i']), e(cat.get('t') or nde.get('l') or '')))
+            parts.append('<ul class="spine-projects">' + ''.join(rows) + '</ul>')
+        parts.append('</div></article>')
         stages.append(''.join(parts))
     return '\n'.join(stages)
 
@@ -268,7 +252,7 @@ assert len(CARDS) == N_PROJ, (len(CARDS), N_PROJ)
 # The stamp is a hash of every script under assets/js. It goes on the main.js
 # tag and main.js passes it to each module it imports, so changing any file
 # invalidates the whole bundle at once. Without it a browser could keep
-# globe-scene.js from an earlier deploy while running a fresh own-projects.js.
+# walk.js from an earlier deploy while running a fresh main.js.
 def _js_stamp():
     h = hashlib.sha1()
     # Always hash the repo's own scripts, never the output root: the drift
@@ -348,26 +332,6 @@ def page(name, title, desc, body, extra_js=''):
 """
 
 
-NO_GLOBE_NOTE = """<script>
-  // Module scripts do not run at all from file://, and a WebGL
-  // failure is only discovered once the globe has tried to
-  // build. If nothing has taken the canvas over, say what is
-  // missing rather than leaving an empty column. own-projects.js
-  // marks the stage .is-live as soon as a scene exists.
-  setTimeout(function () {
-    var stage = document.getElementById('globeStage');
-    var note = document.getElementById('globeFallback');
-    if (!stage || !note || stage.classList.contains('is-live')) return;
-    stage.hidden = true;
-    note.hidden = false;
-    var grid = stage.closest('.own-grid');
-    if (grid) grid.classList.add('is-flat');
-    var hint = document.querySelector('.globe-hint');
-    if (hint) hint.hidden = true;
-  }, 2000);
-</script>
-"""
-
 # ================================================================ HOME
 HOME_IDS = {'01', '20', '02', '03'}
 
@@ -391,113 +355,50 @@ def build_home():
     feat = [_fold_plats(c) for c in feat]
     feat_html = '\n'.join(feat)
 
-    career = f"""
-      <!-- =+ CAREER =+ -->
-      <section class="section" id="career">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <p class="kicker">01 / Career</p>
-            <h2>How the work grew</h2>
-            <p class="sec-sub">
-              From a degree in York to production apps in Hong Kong. Pick a stage to
-              see the role, what it delivered, and the projects that came out of it.
-            </p>
-          </div>
-
-          <div class="own-grid">
-            <div class="own-globe-col">
-              <div class="globe-stage" id="globeStage" tabindex="0" role="img"
-                   aria-label="A particle globe built from land points, ringed with ten career-stage anchors. Turning it selects a stage, and a tree grows out of that anchor carrying the stage in words: the role at the crown, a number on each CV bullet, a project name at each twig. Drag it, or use the left and right arrow keys, to turn it."></div>
-
-              <div class="globe-fallback" id="globeFallback" hidden>
-                <p class="globe-fallback-note">
-                  The interactive globe needs WebGL. Every stage and every project
-                  is listed below.
-                </p>
-              </div>
-
-              <p class="globe-cap">
-                <span class="globe-key"><i></i>10 stages · {N_PROJ} projects</span>
-                <span class="globe-hint">Drag to browse</span>
-              </p>
-
-              <!-- The CV floats beside the tree that carries it. Every word
-                   here comes from branch-tree data at runtime, and the same
-                   facts stay in the spine below for readers without WebGL,
-                   without JS, or on a search engine. -->
-              <aside class="cv-card" id="cvCard" aria-labelledby="cvCardRole" hidden>
-                <div class="cv-head">
-                  <p class="cv-meta">
-                    <span class="cv-kind"></span>
-                    <span class="cv-period"></span>
-                  </p>
-                  <div class="cv-nav">
-                    <button type="button" class="cv-step" data-dir="-1" aria-label="Previous stage">‹</button>
-                    <button type="button" class="cv-step" data-dir="1" aria-label="Next stage">›</button>
-                  </div>
-                </div>
-                <h3 class="cv-role" id="cvCardRole"></h3>
-                <ol class="cv-points"></ol>
-                <p class="tags cv-skills"></p>
-                <p class="cv-foot"></p>
-              </aside>
-
-              <!-- A project node opens here rather than navigating away. The
-                   text is filled in from projects.json by own-projects.js, so
-                   it cannot drift from the work page cards. Without JS this
-                   element stays hidden and the twig link navigates as before. -->
-              <div class="proj-panel" id="projPanel" role="region"
-                   aria-labelledby="projPanelTitle" hidden>
-                <button type="button" class="pp-close" aria-label="Close project">
-                  <span aria-hidden="true">×</span>
-                </button>
-                <p class="pp-meta">
-                  <span class="pp-num"></span>
-                  <span class="pp-cat"></span>
-                </p>
-                <h3 class="pp-title" id="projPanelTitle"></h3>
-                <p class="pp-plat"></p>
-                <p class="pp-tag"></p>
-                <p class="pp-lede"></p>
-                <ul class="pp-points"></ul>
-                <p class="tags pp-stack"></p>
-                <a class="pp-more inline-link" href="#">Read the full case
-                  <span class="arr">→</span></a>
-              </div>
-              {NO_GLOBE_NOTE}
-            </div>
-
-            <!-- The same tree as text. Hidden once the globe is live — the
-                 card beside the tree carries these words then — and left in
-                 place for no-WebGL, no-JS and search engines. -->
-            <div class="spine" id="careerSpine">
-{career_spine()}
-            </div>
-          </div>
-
-          <p class="section-foot">
-            <a class="inline-link" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Read the full CV <span class="arr">→</span></a>
-          </p>
+    walk = """
+      <!-- =+ WALK =+ -->
+      <!-- One stop per career step. Scrolling walks the dot person round the
+           Earth (assets/js/walk.js). Without JS or WebGL the same stops read
+           as a plain list. -->
+      <div class="hero walk walk-home" id="career" data-walk="home">
+        <div class="walk-stage">
+          <canvas role="img" aria-label="A person made of dots walking on an Earth made of dots"></canvas>
+          <p class="walk-gait" aria-hidden="true">Standing</p>
         </div>
-      </section>"""
+        <section class="stop" id="top"><div class="stop-text on">
+          <h1>Michael Wu</h1>
+          <p>I build iPhone apps and web software in Hong Kong. Scroll to walk through the work, or drag the Earth.</p>
+          <p><a href="work.html">See all the work</a><a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a></p>
+        </div></section>
+        <section class="stop"><div class="stop-text">
+          <h2>York and London</h2>
+          <p class="when">2018 to 2022</p>
+          <p>Computer Science at York, then a master's in project management, finance and risk at City, University of London.</p>
+        </div></section>
+        <section class="stop"><div class="stop-text">
+          <h2>GreenTomato</h2>
+          <p class="when">iOS developer, April to August 2023</p>
+          <p>An enterprise iPhone app in UIKit, with REST APIs and data caching.</p>
+        </div></section>
+        <section class="stop"><div class="stop-text">
+          <h2>Hang Seng Bank</h2>
+          <p class="when">Software developer, August 2023 to September 2024</p>
+          <p>Built the bank's iOS proof of concept from scratch in SwiftUI, with unit tests covering 85%% of the code.</p>
+        </div></section>
+        <section class="stop"><div class="stop-text">
+          <h2>Octopus</h2>
+          <p class="when">Software developer, September 2024 to June 2026</p>
+          <p>Native features for the Octopus app, iAM Smart sign-in, and the bridge that runs React pages inside it.</p>
+        </div></section>
+        <section class="stop"><div class="stop-text">
+          <h2>My own apps</h2>
+          <p class="when">StepFlow and TripFlow, both on the App Store</p>
+          <p>One scores how you walk. The other plans where you go.</p>
+          <p><a href="%s" target="_blank" rel="noopener">Get StepFlow</a><a href="%s" target="_blank" rel="noopener">Get TripFlow</a></p>
+        </div></section>
+      </div>""" % (CAT_BY_ID['01']['store'], CAT_BY_ID['20']['store'])
 
-    hero = """
-      <header class="hero" id="top">
-        <div class="wrap">
-          <h1 class="hero-title">Michael Chun Kin&nbsp;Wu</h1>
-          <p class="hero-lede">
-            Software engineer in Hong Kong, shipping native <b>iOS and web</b> for banks
-            and payment platforms, plus backend services, AI automation and real-time 3D.
-          </p>
-          <div class="hero-actions">
-            <a href="work.html" class="btn">View the work <span class="arr">→</span></a>
-          </div>
-        </div>
-      </header>"""
-
-    body = f"""{hero}
-
-{career}
+    body = f"""{walk}
 
       <!-- =+ SELECTED =+ -->
       <section class="section section-alt" id="selected">
@@ -572,7 +473,8 @@ def build_home():
 def build_work():
     cards_html = '\n'.join(CARDS)
     body = f"""      <!-- =+ PAGE HEAD =+ -->
-      <section class="page-head">
+      <section class="page-head walk walk-work" data-walk="work">
+        <div class="walk-stage"><canvas role="img" aria-label="A person made of dots walking on an Earth made of dots"></canvas></div>
         <div class="wrap">
           <p class="kicker">Work</p>
           <h1 class="page-title">{N_WORD} projects, and how they were built</h1>
@@ -639,50 +541,23 @@ def build_about():
     agents = section('AGENTS')
     edu = section('EDUCATION')
 
-    career = """
+    career = f"""
       <!-- =+ CAREER =+ -->
       <section class="section" id="career">
         <div class="wrap">
-          <div class="sec-head reveal">
-            <p class="kicker">01 / Career</p>
-            <h2>Four roles, one direction</h2>
-            <p class="sec-sub">
-              Four roles in four lines. Scope and outcomes for each one are on the
-              home page and in the CV.
-            </p>
+          <div class="sec-head">
+            <h2>The whole path</h2>
+            <p class="sec-sub">Every role, degree and project, with what each one delivered.</p>
           </div>
-
-          <div class="career">
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Sep 2024 – Jun 2026</span>
-              <span class="career-role">Software Developer</span>
-              <span class="career-org">Octopus Cards Limited <em>via Appnovation</em></span>
-              <span class="career-go">iOS + web-to-native <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Aug 2023 – Sep 2024</span>
-              <span class="career-role">Software Developer</span>
-              <span class="career-org">Hang Seng Bank <em>via GreenTomato</em></span>
-              <span class="career-go">SwiftUI POC, 85% coverage <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Apr 2023 – Aug 2023</span>
-              <span class="career-role">iOS Developer</span>
-              <span class="career-org">GreenTomato</span>
-              <span class="career-go">UIKit + MVVM <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Project</span>
-              <span class="career-role">iOS Developer</span>
-              <span class="career-org">Movie6 Mobile App</span>
-              <span class="career-go">RxSwift, recommendations <span class="arr">→</span></span>
-            </a>
+          <div class="spine">
+{career_spine()}
           </div>
         </div>
       </section>"""
 
     body = f"""      <!-- =+ PAGE HEAD =+ -->
-      <section class="page-head">
+      <section class="page-head walk walk-about" data-walk="about">
+        <div class="walk-stage"><canvas role="img" aria-label="A person made of dots standing on an Earth made of dots"></canvas></div>
         <div class="wrap">
           <p class="kicker">About</p>
           <h1 class="page-title">Engineer first, iOS and web second</h1>
@@ -815,7 +690,8 @@ def build_contact():
     contact = contact.replace('<div class="kicker">Contact</div>',
                               '<div class="kicker">Direct</div>')
     body = f"""      <!-- =+ PAGE HEAD =+ -->
-      <section class="page-head">
+      <section class="page-head walk walk-contact" data-walk="contact">
+        <div class="walk-stage"><canvas role="img" aria-label="A person made of dots standing at night in front of the Hong Kong skyline"></canvas></div>
         <div class="wrap">
           <p class="kicker">Contact</p>
           <h1 class="page-title">Let us talk</h1>

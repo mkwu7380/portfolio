@@ -6,16 +6,16 @@ the Hermes agent profiles (ios, personal, company, trading, sports).
 ## Structure
 
 ```
-index.html                 home — hero, the globe + project dial, selected work, focus areas
+index.html                 home — the walk round the particle Earth, selected work, focus areas
 work.html                  every project — filters, search, sort, grid/list, expandable detail
-about.html                 experience, stack, multi-agent work, education, router simulator
+about.html                 the whole career, stack, multi-agent work, education, router simulator
 contact.html               contact details, CV, copy actions, role-condition form
-assets/css/style.css       styles (light editorial theme, responsive, print rules)
-assets/css/extensions.css  split-page components (palette, workspace, console, simulator)
+assets/css/style.css       tokens and base styles (ink dots: black, white, grey)
+assets/css/extensions.css  the walk scene and the page components
 assets/js/main.js          shared behaviour, page-aware via <body data-page="...">
 assets/js/page-transition.js  cross-page transition (Three.js sheet, native fallback)
-assets/js/globe-scene.js    Three.js particle globe + the project dial (one node per project)
-assets/js/own-projects.js  dial controller, readout, deep link, no-WebGL fallback
+assets/js/walk.js          the particle Earth and the particle person, on all four pages
+assets/walk/               its data: body dots, land bitmap, joints, two app screens
 assets/js/palette.js       Cmd/Ctrl+K command palette across pages, actions and projects
 assets/js/work.js          catalogue workspace — URL-backed filters, search, sort, views
 assets/js/simulator.js     agent-router simulator mirroring the real profile lanes
@@ -29,31 +29,44 @@ assets/img/                screenshots + architecture diagrams (SVG)
 tools/site/                the site pipeline — scanner, tree builder, generator, drift guard
 cv/cv.html                 print source for the PDF CV
 cv/Michael-Chun-Kin-Wu-CV.pdf   downloadable CV
-cv/og-card.html            source for the social share image
+tools/bake/                Rust helper that makes the body dots and the land bitmap
 HANDOFF.md                 session handoff: state, commands, open work
 ```
 
 ## Design
 
-Light editorial/technical: paper ground, ink type, one burnt-sienna accent,
-hairline rules instead of shadows, serif display type, mono labels.
-No build step, no package manager, no CDN — Three.js is vendored locally so the
-site works offline and `assets/vendor/three.module.min.js` always ships with its
-companion `assets/vendor/three.core.min.js`.
+Black, white and grey only. The memorable thing is one scene, so the rest stays
+plain: big condensed headings (Sofia Sans Extra Condensed), open space instead of
+boxes, round controls. No build step, no package manager; Three.js is vendored and
+`assets/vendor/three.module.min.js` always ships with `three.core.min.js`.
 
-The globe on the home page is a particle sphere built from Natural Earth land
-points, ringed with one node per project — one per project. Turning it selects a
-project and the panel beside it reads out what that project did. Drag it, use
-the left and right arrow keys, or open `work.html#p-XX` directly. Without WebGL
-the same index is rendered as a plain list of every project, so nothing
-is lost.
+`walk.js` draws everything as ink dots whose size stands for shade: black on light
+paper by day, light on black at night. On the home page, scrolling walks the person
+from York and London to Hong Kong, then once round the Earth for each later job. The
+gait follows standard joint-angle curves; dragging the Earth walks a full lap. Work,
+About and Contact each show one quiet scene in the page head.
+
+- Without WebGL or JavaScript the stops read as a plain list.
+- With `prefers-reduced-motion` the person stands still at each stop.
+- Drawing stops while the scene is off screen.
+
+The body comes from a CC0 MakeHuman-derived mesh. To remake the data:
+
+```bash
+cd tools/bake && cargo build --release
+./target/release/bake human <female_base.glb> 30000 ../../assets/walk/human.bin ../../assets/walk/heads.json
+git show 343d489:assets/js/globe-scene.js > /tmp/globe-scene.js   # the land points
+./target/release/bake land /tmp/globe-scene.js ../../assets/walk/land.bin
+```
+
+The share image `assets/img/og.png` is the home page's first screen at 1200x630.
 
 ## Page transition
 
 Navigation between pages is covered by a paper sheet that rises over the outgoing
 page and keeps rising off the top on the incoming one, so the two halves read as
 one continuous movement. The sheet carries the site's hairline grid and a dashed
-sienna measuring edge.
+black measuring edge.
 
 - Outgoing: a same-origin link click is intercepted, the sheet covers the page,
   then the navigation happens.

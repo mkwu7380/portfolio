@@ -7,7 +7,7 @@ that no longer reproduces what is committed.
 
 This regenerates the four pages into a scratch directory and compares them
 byte-for-byte with the committed files. It also regenerates the JavaScript
-data modules (projects.js, branch-tree.js) from the committed JSON and
+data module (projects.js) from the committed JSON and
 compares those, because a hand-edited `projects.js` is exactly the drift
 this pipeline exists to prevent.
 
@@ -33,7 +33,6 @@ PAGES = ['index.html', 'work.html', 'about.html', 'contact.html']
 # Generated JS modules and the script that produces each one.
 MODULES = [
     ('assets/js/data/projects.js', 'build_projects_js.py'),
-    ('assets/js/data/branch-tree.js', 'build_branch_js.py'),
 ]
 
 

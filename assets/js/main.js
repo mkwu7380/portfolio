@@ -17,10 +17,10 @@ const mod = (path) => import(`${path}${STAMP ? `?v=${STAMP}` : ''}`);
 
 const [
   { initTransition }, { initPalette }, { initWork },
-  { initSimulator }, { initFitForm }, { initOwnProjects },
+  { initSimulator }, { initFitForm }, { initWalk },
 ] = await Promise.all([
   mod('./page-transition.js'), mod('./palette.js'), mod('./work.js'),
-  mod('./simulator.js'), mod('./fit-form.js'), mod('./own-projects.js'),
+  mod('./simulator.js'), mod('./fit-form.js'), mod('./walk.js'),
 ]);
 
 const page = document.body.dataset.page || 'index';
@@ -66,7 +66,15 @@ function initNav() {
 function initNavStuck() {
   const nav = document.getElementById('nav');
   if (!nav) return;
-  const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 12);
+  // Over the Earth the bar is see-through and takes the scene's ink colour,
+  // which turns white when the walk reaches the night.
+  const walk = document.querySelector('[data-walk]');
+  const onScroll = () => {
+    const over = !!walk && !walk.classList.contains('is-flat')
+      && walk.getBoundingClientRect().bottom > nav.offsetHeight;
+    nav.classList.toggle('on-walk', over);
+    nav.classList.toggle('is-stuck', !over && window.scrollY > 12);
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 }
@@ -233,4 +241,4 @@ initTransition();
 if (page === 'work') initWork();
 if (page === 'about') initSimulator();
 if (page === 'contact') initFitForm();
-if (page === 'index') initOwnProjects();
+initWalk();

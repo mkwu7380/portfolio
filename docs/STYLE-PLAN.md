@@ -1,5 +1,7 @@
 # Style plan v2 (from the demolab `gemini-frontend-design` skill)
 
+**Superseded on 2026-12-30** by the ink-dot design (see README, Design). The measured limits in section 1 still apply through `audit_style.py`, with four text sizes instead of three.
+
 Source skill: `~/.hermes/projects/personal/research/demolab/skills/gemini-frontend-design/SKILL.md`
 (not installed in any Hermes profile; read from the cloned repo).
 Baseline: `main` @ `e0d39bd`, served locally, measured at 1440x900 on 2026-12-10.

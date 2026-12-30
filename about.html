@@ -7,7 +7,7 @@
 <title>About — Michael Chun Kin Wu, Software Engineer</title>
 <meta name="description" content="Experience, engineering stack, the multi-agent routing system, and education — from Michael Chun Kin Wu, a software engineer in Hong Kong.">
 <meta name="author" content="Michael Chun Kin Wu">
-<meta name="theme-color" content="#f2f3f1">
+<meta name="theme-color" content="#f4f4f4">
 
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://mkwu7380.github.io/portfolio/about.html">
@@ -22,7 +22,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script>
   /* Opt into the scripted presentation before the body exists, so nothing
@@ -36,9 +36,9 @@
     document.documentElement.classList.remove('js');
   }, 1500);
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=382c4c63c2">
-<link rel="stylesheet" href="assets/css/extensions.css?v=382c4c63c2">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23101418'/><text x='50' y='68' font-family='Hanken Grotesk,Helvetica,Arial,sans-serif' font-weight='600' font-size='52' fill='%23f2f3f1' text-anchor='middle'>M</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css?v=44aef2b1ea">
+<link rel="stylesheet" href="assets/css/extensions.css?v=44aef2b1ea">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><text x='50' y='68' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='52' fill='%23fff' text-anchor='middle'>M</text></svg>">
 
 <script>
 /* Paints a flat paper panel before the first frame when a transition is
@@ -60,7 +60,6 @@
   <nav class="nav" id="nav">
     <div class="nav-inner">
       <a href="index.html" class="brand" aria-label="Michael Chun Kin Wu — home">
-        <span class="brand-mark">MK</span>
         <span class="brand-name">Michael Chun Kin Wu</span>
       </a>
       <div class="nav-links" id="navLinks">
@@ -82,7 +81,8 @@
   </nav>
     <main id="main">
       <!-- =+ PAGE HEAD =+ -->
-      <section class="page-head">
+      <section class="page-head walk walk-about" data-walk="about">
+        <div class="walk-stage"><canvas role="img" aria-label="A person made of dots standing on an Earth made of dots"></canvas></div>
         <div class="wrap">
           <h1 class="page-title">Engineer first, iOS and web second</h1>
           <p class="page-lede">Three years across fintech and client teams, now working across native iOS, web, backend, AI automation and real-time 3D. Here is the path, the stack, and how the agent system routes work.</p>
@@ -93,39 +93,21 @@
       <!-- =+ CAREER =+ -->
       <section class="section" id="career">
         <div class="wrap">
-          <div class="sec-head reveal">
-            <h2>Four roles, one direction</h2>
-            <p class="sec-sub">
-              Four roles in four lines. Scope and outcomes for each one are on the
-              home page and in the CV.
-            </p>
+          <div class="sec-head">
+            <h2>The whole path</h2>
+            <p class="sec-sub">Every role, degree and project, with what each one delivered.</p>
           </div>
-
-          <div class="career">
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Sep 2024 – Jun 2026</span>
-              <span class="career-role">Software Developer</span>
-              <span class="career-org">Octopus Cards Limited <em>via Appnovation</em></span>
-              <span class="career-go">iOS + web-to-native <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Aug 2023 – Sep 2024</span>
-              <span class="career-role">Software Developer</span>
-              <span class="career-org">Hang Seng Bank <em>via GreenTomato</em></span>
-              <span class="career-go">SwiftUI POC, 85% coverage <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Apr 2023 – Aug 2023</span>
-              <span class="career-role">iOS Developer</span>
-              <span class="career-org">GreenTomato</span>
-              <span class="career-go">UIKit + MVVM <span class="arr">→</span></span>
-            </a>
-            <a class="career-row" href="index.html#career">
-              <span class="career-date">Project</span>
-              <span class="career-role">iOS Developer</span>
-              <span class="career-org">Movie6 Mobile App</span>
-              <span class="career-go">RxSwift, recommendations <span class="arr">→</span></span>
-            </a>
+          <div class="spine">
+<article class="spine-stage" data-stage="stage-10"><p class="spine-head">Own work</p><div class="spine-body"><h3>Own work since leaving Octopus Cards Limited</h3><ul class="spine-projects"><li><a href="work.html#p-12">ES Day Trading &amp; Swing Signal System</a></li><li><a href="work.html#p-14">Jawline Lab</a></li><li><a href="work.html#p-20">TripFlow — Trip Planning App</a></li></ul></div></article>
+<article class="spine-stage" data-stage="stage-9"><p class="spine-head">2026 - Present<br>Personal project</p><div class="spine-body"><h3>Job Application Automation Pipeline</h3><ul class="spine-list"><li>Built a Python pipeline that scans job sources and ATS APIs on a schedule (about 12,000 listings per run), filters them with rule-based and LLM scoring, and tailors a CV and cover letter per role, with a fact-check step that rejects claims not backed by the master CV</li><li>Delivers each shortlisted job to Telegram as an approval card; one tap sends the application by email over SMTP, or opens a pre-filled ATS form in a browser for a human to review and submit, so nothing is submitted unattended</li><li>Operates it in production: persistent job and event store, de-duplication, logged send failures instead of silent ones, and fixes found by reading live logs (a crash-looping Telegram poller, a mail-filing step that stalled for 12 minutes, malformed addresses)</li></ul><p class="tags"><span>Python</span><span>LLM integration</span><span>workflow automation</span><span>Playwright / browser automation</span><span>SMTP</span><span>Telegram Bot API</span><span>SQLite</span><span>scheduled jobs</span></p><ul class="spine-projects"><li><a href="work.html#p-02">Job Application Pipeline</a></li></ul></div></article>
+<article class="spine-stage" data-stage="stage-8"><p class="spine-head">2026 - Present<br>Personal project</p><div class="spine-body"><h3>Self-Hosted Generative AI Image &amp; Video Pipeline</h3><ul class="spine-list"><li>Run open-source image models (Qwen Image text-to-image and image-edit) through ComfyUI on a local GPU machine, instead of relying only on paid cloud APIs</li><li>Built a Python wrapper that turns exported ComfyUI workflows into reusable templates with named placeholders (prompt, seed, steps, input image), submits them to the ComfyUI API, polls for completion and collects the outputs, usable from both the command line and scheduled jobs</li><li>Automated scheduled daily pipelines that generate storyboard images locally, produce short video clips via a cloud video model, edit them together, and deliver the result through Telegram; an unattended end-to-end run has completed successfully</li><li>Designed a fallback so the pipeline switches to a cloud image model when the local machine is unreachable, and checks outputs before delivery</li></ul><p class="tags"><span>ComfyUI</span><span>open-source diffusion models (Qwen Image)</span><span>Python automation</span><span>REST API integration</span><span>scheduled workflows</span><span>local GPU inference</span></p><ul class="spine-projects"><li><a href="work.html#p-05">Generative Image &amp; Video Pipeline</a></li></ul></div></article>
+<article class="spine-stage" data-stage="stage-7"><p class="spine-head">2026 - Present<br>Personal project</p><div class="spine-body"><h3>AI Operations Assistant Platform</h3><ul class="spine-list"><li>Designed and operate a multi-agent AI automation system with provider failover for guaranteed uptime, and manage OAuth token lifecycle for third-party API integrations — directly transferable to the iAM Smart OAuth work above</li><li>Diagnose live production issues through structured root-cause testing rather than assumption, a verify-before-claim discipline suited to data-sensitive operations</li></ul><p class="tags"><span>AI/LLM integration</span><span>OAuth &amp; API authentication</span><span>workflow automation</span><span>production debugging</span></p><ul class="spine-projects"><li><a href="work.html#p-03">MK AI Group — 5-agent routing system</a></li></ul></div></article>
+<article class="spine-stage" data-stage="stage-6"><p class="spine-head">Sep 2024 - Jun 2026<br>Role</p><div class="spine-body"><h3>Software Developer, Octopus Cards Limited (Appnovation Secondment)</h3><ul class="spine-list"><li>Architected and delivered native iOS (Swift) features for the Octopus app, aligning architecture, logic and UX with the Android (Kotlin) team to keep feature parity across platforms</li><li>Integrated iAM Smart (HKSAR digital identity) OAuth 2.0 authentication on iOS, including app-to-app redirect, authorization code exchange and secure token storage in Keychain; aligned the flow with the Android implementation</li><li>Designed the web-to-native architecture embedding React JS web components in native WebViews, with a JavaScript bridge for secure data exchange, deep linking and navigation</li><li>Developed React JS front-end modules backed by Node.js services and REST APIs to power in-app web journeys</li><li>Coordinated with PMs and third-party vendors; managed sprints in Jira and automated builds via CI/CD</li><li>Utilized Claude (AI coding assistant) to accelerate code reviews, prototype architectural designs, and generate boilerplate code</li></ul><p class="tags"><span>Swift</span><span>iOS</span><span>React JS</span><span>Node.js</span><span>React Native</span><span>iAM Smart OAuth 2.0</span><span>WebView / JS Bridge</span><span>Android (cross-platform alignment)</span><span>Jira</span><span>CI/CD</span><span>Claude (AI-assisted development)</span></p><ul class="spine-projects"><li><a href="work.html#p-01">StepFlow — Gait &amp; Activity App</a></li><li><a href="work.html#p-10">TaskFlow</a></li><li><a href="work.html#p-09">campus_api</a></li></ul></div></article>
+<article class="spine-stage" data-stage="stage-5"><p class="spine-head">Aug 2023 - Sep 2024<br>Role</p><div class="spine-body"><h3>Software Developer, Hang Seng Bank (GreenTomato Secondment)</h3><ul class="spine-list"><li>Created the iOS POC from scratch in SwiftUI, architected with MVVM and clean architecture principles following banking design guidelines</li><li>Aligned architecture, business logic and UI behaviour with the Android (Kotlin) team to keep the iOS and Android apps consistent</li><li>Translated business requirements into detailed technical designs, reviewed against the Android implementation</li><li>Implemented comprehensive unit testing achieving 85% code coverage; strengthened UI and E2E testing to reduce defects</li><li>Delivered three major releases on schedule, coordinated with the Android team</li><li>Resolved concurrency issues in cloud-deployed workflows, including thread safety, race conditions, and deadlocks</li><li>Streamlined iOS build and deployment with Jenkins CI/CD pipelines</li></ul><p class="tags"><span>Swift</span><span>SwiftUI</span><span>MVVM</span><span>Clean Architecture</span><span>Android (cross-platform alignment)</span><span>XCTest</span><span>Jenkins</span><span>CI/CD</span><span>AWS</span><span>E2E Testing</span></p></div></article>
+<article class="spine-stage" data-stage="stage-4"><p class="spine-head">Apr 2023 - Aug 2023<br>Role</p><div class="spine-body"><h3>iOS Developer, GreenTomato</h3><ul class="spine-list"><li>Built enterprise iOS app using UIKit with MVVM, integrating RESTful APIs with data caching in an Agile team</li><li>Explored KMM (Kotlin Multiplatform Mobile) concepts to accelerate cross-platform development learning curve</li></ul><p class="tags"><span>Swift</span><span>UIKit</span><span>MVVM</span><span>Kotlin Multiplatform Mobile (KMM)</span><span>RESTful APIs</span></p></div></article>
+<article class="spine-stage" data-stage="stage-3"><p class="spine-head">Role</p><div class="spine-body"><h3>Movie6 Mobile App</h3><ul class="spine-list"><li>Fixed UI/logic defects using RxSwift and integrated AI-driven recommendation features with PM</li><li>Improved test coverage and refactored legacy code</li></ul><p class="tags"><span>RxSwift</span><span>XCTest</span></p></div></article>
+<article class="spine-stage" data-stage="stage-2"><p class="spine-head">2021 - 2022<br>Education</p><div class="spine-body"><h3>MSc Project Management, Finance and Risk, City, University of London</h3></div></article>
+<article class="spine-stage" data-stage="stage-1"><p class="spine-head">2018 - 2021<br>Education</p><div class="spine-body"><h3>BSc Computer Science, University of York</h3></div></article>
           </div>
         </div>
       </section>
@@ -321,10 +303,10 @@
         <a href="contact.html">Contact</a>
         <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
-      <p>Built with plain HTML, CSS and JS · Globe and career tree rendered with Three.js</p>
+      <p>Built with plain HTML, CSS and JS · Earth and walker drawn with Three.js</p>
     </div>
   </footer>
 
-    <script type="module" src="assets/js/main.js?v=781d68c9a8"></script>
+    <script type="module" src="assets/js/main.js?v=9ac609770f"></script>
   </body>
 </html>
