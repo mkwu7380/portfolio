@@ -16,11 +16,11 @@ const STAMP = new URL(import.meta.url).searchParams.get('v') || '';
 const mod = (path) => import(`${path}${STAMP ? `?v=${STAMP}` : ''}`);
 
 const [
-  { initTransition }, { initPalette }, { initWork },
-  { initSimulator }, { initFitForm }, { initWalk },
+  { initTransition }, { initPalette }, { initPlay },
+  { initFitForm }, { initWalk },
 ] = await Promise.all([
-  mod('./page-transition.js'), mod('./palette.js'), mod('./work.js'),
-  mod('./simulator.js'), mod('./fit-form.js'), mod('./walk.js'),
+  mod('./page-transition.js'), mod('./palette.js'), mod('./play.js'),
+  mod('./fit-form.js'), mod('./walk.js'),
 ]);
 
 const page = document.body.dataset.page || 'index';
@@ -48,6 +48,12 @@ function initNav() {
     if (e.target.closest('a')) setOpen(false);
   });
 
+  // A tap beside the menu, a scroll or the search box puts it away.
+  const away = () => { if (links.classList.contains('open')) setOpen(false); };
+  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) away(); });
+  window.addEventListener('scroll', away, { passive: true });
+  document.getElementById('navSearch')?.addEventListener('click', away);
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && links.classList.contains('open')) {
       setOpen(false);
@@ -70,8 +76,12 @@ function initNavStuck() {
   // which turns white when the walk reaches the night.
   const walk = document.querySelector('[data-walk]');
   const onScroll = () => {
+    // Only the home scene stays put while the page moves. On the other pages
+    // the heading scrolls under the bar, so the bar turns solid at once.
     const over = !!walk && !walk.classList.contains('is-flat')
-      && walk.getBoundingClientRect().bottom > nav.offsetHeight;
+      && (walk.dataset.walk === 'home'
+        ? walk.getBoundingClientRect().bottom > nav.offsetHeight
+        : window.scrollY <= 12);
     nav.classList.toggle('on-walk', over);
     nav.classList.toggle('is-stuck', !over && window.scrollY > 12);
   };
@@ -238,7 +248,6 @@ initTransition();
 
 // Page-specific behaviour. Each of these no-ops when its markup is
 // absent, so the same shared bundle serves every page.
-if (page === 'work') initWork();
-if (page === 'about') initSimulator();
+initPlay();
 if (page === 'contact') initFitForm();
 initWalk();

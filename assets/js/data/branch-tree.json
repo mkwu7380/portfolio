@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T16:13:22",
+ "generated": "2026-12-31T00:41:21",
  "cvSource": "tools/site/source/master_cv.md",
  "evidenceSource": "assets/js/data/chronology-evidence.json",
  "stages": [
@@ -200,47 +200,13 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "gaitflow",
-    "commits": 524,
+    "commits": 530,
     "origin": "git@github.com:mkwu7380/gaitflow.git",
     "file": null
    },
    "stage": "stage-6",
    "link": "date-overlap",
    "seq": 1
-  },
-  {
-   "i": "10",
-   "t": "TaskFlow",
-   "tag": "React · Node",
-   "l": "A full-stack task management application — React front end, Node backend, PostgreSQL — with JWT auth and a monorepo layout.",
-   "since": "2026-03-22",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "taskflow",
-    "commits": null,
-    "origin": null,
-    "file": "PRODUCT_BACKLOG.md"
-   },
-   "stage": "stage-6",
-   "link": "date-overlap",
-   "seq": 2
-  },
-  {
-   "i": "03",
-   "t": "MK AI Group — 5-agent routing system",
-   "tag": "Python · Multi-agent",
-   "l": "A self-hosted multi-agent platform where a router dispatches specialist work to dedicated profiles, each with isolated tools, memory and skills.",
-   "since": "2026-04-08",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "hermes/profiles",
-    "commits": null,
-    "origin": null,
-    "file": "personal/workspace/skills/himalaya/_meta.json"
-   },
-   "stage": "stage-7",
-   "link": "cv-named",
-   "seq": 3
   },
   {
    "i": "09",
@@ -257,24 +223,7 @@
    },
    "stage": "stage-6",
    "link": "date-overlap",
-   "seq": 4
-  },
-  {
-   "i": "12",
-   "t": "ES Day Trading & Swing Signal System",
-   "tag": "Python · IBKR",
-   "l": "Rule-based signal engines for US index futures, connected to Interactive Brokers — risk rules first, signal-hunting second.",
-   "since": "2026-06-29",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "hermes/projects/trading/research/swing_signal",
-    "commits": null,
-    "origin": null,
-    "file": "signal_engine.py"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 5
+   "seq": 2
   },
   {
    "i": "02",
@@ -285,13 +234,13 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "job-hunter",
-    "commits": 194,
+    "commits": 228,
     "origin": "https://github.com/mkwu7380/job-hunter.git",
     "file": null
    },
    "stage": "stage-9",
    "link": "cv-named",
-   "seq": 6
+   "seq": 3
   },
   {
    "i": "05",
@@ -308,24 +257,7 @@
    },
    "stage": "stage-8",
    "link": "cv-named",
-   "seq": 7
-  },
-  {
-   "i": "14",
-   "t": "Jawline Lab",
-   "tag": "3D · Three.js",
-   "l": "An interactive 3D model for understanding how head position, jaw angle and body fat affect the jawline — plus the exercises that address it.",
-   "since": "2026-12-08",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "jawline-3d",
-    "commits": null,
-    "origin": null,
-    "file": "research.md"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 8
+   "seq": 4
   },
   {
    "i": "20",
@@ -336,13 +268,30 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "travel-planner",
-    "commits": 637,
+    "commits": 757,
     "origin": "https://github.com/mkwu7380/tripflow.git",
     "file": null
    },
    "stage": "stage-10",
    "link": "after-employment",
-   "seq": 9
+   "seq": 5
+  },
+  {
+   "i": "21",
+   "t": "Telegram Mini App in Rust",
+   "tag": "Rust · Telegram · SSH",
+   "l": "A small app inside Telegram that lets me run my Mac from my phone: see what the scheduled jobs did, approve the next step, and send work to my Windows PC. The server behind it is written in Rust.",
+   "since": "2026-12-22",
+   "basis": "git-first-author-date",
+   "evidence": {
+    "repo": "claw",
+    "commits": 173,
+    "origin": null,
+    "file": null
+   },
+   "stage": "stage-10",
+   "link": "after-employment",
+   "seq": 6
   }
  ],
  "undatedCount": 0

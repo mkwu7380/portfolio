@@ -71,10 +71,12 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
     if (scene.at !== undefined) return scene.at;
     const y = clamp(-root.getBoundingClientRect().top / secs[0].offsetHeight, 0, secs.length - 1),
       i = Math.floor(y);
-    return Math.min(secs.length - 1, i + ease(clamp((y - i - 0.3) / 0.7)));
+    return Math.min(secs.length - 1, i + ease(clamp((y - i - 0.42) / 0.58)));
   }
   function words(p) {
-    txt.forEach((t, i) => t.classList.toggle('on', Math.abs(p - i) < 0.2));
+    // Only once the words have reached their place and the scene is close to it:
+    // on the way they would run across the Earth.
+    txt.forEach((t, i) => t.classList.toggle('on', Math.abs(p - i) < 0.06 && t.getBoundingClientRect().top < 4));
   }
 
   const DPR = Math.min(devicePixelRatio, 2);
@@ -468,7 +470,10 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     };
     draw();
     document.fonts.ready.then(draw);
-    const d = mesh(new T.BoxGeometry(5.6, 3.5, 0.12), [dark, dark, dark, dark, dark, dark], 0, 0, 0, g);
+    const d = mesh(new T.BoxGeometry(5.6, 3.5, 0.12), dark, 0, 0, 0, g);
+    const face = new T.Mesh(new T.PlaneGeometry(5.6, 3.5), new T.MeshBasicMaterial({ map: tx, toneMapped: false }));
+    face.position.z = 0.1;
+    d.add(face);
     moves.push((t) => {
       const u = 0.5 + 0.5 * Math.sin(t * 1.5);
       d.position.set(2, 5 + u * 1.4, 2.4);
@@ -719,7 +724,8 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   // Camera: [look x, look y, camera height over look, distance]
   let W = 1,
     H = 1,
-    tall = false;
+    tall = false,
+    ends = [];
   function size() {
     W = stage.clientWidth || 1;
     H = stage.clientHeight || 1;
@@ -727,9 +733,42 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     cam.aspect = W / H;
     tall = W / H < 0.85;
     cam.updateProjectionMatrix();
+    ends = txt.map((x) => x.lastElementChild.getBoundingClientRect().bottom - x.getBoundingClientRect().top);
+  }
+  // On an upright phone the words sit above the scene. However long they are, the
+  // scene keeps below them: smaller first, then further down. On a phone on its
+  // side it keeps below the bar.
+  const TOP = 6.4; // the tallest thing beside the person, above the ground
+  const yOf = (y) => (1 - tmp.set(0, y, 0).project(cam).y) * 0.5 * H;
+  function below(end) {
+    cam.clearViewOffset();
+    cam.updateMatrixWorld();
+    const top = yOf(RAD + TOP), tallness = yOf(RAD) - top, want = end + 12;
+    const s = Math.min(1, Math.max(0.35, ((H - want) * 0.66) / tallness));
+    // Smaller about the middle, with the top edge at the words' end or lower.
+    const y = Math.min(H / 2 - H / 2 / s, top - want / s);
+    if (s < 1 || y < 0) cam.setViewOffset(W, H, W / 2 - W / 2 / s, y, W / s, H / s);
+    return s;
   }
   new ResizeObserver(size).observe(stage);
   size();
+  document.fonts.ready.then(size);
+  if (secs.length) {
+    // A new window size changes the height of every stop: stay at the same one.
+    const place = () => -root.getBoundingClientRect().top / secs[0].offsetHeight;
+    let at = place(), wide = innerWidth;
+    addEventListener('scroll', () => { if (innerWidth === wide) at = place(); }, { passive: true });
+    addEventListener('resize', () => {
+      if (innerWidth === wide) return;
+      wide = innerWidth;
+      if (at > 0 && at < secs.length) scrollTo({ top: root.offsetTop + at * secs[0].offsetHeight, behavior: 'instant' });
+    });
+    // Tab can reach the links of a stop that is not showing yet: walk there.
+    root.addEventListener('focusin', (e) => {
+      const i = secs.findIndex((s) => s.contains(e.target));
+      if (i >= 0 && !txt[i].classList.contains('on')) scrollTo({ top: root.offsetTop + (i + 0.1) * secs[0].offsetHeight, behavior: 'instant' });
+    });
+  }
   let first = 1,
     end = 0;
   const views = () => {
@@ -741,7 +780,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
         }
       : {
           near: [Math.min(-1.2, -1.9 * a + 0.2) + 1.1 * end, RAD + 2.5, 4, 26 + 1.5 * end],
-          far: [-5.5 * a, mix(1.6, 4.1, first), 12, mix(56, 51, first)],
+          far: [-mix(5.5, 6.6, first) * a, mix(1.6, 4.1, first), 12, mix(56, 51, first)],
         };
   };
   // Dragging the Earth walks the figure; letting go finishes the lap
@@ -750,6 +789,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     goal = 0,
     held = null;
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
     held = e.clientX;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('held');
@@ -857,8 +897,9 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     }
     if (gait && (tick += dt) > 0.12) {
       tick = 0;
-      const w = k < 0.25 ? 'Standing' : `${Math.round(cad)} steps a minute`;
+      const w = k < 0.25 || cad < 40 ? 'Standing' : `${Math.round(cad)} steps a minute`;
       if (w !== shown) gait.textContent = shown = w;
+      gait.classList.toggle('on', born > 2.4);
     }
     // Close at each stop, far enough to see the whole Earth in between
     first = 1 - clamp(p);
@@ -872,11 +913,16 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     look.set(o[0], o[1], 0);
     cam.position.set(o[0] + (tall ? 0 : 1.5), o[1] + o[2], o[3]);
     cam.lookAt(look);
-    U.K.value = H / (2 * Math.tan((cam.fov * rad) / 2));
+    const fit = tall && ends.length ? below(mix(ends[i], ends[i + 1], ease(q))) : H < 560 && ends.length ? below(56) : (cam.view && cam.clearViewOffset(), 1);
+    U.K.value = (fit * H) / (2 * Math.tan((cam.fov * rad) / 2));
     R.render(S, cam);
   }
   new IntersectionObserver(([e]) => {
     last = performance.now();
+    // Nothing moved while the scene was off screen, so start where the page is now.
+    p = where();
+    ang = way(p) + extra;
+    v = 0;
     R.setAnimationLoop(e.isIntersecting ? frame : null);
   }).observe(stage);
   root.classList.add('is-live');

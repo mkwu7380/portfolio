@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T16:13:19",
+ "generated": "2026-12-31T00:41:20",
  "machine": "/Users/macbookpro/project",
  "method": {
   "git": "git log --all --format=%ad --date=short (author date) and %cd (committer date)",
@@ -14,9 +14,9 @@
      "repos": [
       {
        "repo": "gaitflow",
-       "commits": 524,
+       "commits": 530,
        "first": "2026-01-29",
-       "last": "2026-12-28",
+       "last": "2026-12-31",
        "origin": "git@github.com:mkwu7380/gaitflow.git"
       }
      ]
@@ -25,7 +25,7 @@
    "since": "2026-01-29",
    "basis": "git-first-author-date",
    "repo": "gaitflow",
-   "commits": 524,
+   "commits": 530,
    "origin": "git@github.com:mkwu7380/gaitflow.git",
    "authors": [
     [
@@ -45,7 +45,7 @@
      35
     ]
    ],
-   "last_author_date": "2026-12-28"
+   "last_author_date": "2026-12-31"
   },
   "02": {
    "candidates": [
@@ -55,9 +55,9 @@
      "repos": [
       {
        "repo": "job-hunter",
-       "commits": 194,
+       "commits": 228,
        "first": "2026-10-16",
-       "last": "2026-12-30",
+       "last": "2026-12-31",
        "origin": "https://github.com/mkwu7380/job-hunter.git"
       }
      ]
@@ -66,12 +66,12 @@
    "since": "2026-10-16",
    "basis": "git-first-author-date",
    "repo": "job-hunter",
-   "commits": 194,
+   "commits": 228,
    "origin": "https://github.com/mkwu7380/job-hunter.git",
    "authors": [
     [
      "mkwu7380 <mkwu7380@users.noreply.github.com>",
-     159
+     193
     ],
     [
      "Claw <claw@local>",
@@ -86,20 +86,7 @@
      3
     ]
    ],
-   "last_author_date": "2026-12-30"
-  },
-  "03": {
-   "candidates": [
-    {
-     "path": "hermes/profiles",
-     "exists": true,
-     "repos": []
-    }
-   ],
-   "since": "2026-04-08",
-   "basis": "earliest-own-file-mtime",
-   "repo": "hermes/profiles",
-   "evidence_file": "personal/workspace/skills/himalaya/_meta.json"
+   "last_author_date": "2026-12-31"
   },
   "05": {
    "candidates": [
@@ -127,45 +114,6 @@
    "repo": "campus_api",
    "evidence_file": "manage.py"
   },
-  "10": {
-   "candidates": [
-    {
-     "path": "taskflow",
-     "exists": true,
-     "repos": []
-    }
-   ],
-   "since": "2026-03-22",
-   "basis": "earliest-own-file-mtime",
-   "repo": "taskflow",
-   "evidence_file": "PRODUCT_BACKLOG.md"
-  },
-  "12": {
-   "candidates": [
-    {
-     "path": "hermes/projects/trading/research/swing_signal",
-     "exists": true,
-     "repos": []
-    }
-   ],
-   "since": "2026-06-29",
-   "basis": "earliest-own-file-mtime",
-   "repo": "hermes/projects/trading/research/swing_signal",
-   "evidence_file": "signal_engine.py"
-  },
-  "14": {
-   "candidates": [
-    {
-     "path": "jawline-3d",
-     "exists": true,
-     "repos": []
-    }
-   ],
-   "since": "2026-12-08",
-   "basis": "earliest-own-file-mtime",
-   "repo": "jawline-3d",
-   "evidence_file": "research.md"
-  },
   "20": {
    "candidates": [
     {
@@ -174,7 +122,7 @@
      "repos": [
       {
        "repo": "travel-planner",
-       "commits": 637,
+       "commits": 757,
        "first": "2026-12-16",
        "last": "2026-12-30",
        "origin": "https://github.com/mkwu7380/tripflow.git"
@@ -185,23 +133,52 @@
    "since": "2026-12-16",
    "basis": "git-first-author-date",
    "repo": "travel-planner",
-   "commits": 637,
+   "commits": 757,
    "origin": "https://github.com/mkwu7380/tripflow.git",
    "authors": [
     [
      "Claude <noreply@anthropic.com>",
-     294
+     357
     ],
     [
      "mkwu7380 <mkwu7380@users.noreply.github.com>",
-     236
+     290
     ],
     [
      "Michael Wu <10398398+mkwu7380@users.noreply.github.com>",
-     107
+     110
     ]
    ],
    "last_author_date": "2026-12-30"
+  },
+  "21": {
+   "candidates": [
+    {
+     "path": "claw",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "claw",
+       "commits": 173,
+       "first": "2026-12-22",
+       "last": "2026-12-31",
+       "origin": null
+      }
+     ]
+    }
+   ],
+   "since": "2026-12-22",
+   "basis": "git-first-author-date",
+   "repo": "claw",
+   "commits": 173,
+   "origin": null,
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     173
+    ]
+   ],
+   "last_author_date": "2026-12-31"
   }
  }
 }

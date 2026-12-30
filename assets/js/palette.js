@@ -8,23 +8,30 @@
 import { PROJECTS, CATEGORIES } from './data/projects.js';
 
 const PAGES = [
-  { title: 'Home', url: 'index.html', meta: 'Hero, selected work, focus areas', group: 'Pages' },
-  { title: 'Work', url: 'work.html', meta: 'All projects, filterable', group: 'Pages' },
-  { title: 'About', url: 'about.html', meta: 'Experience, stack, agent system, education', group: 'Pages' },
+  { title: 'Home', url: 'index.html', meta: 'The walk, my jobs, my apps', group: 'Pages' },
+  { title: 'Work', url: 'work.html', meta: 'Jobs, apps and projects you can try', group: 'Pages' },
+  { title: 'About', url: 'about.html', meta: 'Experience, stack, education', group: 'Pages' },
   { title: 'Contact', url: 'contact.html', meta: 'Email, phone, CV, what I am looking for', group: 'Pages' },
 ];
 
+const JOBS = [
+  { title: 'Octopus', url: 'work.html#octopus', meta: 'Swift, React, iAM Smart sign-in' },
+  { title: 'Hang Seng Bank', url: 'work.html#hang-seng', meta: 'SwiftUI, MVVM, unit tests' },
+  { title: 'GreenTomato', url: 'work.html#greentomato', meta: 'UIKit, REST APIs, caching' },
+];
+
 const ACTIONS = [
-  { title: 'Download CV', url: 'cv/Michael-Chun-Kin-Wu-CV.pdf', meta: 'PDF · 3 pages', group: 'Actions', external: true },
-  { title: 'Send an email', url: 'mailto:wuchunkin123@gmail.com', meta: 'wuchunkin123@gmail.com', group: 'Actions', external: true },
-  { title: 'GitHub profile', url: 'https://github.com/mkwu7380', meta: 'github.com/mkwu7380', group: 'Actions', external: true },
-  { title: 'LinkedIn profile', url: 'https://linkedin.com/in/michael-chun-kin-wu-67952b141', meta: 'Michael Chun Kin Wu', group: 'Actions', external: true },
+  { title: 'Download CV', url: 'cv/Michael-Chun-Kin-Wu-CV.pdf', meta: 'PDF · 3 pages', group: 'Actions' },
+  { title: 'Send an email', url: 'mailto:wuchunkin123@gmail.com', meta: 'wuchunkin123@gmail.com', group: 'Actions' },
+  { title: 'GitHub profile', url: 'https://github.com/mkwu7380', meta: 'github.com/mkwu7380', group: 'Actions' },
+  { title: 'LinkedIn profile', url: 'https://linkedin.com/in/michael-chun-kin-wu-67952b141', meta: 'Michael Chun Kin Wu', group: 'Actions' },
 ];
 
 function buildIndex() {
   const items = [];
   for (const p of PAGES) items.push({ ...p, kind: 'page', hay: `${p.title} ${p.meta}`.toLowerCase() });
   for (const a of ACTIONS) items.push({ ...a, kind: 'action', hay: `${a.title} ${a.meta}`.toLowerCase() });
+  for (const j of JOBS) items.push({ ...j, group: 'Jobs', kind: 'job', hay: `${j.title} ${j.meta}`.toLowerCase() });
   for (const pr of PROJECTS) {
     const cat = pr.c.map((c) => (CATEGORIES.find((x) => x.key === c) || {}).label || c).join(' · ');
     items.push({
@@ -40,26 +47,21 @@ function buildIndex() {
   return items;
 }
 
-/* Subsequence match with a bonus for contiguous and word-boundary hits, so
-   "swui" finds "SwiftUI" and "step" finds "StepFlow". */
+/* Every typed word must start a word of the entry, or sit inside its title, so
+   "flow" finds StepFlow and a word the site does not have finds nothing. */
 function score(item, q) {
-  if (!q) return item.kind === 'page' ? 100 : item.kind === 'action' ? 90 : 10;
-  const hay = item.hay;
-  let hi = 0;
+  if (!q) return item.kind === 'page' ? 100 : item.kind === 'action' ? 90 : item.kind === 'job' ? 50 : 10;
+  const title = item.title.toLowerCase();
   let s = 0;
-  let streak = 0;
-  for (let i = 0; i < q.length; i++) {
-    const c = q[i];
-    if (c === ' ') continue;
-    const at = hay.indexOf(c, hi);
-    if (at === -1) return -1;
-    if (at === hi && hi > 0) { streak++; s += 12 + streak * 4; }
-    else { streak = 0; s += 6; }
-    if (at === 0 || hay[at - 1] === ' ' || hay[at - 1] === '-' || hay[at - 1] === '/') s += 14;
-    hi = at + 1;
+  for (const w of q.split(/\s+/)) {
+    const starts = (t) => t.split(/[^\p{L}\p{N}+#]+/u).some((x) => x.startsWith(w)) || (/[^\p{L}\p{N}]/u.test(w) && t.includes(w));
+    if (title.startsWith(w)) s += 100;
+    else if (starts(title)) s += 80;
+    else if (title.includes(w)) s += 60;
+    else if (starts(item.hay)) s += 20;
+    else return -1;
   }
-  // Prefer shorter haystacks so a title beats a long description.
-  return s - Math.floor(hay.length / 40);
+  return s;
 }
 
 export function initPalette({ page } = {}) {
@@ -76,9 +78,9 @@ export function initPalette({ page } = {}) {
     <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search projects and pages">
       <div class="palette-field">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
-        <input type="text" class="palette-input" id="paletteInput" placeholder="Search projects, stack, pages…"
+        <input type="text" class="palette-input" id="paletteInput" placeholder="Search the site"
                role="combobox" aria-expanded="true" aria-controls="paletteResults" aria-autocomplete="list" autocomplete="off" spellcheck="false">
-        <kbd class="palette-esc">Esc</kbd>
+        <button type="button" class="palette-esc" tabindex="-1">Close</button>
       </div>
       <div class="palette-results" id="paletteResults" role="listbox" aria-label="Results"></div>
       <div class="palette-foot">
@@ -100,6 +102,8 @@ export function initPalette({ page } = {}) {
       .sort((a, b) => b.s - a.s)
       .slice(0, 40)
       .map((x) => x.it);
+    const order = [...new Set(scored.map((it) => it.group))];
+    scored.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 
     items = scored;
     active = 0;
@@ -116,7 +120,7 @@ export function initPalette({ page } = {}) {
         group = it.group;
         html += `<p class="palette-group">${group}</p>`;
       }
-      html += `<a class="palette-item${i === 0 ? ' is-active' : ''}" role="option" aria-selected="${i === 0}" data-i="${i}" href="${it.url}">
+      html += `<a class="palette-item${i === 0 ? ' is-active' : ''}" role="option" tabindex="-1" aria-selected="${i === 0}" data-i="${i}" href="${it.url}">
         <span class="palette-item-title">${it.title}</span>
         <span class="palette-item-meta">${it.meta}</span>
       </a>`;
@@ -161,10 +165,13 @@ export function initPalette({ page } = {}) {
    * location.href, a real click is dispatched on a temporary anchor so
    * the page-transition module sees it and can play the sheet on the way
    * out. With reduced motion, or no WebGL, the click simply navigates. */
-  function go(url) {
+  function go(node, newTab) {
+    const it = items[Number(node.dataset.i)];
     hide();
     var a = document.createElement('a');
-    a.href = url;
+    a.href = it.url;
+    if (it.url.endsWith('.pdf')) a.download = '';
+    else if (newTab || /^https?:/.test(it.url)) { a.target = '_blank'; a.rel = 'noopener'; }
     a.style.position = 'absolute';
     a.style.width = '1px';
     a.style.height = '1px';
@@ -176,7 +183,7 @@ export function initPalette({ page } = {}) {
   }
 
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) hide();
+    if (e.target === overlay || e.target.closest('.palette-esc')) hide();
   });
 
   input.addEventListener('input', () => render(input.value));
@@ -187,15 +194,17 @@ export function initPalette({ page } = {}) {
     else if (e.key === 'Enter') {
       e.preventDefault();
       const node = results.querySelectorAll('.palette-item')[active];
-      if (node) go(node.getAttribute('href'));
+      if (node) go(node, e.metaKey || e.ctrlKey);
     } else if (e.key === 'Escape') { e.preventDefault(); hide(); }
+    // The box is a dialog: Tab has nowhere else to go, the arrows move.
+    else if (e.key === 'Tab') e.preventDefault();
   });
 
   results.addEventListener('click', (e) => {
     const node = e.target.closest('.palette-item');
     if (!node) return;
     e.preventDefault();
-    go(node.getAttribute('href'));
+    go(node, e.metaKey || e.ctrlKey);
   });
 
   results.addEventListener('mousemove', (e) => {

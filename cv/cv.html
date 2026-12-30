@@ -28,6 +28,7 @@
     font-size: 9.9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
     color: #16150f; margin: 10px 0 4px; padding-bottom: 3px;
     border-bottom: 1px solid #ddd8cc;
+    break-after: avoid; page-break-after: avoid;
   }
 
   h3 { font-size: 9.9pt; font-weight: 700; margin-bottom: 1px; }
@@ -42,7 +43,7 @@
 
   p { margin: 3px 0; }
 
-  .skills { font-size: 8.8pt; line-height: 1.45; }
+  .skills { font-size: 8.8pt; line-height: 1.45; break-inside: avoid; page-break-inside: avoid; }
   .skills b { font-weight: 700; }
   .skills-row { margin-bottom: 2.5px; }
 
@@ -148,17 +149,6 @@
 </div>
 
 <div class="entry">
-  <h3>TaskFlow <span class="role">— full-stack task management</span></h3>
-  <div class="meta">2026</div>
-  <ul>
-    <li>Delivered a task-management web application on an npm-workspaces monorepo: Vite + React client, Node.js / Express API server, PostgreSQL 16 for data.</li>
-    <li>JWT authentication with short-lived access tokens and rotating refresh tokens, plus a dedicated test database and a Knex migration path.</li>
-    <li>Concurrent dev servers, environment-driven configuration for local and CI, and a Jest / React Testing Library / Supertest test layer.</li>
-  </ul>
-  <p class="skills"><b>Skills:</b> React 18, React Router, Node.js, Express, PostgreSQL, Knex, JWT, Vite, Jest, Supertest</p>
-</div>
-
-<div class="entry">
   <h3>CFA Revise <span class="role">— React quiz application</span></h3>
   <div class="meta">2026</div>
   <ul>
@@ -169,37 +159,7 @@
   <p class="skills"><b>Skills:</b> React, Vite, state management, browser persistence, evidence-based revision design</p>
 </div>
 
-<div class="entry">
-  <h3>Jawline Lab <span class="role">— interactive 3D on the web</span></h3>
-  <div class="meta">2026</div>
-  <ul>
-    <li>Built an interactive Three.js model with procedural head, neck and body geometry driven by five sliders, each with live measurement readouts.</li>
-    <li>Four evidence-based exercises with animation — chin tuck, SCM stretch, doorway chest pull, wall slide with scapular squeeze — with a research file citing the evidence base, sample sizes and limitations.</li>
-  </ul>
-  <p class="skills"><b>Skills:</b> Three.js, procedural geometry, interaction design, technical writing, evidence research</p>
-</div>
-
-<div class="entry">
-  <h3>ES Day Trading &amp; Swing Signal System</h3>
-  <div class="meta">2026</div>
-  <ul>
-    <li>Built rule-based signal engines for US index futures connected to Interactive Brokers, with risk rules ahead of signal hunting: EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, fixed stop-loss and take-profit, session-window filtering.</li>
-    <li>IBKR connector for live and paper trading, a backtest harness, nightly market-data collection, and a separate swing-signal engine with macro filters and an outbox delivery path.</li>
-  </ul>
-  <p class="skills"><b>Skills:</b> Python, IBKR API, EMA / RSI / MACD, backtesting, risk management, scheduled data collection</p>
-</div>
-
 <h2>Personal Projects</h2>
-
-<div class="entry">
-  <h3>AI Operations Assistant Platform</h3>
-  <div class="meta">2026 – Present</div>
-  <ul>
-    <li>Designed and operate a multi-agent AI automation system with provider failover for guaranteed uptime, and manage OAuth token lifecycle for third-party API integrations — directly transferable to the iAM Smart OAuth work above.</li>
-    <li>Diagnose live production issues through structured root-cause testing rather than assumption, a verify-before-claim discipline suited to data-sensitive operations.</li>
-  </ul>
-  <p class="skills"><b>Skills:</b> AI/LLM integration, OAuth &amp; API authentication, workflow automation, production debugging</p>
-</div>
 
 <div class="entry">
   <h3>Self-Hosted Generative AI Image &amp; Video Pipeline</h3>

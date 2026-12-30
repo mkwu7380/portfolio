@@ -1,31 +1,31 @@
 # Portfolio — Michael Chun Kin Wu
 
 Static portfolio site: CV, professional experience, and projects built across
-the Hermes agent profiles (ios, personal, company, trading, sports).
+native iOS, web and automation.
 
 ## Structure
 
 ```
-index.html                 home — the walk round the particle Earth, selected work, focus areas
-work.html                  every project — filters, search, sort, grid/list, expandable detail
-about.html                 the whole career, stack, multi-agent work, education, router simulator
+index.html                 home — the walk round the particle Earth, three jobs to try, two apps
+work.html                  jobs, apps and projects, one at a time, each with something to try
+about.html                 the whole career, stack, education
 contact.html               contact details, CV, copy actions, role-condition form
 assets/css/style.css       tokens and base styles (ink dots: black, white, grey)
 assets/css/extensions.css  the walk scene and the page components
+docs/DESIGN.md             the design system: space, type, parts, scene rules
 assets/js/main.js          shared behaviour, page-aware via <body data-page="...">
 assets/js/page-transition.js  cross-page transition (Three.js sheet, native fallback)
 assets/js/walk.js          the particle Earth and the particle person, on all four pages
 assets/walk/               its data: body dots, land bitmap, joints, two app screens
 assets/js/palette.js       Cmd/Ctrl+K command palette across pages, actions and projects
-assets/js/work.js          catalogue workspace — URL-backed filters, search, sort, views
-assets/js/simulator.js     agent-router simulator mirroring the real profile lanes
+assets/js/play.js          the work you can try: panel switcher, phones, one demo per job or project
 assets/js/fit-form.js      role-condition form on the contact page
 assets/js/data/projects.js ES module export of the project catalogue (no runtime fetch)
 assets/js/data/projects.json   the project catalogue, source of truth
 assets/js/data/chronology-evidence.json   generated: verified dates + basis per project
 assets/js/data/branch-tree.json           generated: CV spine -> project tree
 assets/vendor/              vendored Three.js 0.180.0 (three.module + three.core)
-assets/img/                screenshots + architecture diagrams (SVG)
+assets/img/                share image, and apps/ with the app screens
 tools/site/                the site pipeline — scanner, tree builder, generator, drift guard
 cv/cv.html                 print source for the PDF CV
 cv/Michael-Chun-Kin-Wu-CV.pdf   downloadable CV
@@ -139,10 +139,6 @@ Git history of each project and records, per project, the date, its basis
 origin remote. Nothing on the site states a date that the scanner did not
 verify.
 
-The router simulator on the about page mirrors the real Hermes profile lanes
-(`personal`, `company`, `trading`, `sports`, `ios`) and their precedence rules.
-If a profile's scope changes, update `assets/js/simulator.js` to match.
-
 ## Deployment
 
 GitHub Pages via the `deploy.yml` workflow — push to `main` and the site
@@ -155,7 +151,6 @@ publishes automatically. Repository settings: Pages → Source → GitHub Action
   background tab where `IntersectionObserver` never fires) all content stays
   visible.
 - `prefers-reduced-motion` disables the animation.
-- The work page state lives in the URL (`?cat=`, `?q=`, `?sort=`, `?view=`), so a
-  filtered view can be shared or bookmarked and the back button works.
+- The open panel is in the address (`work.html#octopus`, `work.html#p-01`), so it can be shared.
 - Project data is an ES module rather than a runtime `fetch`, so the site still
   works when opened directly from disk over `file://`.

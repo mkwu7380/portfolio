@@ -65,6 +65,33 @@ export const PROJECTS = [
     "store": "https://apps.apple.com/hk/app/trip-flow/id6848973380"
   },
   {
+    "i": "21",
+    "t": "Telegram Mini App in Rust",
+    "tag": "Rust · Telegram · SSH",
+    "p": [
+      "automation"
+    ],
+    "l": "A small app inside Telegram that lets me run my Mac from my phone: see what the scheduled jobs did, approve the next step, and send work to my Windows PC. The server behind it is written in Rust.",
+    "b": [
+      "The Rust server builds every screen itself, so the phone only has to show HTML. Its only libraries read JSON and TOML.",
+      "Telegram signs who opened the app. The server checks that HMAC signature, the person and the age of the sign-in before it shows anything.",
+      "The Mac and the Windows PC work together over SSH: the Mac sends graphics work to the PC, and the PC can ask the Mac questions.",
+      "The PC's key may start only two programs on the Mac. Each request is recognised in full or refused, and none of it is handed to a shell.",
+      "More than 290 automated tests, many of them about what must be refused."
+    ],
+    "g": [
+      "Rust",
+      "Telegram Mini Apps",
+      "SSH",
+      "HMAC",
+      "macOS",
+      "Windows"
+    ],
+    "c": [
+      "ai"
+    ]
+  },
+  {
     "i": "02",
     "t": "Job Application Pipeline",
     "tag": "Python · Automation",
@@ -85,31 +112,6 @@ export const PROJECTS = [
       "SMTP",
       "Telegram Bot API",
       "SQLite"
-    ],
-    "c": [
-      "ai"
-    ]
-  },
-  {
-    "i": "03",
-    "t": "MK AI Group — 5-agent routing system",
-    "tag": "Python · Multi-agent",
-    "p": [
-      "automation"
-    ],
-    "l": "A self-hosted multi-agent platform where a router dispatches specialist work to dedicated profiles, each with isolated tools, memory and skills.",
-    "b": [
-      "Claw — router and personal assistant; Coding Bot — Swift, watchOS, mobile; Company Bot — operations and business automation; Kai — IBKR and index futures; Sports Bot — volleyball and training science.",
-      "Provider failover chain across model providers for guaranteed uptime, plus OAuth token lifecycle management for third-party APIs.",
-      "Scheduled cron pipelines for research digests, marketing content, backup rotation and end-of-day reporting."
-    ],
-    "g": [
-      "Python",
-      "LLM agents",
-      "Provider failover",
-      "OAuth 2.0",
-      "Cron",
-      "REST APIs"
     ],
     "c": [
       "ai"
@@ -163,77 +165,6 @@ export const PROJECTS = [
     "c": [
       "web"
     ]
-  },
-  {
-    "i": "10",
-    "t": "TaskFlow",
-    "tag": "React · Node",
-    "p": [
-      "web"
-    ],
-    "l": "A full-stack task management application — React front end, Node backend, PostgreSQL — with JWT auth and a monorepo layout.",
-    "b": [
-      "npm-workspaces monorepo: Vite React client, Node.js API server, PostgreSQL 16 for data.",
-      "JWT auth with short-lived access tokens and rotating refresh tokens, plus a dedicated test database.",
-      "Concurrent dev servers, migration scripts and environment-driven configuration for local and CI."
-    ],
-    "g": [
-      "React",
-      "Node.js",
-      "PostgreSQL",
-      "JWT",
-      "Vite"
-    ],
-    "c": [
-      "web"
-    ]
-  },
-  {
-    "i": "12",
-    "t": "ES Day Trading & Swing Signal System",
-    "tag": "Python · IBKR",
-    "p": [
-      "automation"
-    ],
-    "l": "Rule-based signal engines for US index futures, connected to Interactive Brokers — risk rules first, signal-hunting second.",
-    "b": [
-      "EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, with fixed stop-loss and take-profit and session-window filtering.",
-      "IBKR connector for live and paper trading, a backtest harness, and nightly market-data collection.",
-      "Separate swing-signal engine with macro filters, state tracking and an outbox delivery path."
-    ],
-    "g": [
-      "Python",
-      "IBKR API",
-      "EMA / RSI / MACD",
-      "Backtesting",
-      "Risk management"
-    ],
-    "c": [
-      "finance"
-    ]
-  },
-  {
-    "i": "14",
-    "t": "Jawline Lab",
-    "tag": "3D · Three.js",
-    "p": [
-      "web"
-    ],
-    "l": "An interactive 3D model for understanding how head position, jaw angle and body fat affect the jawline — plus the exercises that address it.",
-    "b": [
-      "Procedural head, neck and body geometry driven by five sliders, with measurement readouts.",
-      "Four evidence-based exercises with animation: chin tuck, SCM stretch, doorway chest pull, wall slide plus scapular squeeze.",
-      "research.md cites the evidence base, sample sizes and limitations, with an explicit not-medical-advice disclaimer."
-    ],
-    "g": [
-      "Three.js",
-      "Procedural geometry",
-      "Interaction design",
-      "Evidence research"
-    ],
-    "c": [
-      "3d"
-    ]
   }
 ];
 
@@ -246,22 +177,12 @@ export const CATEGORIES = [
   {
     "key": "ai",
     "label": "AI",
-    "blurb": "LLM agents, pipelines and automation"
+    "blurb": "Pipelines and automation"
   },
   {
     "key": "web",
     "label": "Web",
     "blurb": "Sites, web apps and backend APIs"
-  },
-  {
-    "key": "3d",
-    "label": "3D",
-    "blurb": "Real-time WebGL and procedural geometry"
-  },
-  {
-    "key": "finance",
-    "label": "Finance",
-    "blurb": "Trading systems and quant research"
   }
 ];
 
