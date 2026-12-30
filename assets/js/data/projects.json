@@ -22,7 +22,37 @@
     ],
     "c": [
       "mobile"
-    ]
+    ],
+    "store": "https://apps.apple.com/hk/app/stepflow-step-by-step/id6758419430"
+  },
+  {
+    "i": "20",
+    "t": "TripFlow — Trip Planning App",
+    "tag": "iOS · SwiftUI · MapKit",
+    "p": [
+      "ios"
+    ],
+    "l": "A trip planner for independent travellers, live on the App Store. Itinerary, routes and budget work on the phone without an account; sync starts only if you sign in with Apple.",
+    "b": [
+      "Day-by-day timelines with drag-and-drop ordering, route maps, travel times between stops, and hand-off to Apple Maps, Google Maps or Waze.",
+      "Home Screen and Lock Screen widgets plus a Live Activity show the next stop, and a stop can be ticked off from the widget.",
+      "Runs on its own places backend: a Rust importer loads OpenStreetMap and Wikipedia data for a list of 126 cities into Postgres, and a Deno API serves it to the app.",
+      "Friends edit one trip together through invite codes, synced with Supabase. Free to use, with a one-off in-app purchase that lifts the trip and stop limits."
+    ],
+    "g": [
+      "SwiftUI",
+      "SwiftData",
+      "MapKit",
+      "WidgetKit",
+      "ActivityKit",
+      "StoreKit",
+      "Supabase",
+      "Rust"
+    ],
+    "c": [
+      "mobile"
+    ],
+    "store": "https://apps.apple.com/hk/app/trip-flow/id6848973380"
   },
   {
     "i": "02",

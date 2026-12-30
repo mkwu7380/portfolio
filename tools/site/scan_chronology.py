@@ -42,13 +42,14 @@ ROOTMAP = {
     '17': ['hermes/projects/company/site', 'openclaw/personal'],
     '18': ['hermes/projects/personal/scripts'],
     '19': ['cfa-revise'],
+    '20': ['travel-planner'],
 }
 
 # Directories that are dependencies, vendored code or generated output.
 SKIP_DIRS = {
     '.git', 'node_modules', 'build', 'Build', 'Pods', 'DerivedData', '.next',
     'dist', 'out', 'vendor', '.venv', 'venv', 'venv2', 'env', '__pycache__',
-    '.cache', 'coverage', '.build', 'Temp', '.dart_tool', '.idea', '.vscode',
+    '.cache', 'cache', 'coverage', '.build', 'Temp', '.dart_tool', '.idea', '.vscode',
     'site-packages', 'models', 'checkpoints', 'pretrained_models', 'third_party',
     '3rdparty', 'external', 'upstream', 'clones', 'charakuru', 'sf3d', 'sf3d-arm',
     'Wav2Lip', 'cosyvoice.cpp', 'cosyvoice-runtime', 'stable-fast-3', 'bin',

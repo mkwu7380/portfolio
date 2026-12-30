@@ -98,8 +98,8 @@ Movie6 → iOS Developer, GreenTomato 2023-04 → Hang Seng 2023-08 →
 Octopus Cards 2024-09 → three CV personal projects (2026 - Present) →
 *Own work since leaving Octopus Cards Limited*.
 
-**Current split:** 3 `cv-named`, 6 `date-overlap`, 10 `after-employment`.
-All 18 nodes carry a verified date; 0 undated.
+**Current split:** 3 `cv-named`, 6 `date-overlap`, 11 `after-employment`.
+All 19 nodes carry a verified date; 0 undated.
 
 **Where the rendering work starts.** `assets/js/globe-scene.js` already exposes
 `onTurn()` / `onSettled()` / `tweenTo()`. `assets/js/own-projects.js` drives the
@@ -135,7 +135,9 @@ should become the branch state rather than being thrown away.
 
 ## 5. Facts already established (do not re-audit)
 
-- **18 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, 3 bullets and a stack.
+- **19 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
+- **Card order is the order of `projects.json`**, not the id. Ids are permanent, so TripFlow is `p-20` and sits second.
+- **App Store links** come from the optional `store` field in `projects.json` (StepFlow and TripFlow have one).
 - **CV:** 4 professional roles (Octopus/Appnovation, Hang Seng/GreenTomato,
   GreenTomato iOS, Movie6), 2 degrees, 3 personal projects, 3+ years (not 5).
 - **EveryCompanyClaw**'s real source is `~/project/hermes/projects/company/site`
@@ -155,24 +157,19 @@ should become the branch state rather than being thrown away.
 
 ## 6. Open work, in order
 
-1. **Build the particle-fork tree on the globe.** Use `branch-tree.json` as the
-   data source. The branch must carry content, not motion.
-2. **Make the globe the home page's centre** — currently `index.html` is
-   hero → CV timeline → dial → selected → focus. The target is a globe-first
-   home, with the CV tree hanging off it. Keep the four-page structure.
-3. **Generate `assets/js/data/projects.js` from `projects.json`.** It is still
-   hand-maintained; two copies of the same data is how drift happens. Write it
-   from the same pipeline so there is one source of truth.
-4. **Rewrite the Home section in the generator**, not in `index.html`. Edit
-   `tools/site/build_pages_v3.py` (and `index.source.html` where it feeds the
-   builder), regenerate, then confirm `check_drift.py` is green.
-5. **Second QA not yet cleared:** Work list mode / sort / direct-load URL
-   restore / empty state; About simulator (only 4 of 8 routes tested);
-   Contact clipboard write (needs a focused browser); mobile nav bleed-through;
-   `sitemap.xml` existence; Contact lede drift.
-6. **Bump the dynamic-import query** whenever `globe-scene.js` changes
-   (`./globe-scene.js?v=N`) — Pages caches modules for 600 s and will serve a
-   stale module otherwise.
+Done before 2026-12-30: the branch tree on the globe, the globe-first home page,
+`projects.js` generated from `projects.json`, and the Home rewrite in the generator.
+
+QA cleared on 2026-12-30: Work filters, search, sort, list view, empty state, Back
+and direct-load URLs; every About simulator lane; the Contact form and copy values;
+the mobile menu; `sitemap.xml`. The list view ignored the filters until then.
+
+1. **Contact clipboard write** is checked with a stubbed clipboard only. Press Copy
+   once in a focused browser.
+2. **`robots.txt` and `sitemap.xml` sit under `/portfolio/`**, and crawlers read
+   `robots.txt` only at the host root. Submit the sitemap in Google Search Console.
+3. **Module caching:** `main.js` passes its content stamp to every module, so there
+   is no version number to bump by hand. Regenerate the pages after any JS or CSS edit.
 
 ---
 

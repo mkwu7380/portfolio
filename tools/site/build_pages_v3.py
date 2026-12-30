@@ -244,10 +244,23 @@ def card_markup(article):
                        lambda m: m.group(1) + '<span class="card-plats">' + plats + '</span>',
                        a, count=1, flags=re.S)
         assert n == 1, 'p-%s has no card-tag to hang platforms on' % idx
+
+    # A shipped app links to its store page; the address is catalogue data.
+    store = CAT_BY_ID[idx].get('store')
+    if store:
+        a, n = re.subn(r'(<div class="tags">.*?</div>)',
+                       lambda m: m.group(1) + '\n          <p class="card-store"><a class="inline-link" href="%s"'
+                       ' target="_blank" rel="noopener">View on the App Store <span class="arr">→</span></a></p>'
+                       % html.escape(store, quote=True),
+                       a, count=1, flags=re.S)
+        assert n == 1, 'p-%s has no tags to hang the store link on' % idx
     return a
 
 CARDS = re.findall(r'<article class="card.*?</article>', PROJECTS, re.S)
-CARDS.sort(key=lambda a: int(re.search(r'data-index="(\d+)"', a).group(1)))
+# Catalogue order, not id order: ids are permanent, so a new project that
+# belongs near the top still gets the next free id.
+_ORDER = [p['i'] for p in CATALOGUE]
+CARDS.sort(key=lambda a: _ORDER.index(re.search(r'data-index="(\d+)"', a).group(1)))
 CARDS = [card_markup(a) for a in CARDS]
 assert len(CARDS) == N_PROJ, (len(CARDS), N_PROJ)
 
@@ -356,8 +369,11 @@ NO_GLOBE_NOTE = """<script>
 """
 
 # ================================================================ HOME
+HOME_IDS = {'01', '20', '02', '03'}
+
+
 def build_home():
-    feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in {'01', '02', '03'}]
+    feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in HOME_IDS]
     # Home reads as a page, not a catalogue: the platform pills fold into the
     # stack line as plain words (skipping any the line already says), and the
     # stack list at the foot is styled as one muted sentence in CSS. The work
@@ -560,7 +576,7 @@ def build_work():
         <div class="wrap">
           <p class="kicker">Work</p>
           <h1 class="page-title">{N_WORD} projects, and how they were built</h1>
-          <p class="page-lede">Every project here shipped something real: an app on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
+          <p class="page-lede">Every project here shipped something real: apps on the App Store, a service with users, a pipeline that ran unattended. Filter by category, search by stack, or sort the list to find the relevant thread.</p>
         </div>
       </section>
 
@@ -928,7 +944,7 @@ print('\n--- checks ---')
 for fn, c in OUT.items():
     print(f'{fn:14} main={c.count(chr(60) + "main id=" + chr(34) + "main" + chr(34) + chr(62))}  skip={"skip-link" in c}')
 assert len(re.findall(r'<article [^>]*class="card', OUT['work.html'])) == N_PROJ
-assert len(re.findall(r'<article [^>]*class="card', OUT['index.html'])) == 3
+assert len(re.findall(r'<article [^>]*class="card', OUT['index.html'])) == len(HOME_IDS)
 titles = [re.sub(r'<[^>]+>', '', re.search(r'<h3>(.*?)</h3>', a, re.S).group(1)).strip() for a in CARDS]
 for t in titles:
     assert any(t in c for c in OUT.values()), f'lost title {t}'

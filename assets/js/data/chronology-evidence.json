@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T16:17:51",
+ "generated": "2026-12-30T16:07:53",
  "machine": "/Users/macbookpro/project",
  "method": {
   "git": "git log --all --format=%ad --date=short (author date) and %cd (committer date)",
@@ -14,9 +14,9 @@
      "repos": [
       {
        "repo": "gaitflow",
-       "commits": 425,
+       "commits": 524,
        "first": "2026-01-29",
-       "last": "2026-07-02",
+       "last": "2026-12-28",
        "origin": "git@github.com:mkwu7380/gaitflow.git"
       }
      ]
@@ -25,7 +25,7 @@
    "since": "2026-01-29",
    "basis": "git-first-author-date",
    "repo": "gaitflow",
-   "commits": 425,
+   "commits": 524,
    "origin": "git@github.com:mkwu7380/gaitflow.git",
    "authors": [
     [
@@ -37,15 +37,15 @@
      135
     ],
     [
-     "wuchunkin <wuchunkin@hotmail.com>",
-     35
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     92
     ],
     [
-     "GaitFlow iOS Agent <mk@gaitflow.ai>",
-     18
+     "wuchunkin <wuchunkin@hotmail.com>",
+     35
     ]
    ],
-   "last_author_date": "2026-07-02"
+   "last_author_date": "2026-12-28"
   },
   "02": {
    "candidates": [
@@ -55,9 +55,9 @@
      "repos": [
       {
        "repo": "job-hunter",
-       "commits": 125,
+       "commits": 194,
        "first": "2026-10-16",
-       "last": "2026-12-08",
+       "last": "2026-12-30",
        "origin": "https://github.com/mkwu7380/job-hunter.git"
       }
      ]
@@ -66,12 +66,12 @@
    "since": "2026-10-16",
    "basis": "git-first-author-date",
    "repo": "job-hunter",
-   "commits": 125,
+   "commits": 194,
    "origin": "https://github.com/mkwu7380/job-hunter.git",
    "authors": [
     [
      "mkwu7380 <mkwu7380@users.noreply.github.com>",
-     90
+     159
     ],
     [
      "Claw <claw@local>",
@@ -86,7 +86,7 @@
      3
     ]
    ],
-   "last_author_date": "2026-12-08"
+   "last_author_date": "2026-12-30"
   },
   "03": {
    "candidates": [
@@ -99,7 +99,7 @@
    "since": "2026-04-08",
    "basis": "earliest-own-file-mtime",
    "repo": "hermes/profiles",
-   "evidence_file": "company/workspace/.config/threads-user.json"
+   "evidence_file": "personal/workspace/skills/himalaya/_meta.json"
   },
   "05": {
    "candidates": [
@@ -376,6 +376,43 @@
    "basis": "earliest-own-file-mtime",
    "repo": "cfa-revise",
    "evidence_file": "src/main.jsx"
+  },
+  "20": {
+   "candidates": [
+    {
+     "path": "travel-planner",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "travel-planner",
+       "commits": 637,
+       "first": "2026-12-16",
+       "last": "2026-12-30",
+       "origin": "https://github.com/mkwu7380/tripflow.git"
+      }
+     ]
+    }
+   ],
+   "since": "2026-12-16",
+   "basis": "git-first-author-date",
+   "repo": "travel-planner",
+   "commits": 637,
+   "origin": "https://github.com/mkwu7380/tripflow.git",
+   "authors": [
+    [
+     "Claude <noreply@anthropic.com>",
+     294
+    ],
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     236
+    ],
+    [
+     "Michael Wu <10398398+mkwu7380@users.noreply.github.com>",
+     107
+    ]
+   ],
+   "last_author_date": "2026-12-30"
   }
  }
 }

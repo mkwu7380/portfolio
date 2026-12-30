@@ -206,7 +206,7 @@ export const NODES = [
     "basis": "git-first-author-date",
     "evidence": {
       "repo": "gaitflow",
-      "commits": 425,
+      "commits": 524,
       "origin": "git@github.com:mkwu7380/gaitflow.git",
       "file": null
     },
@@ -259,7 +259,7 @@ export const NODES = [
       "repo": "hermes/profiles",
       "commits": null,
       "origin": null,
-      "file": "company/workspace/.config/threads-user.json"
+      "file": "personal/workspace/skills/himalaya/_meta.json"
     },
     "stage": "stage-7",
     "link": "cv-named",
@@ -376,7 +376,7 @@ export const NODES = [
     "basis": "git-first-author-date",
     "evidence": {
       "repo": "job-hunter",
-      "commits": 125,
+      "commits": 194,
       "origin": "https://github.com/mkwu7380/job-hunter.git",
       "file": null
     },
@@ -502,6 +502,23 @@ export const NODES = [
     "stage": "stage-10",
     "link": "after-employment",
     "seq": 18
+  },
+  {
+    "i": "20",
+    "t": "TripFlow — Trip Planning App",
+    "tag": "iOS · SwiftUI · MapKit",
+    "l": "A trip planner for independent travellers, live on the App Store. Itinerary, routes and budget work on the phone without an account; sync starts only if you sign in with Apple.",
+    "since": "2026-12-16",
+    "basis": "git-first-author-date",
+    "evidence": {
+      "repo": "travel-planner",
+      "commits": 637,
+      "origin": "https://github.com/mkwu7380/tripflow.git",
+      "file": null
+    },
+    "stage": "stage-10",
+    "link": "after-employment",
+    "seq": 19
   }
 ];
 
