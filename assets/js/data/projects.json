@@ -81,31 +81,6 @@
     ]
   },
   {
-    "i": "03",
-    "t": "MK AI Group — 5-agent routing system",
-    "tag": "Python · Multi-agent",
-    "p": [
-      "automation"
-    ],
-    "l": "A self-hosted multi-agent platform where a router dispatches specialist work to dedicated profiles, each with isolated tools, memory and skills.",
-    "b": [
-      "Claw — router and personal assistant; Coding Bot — Swift, watchOS, mobile; Company Bot — operations and business automation; Kai — IBKR and index futures; Sports Bot — volleyball and training science.",
-      "Provider failover chain across model providers for guaranteed uptime, plus OAuth token lifecycle management for third-party APIs.",
-      "Scheduled cron pipelines for research digests, marketing content, backup rotation and end-of-day reporting."
-    ],
-    "g": [
-      "Python",
-      "LLM agents",
-      "Provider failover",
-      "OAuth 2.0",
-      "Cron",
-      "REST APIs"
-    ],
-    "c": [
-      "ai"
-    ]
-  },
-  {
     "i": "05",
     "t": "Generative Image & Video Pipeline",
     "tag": "Python · Self-hosted GPU",
@@ -152,77 +127,6 @@
     ],
     "c": [
       "web"
-    ]
-  },
-  {
-    "i": "10",
-    "t": "TaskFlow",
-    "tag": "React · Node",
-    "p": [
-      "web"
-    ],
-    "l": "A full-stack task management application — React front end, Node backend, PostgreSQL — with JWT auth and a monorepo layout.",
-    "b": [
-      "npm-workspaces monorepo: Vite React client, Node.js API server, PostgreSQL 16 for data.",
-      "JWT auth with short-lived access tokens and rotating refresh tokens, plus a dedicated test database.",
-      "Concurrent dev servers, migration scripts and environment-driven configuration for local and CI."
-    ],
-    "g": [
-      "React",
-      "Node.js",
-      "PostgreSQL",
-      "JWT",
-      "Vite"
-    ],
-    "c": [
-      "web"
-    ]
-  },
-  {
-    "i": "12",
-    "t": "ES Day Trading & Swing Signal System",
-    "tag": "Python · IBKR",
-    "p": [
-      "automation"
-    ],
-    "l": "Rule-based signal engines for US index futures, connected to Interactive Brokers — risk rules first, signal-hunting second.",
-    "b": [
-      "EMA crossover (5/9) confirmed by RSI and a MACD histogram filter, with fixed stop-loss and take-profit and session-window filtering.",
-      "IBKR connector for live and paper trading, a backtest harness, and nightly market-data collection.",
-      "Separate swing-signal engine with macro filters, state tracking and an outbox delivery path."
-    ],
-    "g": [
-      "Python",
-      "IBKR API",
-      "EMA / RSI / MACD",
-      "Backtesting",
-      "Risk management"
-    ],
-    "c": [
-      "finance"
-    ]
-  },
-  {
-    "i": "14",
-    "t": "Jawline Lab",
-    "tag": "3D · Three.js",
-    "p": [
-      "web"
-    ],
-    "l": "An interactive 3D model for understanding how head position, jaw angle and body fat affect the jawline — plus the exercises that address it.",
-    "b": [
-      "Procedural head, neck and body geometry driven by five sliders, with measurement readouts.",
-      "Four evidence-based exercises with animation: chin tuck, SCM stretch, doorway chest pull, wall slide plus scapular squeeze.",
-      "research.md cites the evidence base, sample sizes and limitations, with an explicit not-medical-advice disclaimer."
-    ],
-    "g": [
-      "Three.js",
-      "Procedural geometry",
-      "Interaction design",
-      "Evidence research"
-    ],
-    "c": [
-      "3d"
     ]
   }
 ]

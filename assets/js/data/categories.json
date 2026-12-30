@@ -7,21 +7,11 @@
   {
     "key": "ai",
     "label": "AI",
-    "blurb": "LLM agents, pipelines and automation"
+    "blurb": "Pipelines and automation"
   },
   {
     "key": "web",
     "label": "Web",
     "blurb": "Sites, web apps and backend APIs"
-  },
-  {
-    "key": "3d",
-    "label": "3D",
-    "blurb": "Real-time WebGL and procedural geometry"
-  },
-  {
-    "key": "finance",
-    "label": "Finance",
-    "blurb": "Trading systems and quant research"
   }
 ]

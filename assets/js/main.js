@@ -16,11 +16,11 @@ const STAMP = new URL(import.meta.url).searchParams.get('v') || '';
 const mod = (path) => import(`${path}${STAMP ? `?v=${STAMP}` : ''}`);
 
 const [
-  { initTransition }, { initPalette }, { initWork },
-  { initSimulator }, { initFitForm }, { initWalk },
+  { initTransition }, { initPalette }, { initPlay },
+  { initFitForm }, { initWalk },
 ] = await Promise.all([
-  mod('./page-transition.js'), mod('./palette.js'), mod('./work.js'),
-  mod('./simulator.js'), mod('./fit-form.js'), mod('./walk.js'),
+  mod('./page-transition.js'), mod('./palette.js'), mod('./play.js'),
+  mod('./fit-form.js'), mod('./walk.js'),
 ]);
 
 const page = document.body.dataset.page || 'index';
@@ -238,7 +238,6 @@ initTransition();
 
 // Page-specific behaviour. Each of these no-ops when its markup is
 // absent, so the same shared bundle serves every page.
-if (page === 'work') initWork();
-if (page === 'about') initSimulator();
+initPlay();
 if (page === 'contact') initFitForm();
 initWalk();

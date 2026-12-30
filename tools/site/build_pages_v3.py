@@ -146,12 +146,8 @@ N_PROJ = len(CATALOGUE)
 _WORDS = ('zero one two three four five six seven eight nine ten eleven twelve '
           'thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty').split()
 N_WORD = _WORDS[N_PROJ].capitalize() if N_PROJ < len(_WORDS) else str(N_PROJ)
-# Ids are permanent (work.html#p-XX links); the number shown on a card is its
-# place in the catalogue, so removing a project leaves no gap.
-NUM_BY_ID = {p['i']: '%02d' % (k + 1) for k, p in enumerate(CATALOGUE)}
+# Ids are permanent (work.html#p-XX links).
 CAT_BY_ID = {p['i']: p for p in CATALOGUE}
-PLATFORMS = json.load(open(os.path.join(DATA, 'platforms.json'), encoding='utf-8'))
-PLAT_LABEL = {x['key']: x['label'] for x in PLATFORMS}
 
 KIND_LABEL = {
     'education': 'Education',
@@ -166,6 +162,10 @@ def e(text):
     return html.escape(str(text), quote=False)
 
 
+# In the CV, but MK does not want it on the site.
+OFF_SITE = {'AI Operations Assistant Platform'}
+
+
 def career_spine():
     """The CV, rendered from branch-tree.json.
 
@@ -173,7 +173,11 @@ def career_spine():
     stage, every CV bullet and every project link, in plain HTML.
     """
     stages = []
-    for s in reversed(TREE['stages']):  # newest first
+    # Jobs come first, then study, then personal work; newest first in each.
+    rank = {'role': 0, 'education': 1}
+    for s in sorted(reversed(TREE['stages']), key=lambda s: rank.get(s['kind'], 2)):
+        if s['role'] in OFF_SITE:
+            continue
         projects = [nde for nde in TREE['nodes'] if nde.get('stage') == s['id']]
         bullets = s.get('bullets') or []
         skills = s.get('skills') or []
@@ -201,52 +205,164 @@ def career_spine():
     return '\n'.join(stages)
 
 
-# ---------------------------------------------------------------- cards
-PROJECTS = section('PROJECTS')
+# ---------------------------------------------------------------- panels
+# One panel per job or project: the words on the left, something to try on the
+# right (assets/js/play.js). Job bullets come from the CV through
+# branch-tree.json; project text comes from projects.json.
+ROLES = {s['role']: s for s in TREE['stages'] if s['kind'] == 'role'}
 
-def card_markup(article):
-    a = article
-    idx = re.search(r'data-index="(\d+)"', a).group(1)
-    cat = re.search(r'data-cat="([^"]*)"', a).group(1)
-    raw_title = re.search(r'<h3>(.*?)</h3>', a, re.S).group(1)
-    # The heading is already HTML-escaped in the source, so unescape it
-    # before re-escaping for the attribute or it doubles up.
-    title = html.unescape(re.sub(r'<[^>]+>', '', raw_title)).strip()
-    a = a.replace('<article class="card', f'<article id="p-{idx}" class="card', 1)
-    a = a.replace('data-index="%s"' % idx, 'data-index="%s" data-num="%s" data-title="%s"' % (
-        idx, NUM_BY_ID[idx], html.escape(title, quote=True)), 1)
+NOT_THEIRS = "My own small model of the idea. None of the company's code, screens or data is in it."
 
-    # Which platform a project runs on is catalogue data, not something the
-    # card author should have to remember twice: the chips are rendered here
-    # from projects.json, right under the stack line. The parity check below
-    # reads them back out of the built page.
-    plats = ''.join('<span class="card-plat">%s</span>'
-                    % html.escape(PLAT_LABEL[k], quote=False)
-                    for k in CAT_BY_ID[idx].get('p', []))
-    if plats:
-        a, n = re.subn(r'(<span class="card-tag">.*?</span>)',
-                       lambda m: m.group(1) + '<span class="card-plats">' + plats + '</span>',
-                       a, count=1, flags=re.S)
-        assert n == 1, 'p-%s has no card-tag to hang platforms on' % idx
 
-    # A shipped app links to its store page; the address is catalogue data.
-    store = CAT_BY_ID[idx].get('store')
-    if store:
-        a, n = re.subn(r'(<div class="tags">.*?</div>)',
-                       lambda m: m.group(1) + '\n          <p class="card-store"><a class="inline-link" href="%s"'
-                       ' target="_blank" rel="noopener">View on the App Store <span class="arr">→</span></a></p>'
-                       % html.escape(store, quote=True),
-                       a, count=1, flags=re.S)
-        assert n == 1, 'p-%s has no tags to hang the store link on' % idx
-    return a
+def switch(label, on=False):
+    return ('<label class="switch"><input type="checkbox" role="switch"%s><i aria-hidden="true"></i>%s</label>'
+            % (' checked' if on else '', label))
 
-CARDS = re.findall(r'<article class="card.*?</article>', PROJECTS, re.S)
-# Catalogue order, not id order: ids are permanent, so a new project that
-# belongs near the top still gets the next free id.
-_ORDER = [p['i'] for p in CATALOGUE]
-CARDS.sort(key=lambda a: _ORDER.index(re.search(r'data-index="(\d+)"', a).group(1)))
-CARDS = [card_markup(a) for a in CARDS]
-assert len(CARDS) == N_PROJ, (len(CARDS), N_PROJ)
+
+def demo(kind, body, say, note='', cls=''):
+    return ('<div class="demo %s" data-demo="%s">%s<p class="demo-say" aria-live="polite">%s</p>%s</div>'
+            % (cls, kind, body, say, '<p class="demo-note">%s</p>' % note if note else ''))
+
+
+DEMO_SIGNIN = demo('signin', """
+  <div class="mini">
+    <div class="mini-app">
+      <div class="scr scr-out"><b>Sign in</b><button type="button" class="btn" data-go="smart">Use my digital ID</button></div>
+      <div class="scr scr-swap"><b>Signing in</b><ol class="swap"><li>Code received</li><li>Code traded for a token</li><li>Token locked away</li></ol></div>
+      <div class="scr scr-in">
+        <div class="half"><span>Web page, React</span><div class="count"><button type="button" data-add="-1" aria-label="One less">&minus;</button><b class="web-n">1</b><button type="button" data-add="1" aria-label="One more">+</button></div><button type="button" class="btn" data-go="send">Send to the app</button></div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="half half-native"><span>Native app, Swift</span><b class="native-n">0</b><button type="button" class="text-btn" data-go="reset">Sign out</button></div>
+      </div>
+    </div>
+    <div class="mini-app mini-smart"><b>Identity app</b><p>Let the first app know who you are?</p><button type="button" class="btn" data-go="approve">Approve</button></div>
+  </div>""", 'Press the button in the phone to start.', NOT_THEIRS, 'demo-signin').replace('data-demo="signin"', 'data-demo="signin" data-step="out"')
+
+DEMO_RACE = demo('race', """
+  <p class="race-sum"><span>Balance</span><b class="race-total">1,000</b></p>
+  <div class="race-lanes"><div class="race-lane"><b>Payment A, 100</b><ol></ol></div><div class="race-lane"><b>Payment B, 100</b><ol></ol></div></div>
+  <div class="demo-row"><button type="button" class="btn">Send both at once</button>%s</div>""" % switch('Lock'),
+    'Two payments of 100 leave the same account together. It should end on 800.', NOT_THEIRS, 'demo-race')
+
+DEMO_CACHE = demo('cache', """
+  <div class="mini"><div class="mini-app"><div class="scr"><b>My list</b><ul class="rows" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ul></div></div></div>
+  <div class="demo-row"><button type="button" class="btn">Open the list</button>%s<button type="button" class="text-btn" data-go="forget">Delete the copy</button></div>""" % switch('No signal'),
+    'Open the list once and watch how long it takes. Then open it again.', NOT_THEIRS, 'demo-cache')
+
+DEMO_APPROVE = demo('approve', """
+  <div class="deck"></div>
+  <div class="demo-row"><button type="button" class="btn btn-ghost" data-go="no">Skip</button><button type="button" class="btn" data-go="yes">Approve</button></div>""",
+    'Swipe right to approve, left to skip.', 'These jobs are made up.', 'demo-approve')
+
+DEMO_RENDER = demo('render', """
+  <canvas width="528" height="528" role="img" aria-label="A picture made of dots"></canvas>
+  <ol class="pipe"><li>Fill in the prompt</li><li>Paint it at home</li><li>Check it</li><li>Send it</li></ol>
+  <div class="demo-row"><label class="pick">Draw a <select><option value="cat">cat</option><option value="peak">mountain</option><option value="wave">sea</option></select></label><button type="button" class="btn">Make it</button>%s</div>""" % switch('Home machine', True),
+    'Pick a picture and make it. Then switch the home machine off and try again.',
+    'Your browser draws this picture. The real pipeline uses Qwen Image.', 'demo-render')
+
+
+def _radios(name, legend, opts):
+    return '<fieldset class="api-set"><legend>%s</legend>%s</fieldset>' % (legend, ''.join(
+        '<label class="fit-opt"><input type="radio" name="%s" value="%s"%s><span>%s</span></label>'
+        % (name, v, ' checked' if k == 0 else '', t) for k, (v, t) in enumerate(opts)))
+
+
+DEMO_ACCESS = demo('access', _radios('api-who', 'Who is asking?', [
+    ('student', 'Student'), ('teacher', 'Teacher'), ('admin', 'Admin'), ('none', 'Not signed in')])
+    + _radios('api-what', 'What do they want?', [
+        ('list', 'See the courses'), ('create', 'Create a course'), ('grades', "See a classmate's grades")])
+    + '<p class="api-out"><span class="api-path"></span><b class="api-code"></b></p>',
+    '', 'The answers follow the permission rules in the project. No server is called.', 'demo-access')
+
+
+def phone(name, island, screens):
+    imgs = ''.join('<img src="assets/img/apps/%s.webp" width="660" height="1434" alt="%s" draggable="false"%s>'
+                   % (f, html.escape(alt, quote=True), '' if k == 0 else ' loading="lazy"')
+                   for k, (f, _t, alt) in enumerate(screens))
+    tabs = ''.join('<button type="button" aria-pressed="%s">%s</button>' % ('true' if k == 0 else 'false', t)
+                   for k, (_f, t, _a) in enumerate(screens))
+    return ('<div class="phone-set" data-demo="phone"><div class="phone%s"><div class="phone-screen"><div class="phone-strip">%s</div></div></div>'
+            '<div class="phone-tabs" role="group" aria-label="%s screens">%s</div></div>'
+            % (' phone-island' if island else '', imgs, name, tabs))
+
+
+PHONES = {
+    '01': phone('StepFlow', True, [
+        ('stepflow-rings', 'Today', 'StepFlow: five rings for cadence, stability, speed, symmetry and balance around a gait score'),
+        ('stepflow-score', 'Score', 'StepFlow: a gait health score out of 100'),
+        ('stepflow-report', 'Doctor report', 'StepFlow: a report for a doctor, with an export to PDF button'),
+        ('stepflow-share', 'Family', 'StepFlow: sharing a seven-day summary with a caregiver')]),
+    '20': phone('TripFlow', False, [
+        ('tripflow-day', 'One day', 'TripFlow: one day in Tokyo, a route map above a timeline of stops'),
+        ('tripflow-trips', 'Trips', 'TripFlow: a list of trips, each with its map'),
+        ('tripflow-plan', 'Plan', 'TripFlow: a three-day Tokyo plan with the weather for each day'),
+        ('tripflow-map', 'Map', 'TripFlow: every stop of the trip on one map')]),
+}
+
+# (id, name, role title in the CV, place and role, one-line summary, what to try, demo)
+JOBS = [
+    ('octopus', 'Octopus', 'Software Developer, Octopus Cards Limited (Appnovation Secondment)',
+     'Software developer, on secondment from Appnovation',
+     'I built native iPhone features for the Octopus app, the iAM Smart sign-in, and the bridge that lets React pages talk to Swift.',
+     DEMO_SIGNIN),
+    ('hang-seng', 'Hang Seng Bank', 'Software Developer, Hang Seng Bank (GreenTomato Secondment)',
+     'Software developer, on secondment from GreenTomato',
+     'I built the iOS proof of concept from scratch in SwiftUI, took unit tests to 85% coverage, and shipped three major releases on schedule. I also fixed race conditions in cloud workflows, and this is what one looks like.',
+     DEMO_RACE),
+    ('greentomato', 'GreenTomato', 'iOS Developer, GreenTomato',
+     'iOS developer',
+     'I built an enterprise iPhone app in UIKit that reads from REST APIs and keeps a saved copy, so pages open fast.',
+     DEMO_CACHE),
+]
+OWN_DEMO = {**PHONES, '02': DEMO_APPROVE, '05': DEMO_RENDER, '09': DEMO_ACCESS}
+# The big name on the panel; the catalogue title is longer.
+SHORT = {'01': 'StepFlow', '20': 'TripFlow', '02': 'Job pipeline', '05': 'Image pipeline', '09': 'Campus API'}
+
+
+def panel(pid, name, when, lede, bullets, skills, right, more='', link=''):
+    return f"""<article class="play-panel" id="{pid}">
+  <div class="play-text">
+    <h3>{e(name)}</h3>
+    <p class="when">{e(when)}</p>
+    <p>{e(lede)}</p>
+    {link}
+    <details><summary>{more}</summary>
+      <ul>{''.join('<li>%s</li>' % e(b) for b in bullets)}</ul>
+      <p class="tags">{''.join('<span>%s</span>' % e(k) for k in skills)}</p>
+    </details>
+  </div>
+  <div class="play-try">{right}</div>
+</article>"""
+
+
+def job_panel(job):
+    pid, name, role, title, lede, right = job
+    s = ROLES[role]
+    return panel(pid, name, '%s, %s' % (title, s['period'].replace(' - ', ' to ')), lede,
+                 s['bullets'], s['skills'], right, 'Everything I did there')
+
+
+def own_panel(p):
+    link = ''
+    if p.get('store'):
+        link = ('<p><a class="btn" href="%s" target="_blank" rel="noopener">Get it on the App Store</a></p>'
+                % html.escape(p['store'], quote=True))
+    return panel('p-' + p['i'], SHORT[p['i']], p['tag'].replace(' · ', ', '), p['l'], p['b'], p['g'],
+                 OWN_DEMO[p['i']], 'How it is built', link)
+
+
+def stage(groups):
+    """groups: (heading, [(id, name, panel html)])"""
+    names = ''.join('<div><p>%s</p>%s</div>' % (head, ''.join('<a href="#%s">%s</a>' % (i, e(n)) for i, n, _ in items))
+                    for head, items in groups)
+    panels = '\n'.join(h for _, items in groups for _, _, h in items)
+    return ('<div class="play" data-play><nav class="play-names" aria-label="Choose what to look at">%s</nav>\n'
+            '<div class="play-panels">\n%s\n</div></div>' % (names, panels))
+
+
+JOB_ITEMS = [(j[0], j[1], job_panel(j)) for j in JOBS]
+OWN_ITEMS = [('p-' + p['i'], SHORT[p['i']], own_panel(p)) for p in CATALOGUE]
 
 # ------------------------------------------------------------- cache stamp
 # The stamp is a hash of every script under assets/js. It goes on the main.js
@@ -333,29 +449,17 @@ def page(name, title, desc, body, extra_js=''):
 
 
 # ================================================================ HOME
-HOME_IDS = {'01', '20', '02', '03'}
-
-
 def build_home():
-    feat = [c for c in CARDS if re.search(r'data-index="(\d+)"', c).group(1) in HOME_IDS]
-    # Home reads as a page, not a catalogue: the platform pills fold into the
-    # stack line as plain words (skipping any the line already says), and the
-    # stack list at the foot is styled as one muted sentence in CSS. The work
-    # page keeps the pills, where they sit beside the platform filter.
-    def _fold_plats(card):
-        m = re.search(r'<span class="card-tag">([^<]*)</span><span class="card-plats">(.*?)</span></span>', card, re.S)
-        if not m:
-            return card
-        words = [w.strip() for w in m.group(1).split('·')]
-        # group(2) ends just before the last chip's </span>, so match on the open tag.
-        for p in re.findall(r'<span class="card-plat">([^<]+)', m.group(2)):
-            if p.lower() not in {w.lower() for w in words}:
-                words.append(p)
-        return card.replace(m.group(0), '<span class="card-tag">%s</span>' % ' · '.join(words), 1)
-    feat = [_fold_plats(c) for c in feat]
-    feat_html = '\n'.join(feat)
+    apps = '\n'.join(f"""<article class="app" id="{SHORT[i].lower()}">
+            {PHONES[i]}
+            <h3>{SHORT[i]}</h3>
+            <p>{line}</p>
+            <p><a class="btn" href="{html.escape(CAT_BY_ID[i]['store'], quote=True)}" target="_blank" rel="noopener">Get {SHORT[i]}</a></p>
+          </article>""" for i, line in (
+        ('01', 'Scores how you walk, from your iPhone and Apple Watch.'),
+        ('20', 'Plans where you go, day by day, on one map.')))
 
-    walk = """
+    body = f"""
       <!-- =+ WALK =+ -->
       <!-- One stop per career step. Scrolling walks the dot person round the
            Earth (assets/js/walk.js). Without JS or WebGL the same stops read
@@ -367,8 +471,8 @@ def build_home():
         </div>
         <section class="stop" id="top"><div class="stop-text on">
           <h1>Michael Wu</h1>
-          <p>I build iPhone apps and web software in Hong Kong. Scroll to walk through the work, or drag the Earth.</p>
-          <p><a href="work.html">See all the work</a><a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a></p>
+          <p>I have built iPhone apps for Octopus, Hang Seng Bank and GreenTomato in Hong Kong. Scroll to walk through the work, or drag the Earth.</p>
+          <p><a href="#jobs">Try what I built</a><a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a></p>
         </div></section>
         <section class="stop"><div class="stop-text">
           <h2>York and London</h2>
@@ -379,74 +483,50 @@ def build_home():
           <h2>GreenTomato</h2>
           <p class="when">iOS developer, April to August 2023</p>
           <p>An enterprise iPhone app in UIKit, with REST APIs and data caching.</p>
+          <p><a href="work.html#greentomato">Try the idea</a></p>
         </div></section>
         <section class="stop"><div class="stop-text">
           <h2>Hang Seng Bank</h2>
           <p class="when">Software developer, August 2023 to September 2024</p>
-          <p>Built the bank's iOS proof of concept from scratch in SwiftUI, with unit tests covering 85%% of the code.</p>
+          <p>Built the iOS proof of concept from scratch in SwiftUI, with unit tests covering 85% of the code. Three major releases, all on schedule.</p>
+          <p><a href="work.html#hang-seng">Try the idea</a></p>
         </div></section>
         <section class="stop"><div class="stop-text">
           <h2>Octopus</h2>
           <p class="when">Software developer, September 2024 to June 2026</p>
           <p>Native features for the Octopus app, iAM Smart sign-in, and the bridge that runs React pages inside it.</p>
+          <p><a href="work.html#octopus">Try the idea</a></p>
         </div></section>
         <section class="stop"><div class="stop-text">
           <h2>My own apps</h2>
           <p class="when">StepFlow and TripFlow, both on the App Store</p>
           <p>One scores how you walk. The other plans where you go.</p>
-          <p><a href="%s" target="_blank" rel="noopener">Get StepFlow</a><a href="%s" target="_blank" rel="noopener">Get TripFlow</a></p>
+          <p><a href="{CAT_BY_ID['01']['store']}" target="_blank" rel="noopener">Get StepFlow</a><a href="{CAT_BY_ID['20']['store']}" target="_blank" rel="noopener">Get TripFlow</a></p>
         </div></section>
-      </div>""" % (CAT_BY_ID['01']['store'], CAT_BY_ID['20']['store'])
+      </div>
 
-    body = f"""{walk}
-
-      <!-- =+ SELECTED =+ -->
-      <section class="section section-alt" id="selected">
+      <!-- =+ JOBS =+ -->
+      <section class="section section-alt" id="jobs">
         <div class="wrap">
           <header class="sec-head">
-            <p class="kicker">Selected work</p>
-            <h2 class="sec-title">Where to start</h2>
-            <p class="sec-sub">All {N_PROJ} projects are on the work page, filterable by stack and category.</p>
+            <h2 class="sec-title">Three jobs, one problem from each</h2>
+            <p class="sec-sub">Pick a company and play with something I had to solve there.</p>
           </header>
-          <div class="cards-home">
-{feat_html}
-          </div>
-          <p class="section-foot">
-            <a class="inline-link" href="work.html">See all {N_PROJ} projects <span class="arr">→</span></a>
-          </p>
+          {stage([('At work', JOB_ITEMS)])}
         </div>
       </section>
 
-      <!-- =+ FOCUS =+ -->
-      <section class="section" id="focus">
+      <!-- =+ APPS =+ -->
+      <section class="section" id="apps">
         <div class="wrap">
           <header class="sec-head">
-            <p class="kicker">Focus areas</p>
-            <h2 class="sec-title">What I actually do</h2>
-            <p class="sec-sub">Four lanes. Each one has shipped code behind it.</p>
+            <h2 class="sec-title">Two apps of my own</h2>
+            <p class="sec-sub">Both are on the App Store. Swipe the phones.</p>
           </header>
-          <div class="focus-grid">
-            <a class="focus-item" href="work.html?cat=mobile">
-              <h3>Native iOS</h3>
-              <p>SwiftUI, UIKit and HealthKit apps in the App Store, with iPhone and Apple Watch shipping from one codebase.</p>
-              <span class="focus-go">See iOS work <span class="arr">→</span></span>
-            </a>
-            <a class="focus-item" href="work.html?cat=web">
-              <h3>Web &amp; APIs</h3>
-              <p>React and vanilla front ends over Django, Node and Postgres, with auth, queues, containers and real deploys.</p>
-              <span class="focus-go">See web work <span class="arr">→</span></span>
-            </a>
-            <a class="focus-item" href="work.html?cat=ai">
-              <h3>AI automation</h3>
-              <p>Agent routing, LLM pipelines and Playwright-driven workflows that replace manual process.</p>
-              <span class="focus-go">See AI work <span class="arr">→</span></span>
-            </a>
-            <a class="focus-item" href="work.html?cat=3d">
-              <h3>Real-time 3D</h3>
-              <p>WebGL geometry, procedural rigs and shader work running on the browser's own GPU.</p>
-              <span class="focus-go">See 3D work <span class="arr">→</span></span>
-            </a>
+          <div class="apps">
+          {apps}
           </div>
+          <p class="section-foot"><a class="inline-link" href="work.html">See all the work <span class="arr">→</span></a></p>
         </div>
       </section>
 
@@ -464,57 +544,24 @@ def build_home():
         </div>
       </section>"""
     return page('index.html', 'Michael Chun Kin Wu — Software Engineer',
-                'Michael Chun Kin Wu is a software engineer in Hong Kong. Native iOS and web in production, plus backend services, AI automation and real-time 3D.',
+                'Michael Chun Kin Wu is a software engineer in Hong Kong who has built iPhone apps for Octopus, Hang Seng Bank and GreenTomato, plus StepFlow and TripFlow on the App Store.',
                 body)
-
-# ================================================================ ABOUT
 
 # ================================================================ WORK
 def build_work():
-    cards_html = '\n'.join(CARDS)
     body = f"""      <!-- =+ PAGE HEAD =+ -->
       <section class="page-head walk walk-work" data-walk="work">
         <div class="walk-stage"><canvas role="img" aria-label="A person made of dots walking on an Earth made of dots"></canvas></div>
         <div class="wrap">
-          <p class="kicker">Work</p>
-          <h1 class="page-title">{N_WORD} projects, and how they were built</h1>
-          <p class="page-lede">Two apps on the App Store, the automation I run for myself, and the web and 3D work around them. Filter by category or search by stack.</p>
+          <h1 class="page-title">Work you can try</h1>
+          <p class="page-lede">Three jobs in payments, banking and client apps, two iPhone apps on the App Store, and what I build for myself. Pick a name and play with it.</p>
         </div>
       </section>
 
-      <!-- =+ WORKSPACE =+ -->
-      <section class="section section-alt" id="catalogue">
+      <!-- =+ STAGE =+ -->
+      <section class="section section-alt" id="work">
         <div class="wrap">
-          <div class="workspace" id="workspace">
-            <div class="workspace-bar">
-              <div class="workspace-search">
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
-                <input type="search" id="workSearch" placeholder="Search projects, stack, description…" aria-label="Search projects" autocomplete="off" spellcheck="false">
-                <button type="button" class="workspace-clear" id="workClear" aria-label="Clear search" hidden>×</button>
-              </div>
-              <div class="workspace-tools">
-                <span class="workspace-count" id="workCount" aria-live="polite">{N_PROJ} projects</span>
-                <label class="workspace-sort">
-                  <span>Sort</span>
-                  <select id="workSort" aria-label="Sort projects">
-                    <option value="index">Featured order</option>
-                    <option value="az">Title A–Z</option>
-                    <option value="za">Title Z–A</option>
-                    <option value="cat">Category</option>
-                  </select>
-                </label>
-                <div class="view-toggle" role="group" aria-label="Layout">
-                  <button type="button" id="viewGrid" class="is-active" aria-pressed="true">Grid</button>
-                  <button type="button" id="viewList" aria-pressed="false">List</button>
-                </div>
-              </div>
-            </div>
-            <div class="filters" id="workFilters" role="group" aria-label="Filter by category"></div>
-            <div class="work-grid" id="workGrid" data-view="grid">
-{cards_html}
-            </div>
-            <p class="work-empty" id="workEmpty" hidden>No project matches that. <button type="button" class="inline-link" id="workReset">Clear filters</button></p>
-          </div>
+          {stage([('At work', JOB_ITEMS), ('My apps', OWN_ITEMS[:2]), ('For myself', OWN_ITEMS[2:])])}
         </div>
       </section>
 
@@ -532,13 +579,12 @@ def build_work():
         </div>
       </section>"""
     return page('work.html', 'Work — Michael Chun Kin Wu, Software Engineer',
-                f'{N_WORD} projects across native iOS, web, backend services, automation, real-time 3D and trading tools. Filterable and searchable.',
+                'Work at Octopus, Hang Seng Bank and GreenTomato, two iPhone apps on the App Store, and automation projects, each with something to try.',
                 body)
 
 # ================================================================ ABOUT
 def build_about():
     stack = section('STACK')
-    agents = section('AGENTS')
     edu = section('EDUCATION')
 
     career = f"""
@@ -547,7 +593,7 @@ def build_about():
         <div class="wrap">
           <div class="sec-head">
             <h2>The whole path</h2>
-            <p class="sec-sub">Every role, degree and project, with what each one delivered.</p>
+            <p class="sec-sub">Jobs first, then study, then what I build for myself.</p>
           </div>
           <div class="spine">
 {career_spine()}
@@ -561,62 +607,13 @@ def build_about():
         <div class="wrap">
           <p class="kicker">About</p>
           <h1 class="page-title">Engineer first, iOS and web second</h1>
-          <p class="page-lede">Three years across fintech and client teams, now working across native iOS, web, backend, AI automation and real-time 3D. Here is the path, the stack, and how the agent system routes work.</p>
+          <p class="page-lede">Three years building for Octopus, Hang Seng Bank and GreenTomato in Hong Kong. Here is the whole path and the tools I use.</p>
         </div>
       </section>
 
 {career}
 
 {stack}
-
-{agents}
-
-<!-- =+ ROUTER SIM =+ -->
-      <section class="section" id="router">
-        <div class="wrap">
-          <header class="sec-head reveal">
-            <p class="kicker">Router</p>
-            <h2>Which agent would handle it?</h2>
-            <p class="sec-sub">
-              The real Claw router dispatches by intent, so a mobile question never
-              lands on a trading agent. This runs the same lane rules over your
-              message and shows the routing decision. It runs the logic, not the
-              live system.
-            </p>
-          </header>
-
-          <div class="sim reveal">
-            <form class="sim-form" id="simForm">
-              <label class="sim-label" for="simInput">Describe a request</label>
-              <div class="sim-row">
-                <input type="text" id="simInput" class="sim-input" autocomplete="off" spellcheck="false"
-                       placeholder="e.g. fix a crash in the SwiftUI watch app"
-                       aria-describedby="simHint">
-                <button type="submit" class="btn">Route it</button>
-              </div>
-              <p class="sim-hint" id="simHint">Try a few. The examples below are real cases from the system.</p>
-            </form>
-
-            <div class="sim-examples" aria-label="Example requests">
-              <button type="button" class="chip sim-example" data-q="Fix a crash in the watchOS app">watchOS bug</button>
-              <button type="button" class="chip sim-example" data-q="Backtest a moving average strategy on real price data">Backtest a strategy</button>
-              <button type="button" class="chip sim-example" data-q="Design a volleyball drill for the youth team">Volleyball drill</button>
-              <button type="button" class="chip sim-example" data-q="Handle a new client lead and send the proposal">New client lead</button>
-              <button type="button" class="chip sim-example" data-q="What is the weather in Hong Kong tomorrow">Weather</button>
-            </div>
-
-            <div class="sim-result" id="simResult" hidden aria-live="polite">
-              <div class="sim-verdict">
-                <span class="sim-verdict-label">Routed to</span>
-                <strong class="sim-agent" id="simAgent">—</strong>
-                <span class="sim-role" id="simRole">—</span>
-              </div>
-              <div class="sim-track" id="simTrack" aria-hidden="true"></div>
-              <ul class="sim-why" id="simWhy"></ul>
-            </div>
-          </div>
-        </div>
-      </section>
 
 {edu}
 
@@ -634,7 +631,7 @@ def build_about():
         </div>
       </section>"""
     return page('about.html', 'About — Michael Chun Kin Wu, Software Engineer',
-                'Experience, engineering stack, the multi-agent routing system, and education — from Michael Chun Kin Wu, a software engineer in Hong Kong.',
+                'Experience at Octopus, Hang Seng Bank and GreenTomato, engineering stack and education — from Michael Chun Kin Wu, a software engineer in Hong Kong.',
                 body)
 
 # ================================================================ CONTACT
@@ -814,45 +811,15 @@ OUT = {
 for fn, content in OUT.items():
     p = os.path.join(ROOT, fn)
     open(p, 'w', encoding='utf-8').write(content)
-    print(f'{fn:14} {len(content):7,} bytes  cards={len(re.findall(chr(60) + "article [^>]*class=" + chr(34) + "card", content))}')
+    print(f'{fn:14} {len(content):7,} bytes')
 
 print('\n--- checks ---')
 for fn, c in OUT.items():
     print(f'{fn:14} main={c.count(chr(60) + "main id=" + chr(34) + "main" + chr(34) + chr(62))}  skip={"skip-link" in c}')
-assert len(re.findall(r'<article [^>]*class="card', OUT['work.html'])) == N_PROJ
-assert len(re.findall(r'<article [^>]*class="card', OUT['index.html'])) == len(HOME_IDS)
-titles = [re.sub(r'<[^>]+>', '', re.search(r'<h3>(.*?)</h3>', a, re.S).group(1)).strip() for a in CARDS]
-for t in titles:
-    assert any(t in c for c in OUT.values()), f'lost title {t}'
-print(f'all {len(titles)} card titles present across pages: OK')
-
-# The catalogue cards are still authored in HTML (they carry images and OSS
-# attribution that the JSON catalogue does not), so nothing in the build
-# would otherwise notice if one drifted from projects.json. Compare every
-# field the catalogue claims to own.
-def _flat(s):
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
-
-_card_html = re.findall(r'<article\b[^>]*class="card[^"]*".*?</article>', OUT['work.html'], re.S)
-assert len(_card_html) == len(CATALOGUE), (len(_card_html), len(CATALOGUE))
-for _c, _p in zip(_card_html, CATALOGUE):
-    _pid = re.search(r'id="p-(\w+)"', _c).group(1)
-    _t = _flat(re.search(r'<h3>(.*?)</h3>', _c, re.S).group(1))
-    _l = _flat(re.search(r'<p class="card-lede">(.*?)</p>', _c, re.S).group(1))
-    _b = [_flat(x) for x in re.findall(r'<li>(.*?)</li>',
-          re.search(r'<ul class="card-list">(.*?)</ul>', _c, re.S).group(1), re.S)]
-    _g = re.findall(r'<span>([^<]+)</span>',
-                    re.search(r'<div class="tags">(.*?)</div>', _c, re.S).group(1))
-    _pl_block = re.search(r'<span class="card-plats">(.*?)</span>\s*(?=<h3>)', _c, re.S)
-    assert _pl_block, f'p-{_pid} has no platform chips'
-    _pl = re.findall(r'<span class="card-plat">([^<]+)</span>', _pl_block.group(1))
-    assert _pid == _p['i'], f'card order: {_pid} vs catalogue {_p["i"]}'
-    assert _t == _flat(_p['t']), f'p-{_pid} title drifted from the catalogue'
-    assert _l == _flat(_p['l']), f'p-{_pid} lede drifted from the catalogue'
-    assert _b == [_flat(x) for x in _p['b']], f'p-{_pid} bullets drifted from the catalogue'
-    assert _g == _p['g'], f'p-{_pid} tags drifted from the catalogue'
-    assert _pl == [PLAT_LABEL[k] for k in _p['p']], f'p-{_pid} platforms drifted from the catalogue'
-print(f'all {len(_card_html)} cards match projects.json: OK')
+assert OUT['work.html'].count('class="play-panel"') == len(JOBS) + N_PROJ
+assert OUT['index.html'].count('class="play-panel"') == len(JOBS)
+for p in CATALOGUE:
+    assert f'id="p-{p["i"]}"' in OUT['work.html'], f'lost project {p["t"]}'
 for fn, c in OUT.items():
     assert c.count('<main id="main">') == 1, fn
     assert c.count('</main>') == 1, fn

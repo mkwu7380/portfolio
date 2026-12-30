@@ -24,12 +24,8 @@ PROJECTS = os.path.expanduser('~/project')
 ROOTMAP = {
     '01': ['gaitflow'],
     '02': ['job-hunter'],
-    '03': ['hermes/profiles'],
     '05': ['vrm-pipeline'],
     '09': ['campus_api'],
-    '10': ['taskflow'],
-    '12': ['hermes/projects/trading/research/swing_signal'],
-    '14': ['jawline-3d'],
     '20': ['travel-planner'],
 }
 

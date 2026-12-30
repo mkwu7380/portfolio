@@ -179,11 +179,10 @@ def parse_cv_stages(cv_text):
     return stages
 
 
-# CV personal-project title -> catalogue project index. These are the three
+# CV personal-project title -> catalogue project index. These are the two
 # own-work entries the CV names explicitly; the catalogue titles differ, so
 # the link is stated here rather than guessed by fuzzy matching.
 CV_PERSONAL_MAP = {
-    '03': 'AI Operations Assistant Platform',
     '05': 'Self-Hosted Generative AI Image & Video Pipeline',
     '02': 'Job Application Automation Pipeline',
 }

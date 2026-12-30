@@ -78,6 +78,16 @@ texts at the home stops are written in `build_home()`.
 
 ---
 
+### Work you can try (Home and Work)
+
+MK asked on 2026-12-30 for professional experience first, better app screenshots and more
+interaction than a list. `JOBS` and `OWN_DEMO` in the generator pair each job or project with
+a demo in `assets/js/play.js`. The job demos are models of an idea in the CV: never add an
+employer's screens, data or logo to them. App screens in `assets/img/apps/` are plain captures
+from `gaitflow-ship/AppStore/raw` and `travel-planner/AppStore/screenshots`; the phone is CSS.
+
+---
+
 ## 4. Evidence rules (do not break these)
 
 - **No estimated dates.** Every date in `branch-tree.json` carries a `basis`:
@@ -103,17 +113,17 @@ texts at the home stops are written in `build_home()`.
 
 ## 5. Facts already established (do not re-audit)
 
-- **9 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
+- **5 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
 - **Card order is the order of `projects.json`**, not the id. Ids are permanent, so TripFlow is `p-20` and sits second.
 - **App Store links** come from the optional `store` field in `projects.json` (StepFlow and TripFlow have one).
 - **CV:** 4 professional roles (Octopus/Appnovation, Hang Seng/GreenTomato,
   GreenTomato iOS, Movie6), 2 degrees, 3 personal projects, 3+ years (not 5).
-- **Ten projects were removed** from the site (MK, 2026-12-30): ids 06, 07, 08, 11, 13,
-  15, 16, 17, 18 and 19. Ids are permanent, so do not reuse them. Their folders are untouched.
+- **Fourteen projects were removed** from the site (MK, 2026-12-30): ids 03, 06, 07, 08, 10,
+  11, 12, 13, 14, 15, 16, 17, 18 and 19. The CV still names the AI assistant (03); the About
+  page leaves it out through `OFF_SITE` in the generator. Ids are permanent, so do not reuse them. Their folders are untouched.
 - **Frienture was removed** from the portfolio (MK, 2026-12-10). It is out of
   `projects.json`, the page source and the scanner's ROOTMAP. Ids are permanent,
-  so `p-04` is retired, not reused. Cards show `data-num` (catalogue position),
-  so there is no gap in the visible numbering. `~/project/frienture_ios/.git` is
+  so `p-04` is retired, not reused. `~/project/frienture_ios/.git` is
   damaged: its pack has no `.idx`, and HEAD/config are missing. It was left
   untouched.
 - The four pages are generated; `check_drift.py` was green before this commit.
@@ -123,9 +133,8 @@ texts at the home stops are written in `build_home()`.
 
 ## 6. Open work, in order
 
-QA cleared on 2026-12-30: Work filters, search, sort, list view, empty state, Back
-and direct-load URLs; every About simulator lane; the Contact form and copy values;
-the mobile menu; `sitemap.xml`. The list view ignored the filters until then.
+QA cleared on 2026-12-30: every demo and the phones at 1440 and 390 px, direct links to a
+panel, the Contact form and copy values, the mobile menu, `sitemap.xml`.
 
 1. **Contact clipboard write** is checked with a stubbed clipboard only. Press Copy
    once in a focused browser.
