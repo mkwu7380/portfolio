@@ -13,10 +13,5 @@
     "key": "automation",
     "label": "Automation",
     "blurb": "Backend services, pipelines and scheduled jobs"
-  },
-  {
-    "key": "content",
-    "label": "Content",
-    "blurb": "Written and produced material, not code"
   }
 ]

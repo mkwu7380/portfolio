@@ -1,8 +1,8 @@
 /* ==========================================================================
    Extensions — the parts that arrived with the four-page split.
    Base tokens and the editorial system live in style.css; this file adds
-   the command palette, the work workspace, the own-projects globe, the
-   router simulator and the split-page layouts.
+   the walk scene, the command palette, the work workspace, the router
+   simulator and the split-page layouts.
    ========================================================================== */
 
 /* ------------------------------------------------------------- palette */
@@ -14,7 +14,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 12vh 20px 20px;
-  background: rgba(16, 20, 24, .34);
+  background: rgba(0, 0, 0, .34);
   backdrop-filter: blur(2px);
   animation: palette-fade .16s ease both;
 }
@@ -22,10 +22,12 @@
 @keyframes palette-fade { from { opacity: 0; } to { opacity: 1; } }
 
 .palette-panel {
+  border-radius: var(--round);
+  overflow: hidden;
   width: min(620px, 100%);
   background: var(--paper-2);
   border: 1px solid var(--rule-2);
-  box-shadow: 0 24px 60px -20px rgba(16, 20, 24, .35);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35);
   animation: palette-rise .18s cubic-bezier(.2, .8, .3, 1) both;
 }
 @keyframes palette-rise {
@@ -57,7 +59,7 @@
 .palette-input::placeholder { color: var(--ink-4); }
 .palette-esc,
 .palette-foot kbd {
-  font-family: var(--code);
+  font-family: var(--sans);
   font-size: var(--text-sm);
   color: var(--ink-3);
   border: 1px solid var(--rule);
@@ -85,12 +87,10 @@
   padding: 9px 16px;
   text-decoration: none;
   color: var(--ink);
-  border-left: 2px solid transparent;
 }
 .palette-item:hover { text-decoration: none; }
 .palette-item.is-active {
   background: var(--sel);
-  border-left-color: var(--accent);
 }
 .palette-item-title {
   font-family: var(--sans);
@@ -127,34 +127,18 @@ html.palette-open { overflow: hidden; }
 
 /* --------------------------------------------------------- page head */
 .page-head {
-  padding: calc(var(--nav-h) + 74px) 0 46px;
-  border-bottom: 1px solid var(--rule);
-  background:
-    linear-gradient(180deg, var(--paper-2), var(--paper));
+  position: relative;
+  min-height: min(76vh, 680px);
+  padding: calc(var(--nav-h) + clamp(40px, 9vh, 96px)) 0 56px;
+  background: var(--walk-bg);
+  color: var(--walk-ink);
+  overflow: hidden;
 }
-.page-title {
-  font-family: var(--sans);
-  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -.03em;
-  margin: 14px 0 0;
-  max-width: 17ch;
-}
-.page-lede {
-  font-size: var(--text-sm);
-  line-height: 1.62;
-  color: var(--ink-3);
-  max-width: 62ch;
-  margin: 20px 0 0;
-}
+.page-title { position: relative; font-size: clamp(4rem, 9.6vw, 9.5rem); line-height: .84; max-width: 5.6em; }
+.page-lede { position: relative; max-width: 25em; margin: 24px 0 0; }
 
 /* ------------------------------------------------------------- cta */
-.cta-band {
-  border-top: 1px solid var(--rule);
-  background: var(--paper-3);
-  padding: 62px 0;
-}
+.cta-band { background: #000; color: #fff; padding: clamp(72px, 9vw, 120px) 0; }
 .cta-inner {
   display: flex;
   align-items: center;
@@ -162,20 +146,14 @@ html.palette-open { overflow: hidden; }
   gap: 40px;
   flex-wrap: wrap;
 }
-.cta-copy { max-width: 56ch; }
-.cta-title {
-  font-family: var(--sans);
-  font-size: var(--text-h2);
-  font-weight: 400;
-  line-height: 1.2;
-  margin: 0 0 12px;
-}
-.cta-text {
-  font-size: var(--text-sm);
-  line-height: 1.62;
-  color: var(--ink-3);
-  margin: 0;
-}
+.cta-copy { flex: 1 1 560px; max-width: 800px; }
+.cta-band .btn { background: #fff; border-color: #fff; color: #000; }
+.cta-band .btn:hover { background: #d6d6d6; border-color: #d6d6d6; }
+.cta-band .btn-ghost { background: none; border-color: #767676; color: #fff; }
+.cta-band .btn-ghost:hover { background: #fff; border-color: #fff; color: #000; }
+.cta-band :focus-visible { outline-color: #fff; }
+.cta-title { font-size: var(--text-h2); margin: 0 0 18px; }
+.cta-text { max-width: 34em; color: #ccc; }
 .cta-actions {
   display: flex;
   gap: 12px;
@@ -183,10 +161,7 @@ html.palette-open { overflow: hidden; }
 }
 
 /* ------------------------------------------------- home: selected work */
-/* An editorial split, not a row of equal cards: the lead project gets the
- * full measure with its screenshot at 7/12, and the two that follow sit
- * underneath at 7/12 and 5/12. No card boxes; each piece opens on an ink
- * hairline, like a column in a printed page. */
+/* The two App Store apps get the full measure; the next two share a row. */
 .cards-home {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -194,60 +169,39 @@ html.palette-open { overflow: hidden; }
   row-gap: clamp(56px, 8vh, 96px);
   margin-top: 44px;
 }
-.cards-home > .card,
-.cards-home > .card:hover {
-  background: none;
-  border-top: 1px solid var(--ink);
-}
-.cards-home > .card::after { padding: 12px 0 0; border: 0; background: none; }
-.cards-home .card-body { padding: 26px 0 0; }
-.cards-home .card-media { border-bottom: 0; background: var(--paper-2); }
-.cards-home .card h3 { font-weight: 600; letter-spacing: -.02em; }
-/* The stack, as one muted line rather than a row of separated tokens. */
-.cards-home .tags {
-  display: block;
-  border-top: 0;
-  padding-top: 0;
-  margin-top: 18px;
-  line-height: 1.6;
-}
-.cards-home .tags span { color: var(--ink-4); }
-.cards-home .tags span::after { content: " · "; }
-.cards-home .tags span:last-child::after { content: none; }
+.cards-home .card-media { background: var(--paper-2); }
+.card-store { margin: 18px 0 0; }
 
-.cards-home > .card:first-child {
+.cards-home > .card:nth-child(-n + 2) {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   column-gap: clamp(28px, 4vw, 64px);
-  align-items: start;
+  align-items: center;
 }
-.cards-home > .card:first-child .card-media {
-  margin-top: 26px;
-  min-height: clamp(360px, 46vh, 520px);
-  padding: 32px;
+.cards-home > .card:nth-child(-n + 2) .card-media {
+  height: clamp(420px, 66vh, 620px);
+  padding: 40px;
 }
-.cards-home > .card:first-child .card-media img { max-height: clamp(320px, 42vh, 470px); }
-.cards-home > .card:first-child h3 {
+.cards-home > .card:nth-child(-n + 2) .card-media img { width: auto; height: 100%; max-height: none; border-radius: 14px; }
+.cards-home > .card:nth-child(-n + 2) h3 {
   font-size: var(--text-h2);
-  line-height: 1.04;
-  letter-spacing: -.03em;
+  line-height: .88;
   margin-bottom: 18px;
 }
-.cards-home > .card:first-child .card-lede { font-size: var(--text-body); }
+.cards-home > .card:nth-child(-n + 2) .card-lede { font-size: var(--text-body); }
 
-.cards-home > .card:nth-child(n + 2) { flex-direction: column; }
-.cards-home > .card:nth-child(2) { grid-column: 1 / span 7; }
-.cards-home > .card:nth-child(3) { grid-column: 8 / span 5; }
-.cards-home > .card:nth-child(n + 2) .card-media {
+.cards-home > .card:nth-child(n + 3) { flex-direction: column; }
+.cards-home > .card:nth-child(3) { grid-column: 1 / span 6; }
+.cards-home > .card:nth-child(4) { grid-column: 7 / span 6; }
+.cards-home > .card:nth-child(n + 3) .card-media {
   order: 0;
   flex: 0 0 auto;
-  margin-top: 26px;
-  height: 260px;
+  height: 300px;
   min-height: 0;
   padding: 22px;
 }
-.cards-home > .card:nth-child(n + 2) .card-body { order: 1; }
+.cards-home > .card:nth-child(n + 3) .card-body { order: 1; }
 .section-foot { margin: 34px 0 0; }
 .inline-link {
   font-family: var(--sans);
@@ -260,73 +214,21 @@ html.palette-open { overflow: hidden; }
   cursor: pointer;
   text-decoration: none;
 }
-.inline-link:hover { text-decoration: underline; }
+.inline-link { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .arr { display: inline-block; transition: transform .25s ease; }
 .inline-link:hover .arr { transform: translateX(3px); }
 
 /* -------------------------------------------------- home: focus grid */
-.focus-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  margin-top: 44px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
-}
-.focus-item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 30px 24px 26px;
-  background: var(--paper-2);
-  text-decoration: none;
-  color: var(--ink);
-  transition: background .25s ease;
-}
-.focus-item:hover { background: var(--sel); text-decoration: none; }
-.focus-num {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-}
-.focus-item h3 {
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  font-weight: 400;
-  margin: 0;
-}
-.focus-item p {
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--ink-3);
-  margin: 0;
-  flex: 1;
-}
-.focus-go {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-}
-.focus-item:hover .focus-go { color: var(--accent); }
+.focus-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 56px 48px; margin-top: 44px; }
+.focus-item { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: var(--ink); }
+
+.focus-item p { color: var(--ink-3); max-width: 32em; }
+.focus-go { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.focus-item:hover .arr { transform: translateX(3px); }
 
 /* ------------------------------------------------------ work workspace */
-.workspace {
-  border: 1px solid var(--rule);
-  background: var(--paper-2);
-}
-.workspace-bar {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--paper);
-}
+
+.workspace-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .workspace-search {
   display: flex;
   align-items: center;
@@ -334,8 +236,9 @@ html.palette-open { overflow: hidden; }
   flex: 1;
   min-width: 240px;
   border: 1px solid var(--rule-2);
+  border-radius: 99px;
   background: var(--paper-2);
-  padding: 0 11px;
+  padding: 0 18px;
 }
 .workspace-search:focus-within { border-color: var(--accent); }
 .workspace-search svg {
@@ -393,11 +296,14 @@ html.palette-open { overflow: hidden; }
   color: var(--ink);
   background: var(--paper-2);
   border: 1px solid var(--rule-2);
-  padding: 7px 8px;
+  border-radius: 99px;
+  padding: 8px 12px;
   cursor: pointer;
 }
 .view-toggle {
   display: flex;
+  border-radius: 99px;
+  overflow: hidden;
   border: 1px solid var(--rule-2);
 }
 .view-toggle button {
@@ -414,16 +320,17 @@ html.palette-open { overflow: hidden; }
 .view-toggle button.is-active { background: var(--ink); color: var(--paper); }
 .view-toggle button:hover:not(.is-active) { background: var(--sel); }
 
-.work-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--rule);
-}
-.work-grid > .card { background: var(--paper-2); }
-.work-grid > .card.is-hidden { display: none; }
+.work-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 72px 32px; }
+.work-grid > .card { grid-column: span 2; }
+.work-grid[data-view="grid"] > .card-wide { grid-column: span 3; flex-direction: column; }
+.work-grid[data-view="grid"] .card-media { flex: 0 0 auto; height: 340px; background: var(--paper-2); }
+.work-grid[data-view="grid"] .card-body { flex: 1 1 auto; }
+.work-grid > .card.is-hidden,
+.work-grid[data-view="list"] > .card.is-hidden { display: none; }
 .work-grid > .card.is-highlight {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  outline: 3px solid var(--ink);
+  outline-offset: 14px;
+  border-radius: 8px;
 }
 
 /* List view: a dense, scannable table rather than a card grid. */
@@ -434,41 +341,19 @@ html.palette-open { overflow: hidden; }
 }
 .work-grid[data-view="list"] > .card {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr);
-  /* the platform chips get their own slot under the title, so they do not
-     fall out of the grid and stack into a stray pill under the lede */
-  grid-template-areas: "idx title tags" "idx plat tags" "idx lede lede";
+  grid-column: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: "title lede" "store tags";
   align-items: baseline;
   column-gap: 18px;
   row-gap: 6px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--rule);
-  transition: background .2s ease;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule-2);
 }
-/* In the grid the card number sits in the corner; in the list it becomes
-   the leading index column. */
-.work-grid[data-view="list"] > .card::after {
-  grid-area: idx;
-  position: static;
-  align-self: start;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-}
-.work-grid[data-view="list"] > .card:hover { background: var(--sel); }
 .work-grid[data-view="list"] .card-media,
 .work-grid[data-view="list"] .card-list,
 .work-grid[data-view="list"] .card-tag { display: none; }
-.work-grid[data-view="list"] .card-plats { grid-area: plat; margin: 2px 0 0; }
-.work-grid[data-view="list"] .card-index {
-  grid-area: idx;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-  align-self: start;
-}
+
 .work-grid[data-view="list"] .card-body {
   display: contents;
   padding: 0;
@@ -476,7 +361,6 @@ html.palette-open { overflow: hidden; }
 .work-grid[data-view="list"] .card h3 {
   grid-area: title;
   margin: 0;
-  font-size: var(--text-body);
 }
 .work-grid[data-view="list"] .card-lede {
   grid-area: lede;
@@ -488,10 +372,14 @@ html.palette-open { overflow: hidden; }
 }
 .work-grid[data-view="list"] .tags {
   grid-area: tags;
-  justify-content: flex-end;
   margin: 0;
   padding: 0;
   border-top: 0;
+}
+.work-grid[data-view="list"] .card-store {
+  grid-area: store;
+  margin: 0;
+  font-size: var(--text-sm);
 }
 .work-grid[data-view="list"] .tags span { font-size: var(--text-sm); }
 
@@ -504,13 +392,11 @@ html.palette-open { overflow: hidden; }
 }
 .work-empty[hidden] { display: none; }
 
-/* The card number is drawn by the card's own ::after pseudo element. */
-
 /* ------------------------------------------------------------ simulator */
 .sim {
-  border: 1px solid var(--rule);
+  border-radius: var(--round);
   background: var(--paper-2);
-  padding: 30px 32px 32px;
+  padding: 36px 40px 40px;
   margin-top: 40px;
 }
 .sim-label {
@@ -530,7 +416,8 @@ html.palette-open { overflow: hidden; }
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--rule-2);
-  padding: 12px 14px;
+  border-radius: 99px;
+  padding: 12px 22px;
 }
 .sim-input:focus { outline: none; border-color: var(--accent); }
 .sim-hint {
@@ -540,14 +427,7 @@ html.palette-open { overflow: hidden; }
   color: var(--ink-4);
   margin: 12px 0 0;
 }
-.sim-examples {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
-}
+.sim-examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
 .sim-example { cursor: pointer; }
 
 .sim-result {
@@ -573,13 +453,7 @@ html.palette-open { overflow: hidden; }
   font-size: var(--text-sm);
   color: var(--ink-4);
 }
-.sim-agent {
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  font-weight: 500;
-  color: var(--accent);
-  line-height: 1;
-}
+.sim-agent { font-family: var(--display); font-weight: 800; font-size: var(--text-h2); line-height: .9; }
 .sim-role {
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
@@ -602,7 +476,9 @@ html.palette-open { overflow: hidden; }
 }
 .sim-lane.is-on .sim-lane-name { color: var(--ink); }
 .sim-lane-bar {
-  height: 3px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
   background: var(--rule);
   position: relative;
 }
@@ -628,7 +504,7 @@ html.palette-open { overflow: hidden; }
 }
 .sim-why li:last-child { border-bottom: 0; }
 .sim-why code {
-  font-family: var(--code);
+  font-family: var(--sans);
   font-size: var(--text-sm);
   background: var(--paper-3);
   padding: 1px 5px;
@@ -637,25 +513,9 @@ html.palette-open { overflow: hidden; }
 .sim-why strong { color: var(--ink); font-weight: 500; }
 
 /* --------------------------------------------------------- criteria */
-.criteria-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  margin-top: 40px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
-}
-.criteria {
-  background: var(--paper-2);
-  padding: 26px 22px;
-}
-.criteria h3 {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-  margin: 0 0 12px;
-}
+.criteria-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 40px; }
+
+.criteria h3 { margin: 0 0 12px; }
 .criteria p {
   font-size: var(--text-sm);
   line-height: 1.62;
@@ -678,15 +538,16 @@ html.palette-open { overflow: hidden; }
   color: var(--ink-3);
   background: transparent;
   border: 1px solid var(--rule-2);
-  padding: 6px 10px;
+  border-radius: 99px;
+  padding: 6px 14px;
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
 .contact-copy:hover { color: var(--accent); border-color: var(--accent); }
 .contact-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .contact-card:hover .contact-copy { color: var(--paper-2); border-color: var(--rule-2); }
-.contact-card:hover .contact-copy:hover { color: var(--accent); border-color: var(--accent); }
-.contact-copy.is-copied { color: var(--accent-2); border-color: var(--accent-2); }
+.contact-card:hover .contact-copy:hover { color: var(--ink); background: #fff; border-color: #fff; }
+.contact-copy.is-copied { color: var(--accent); border-color: var(--accent); }
 .contact-copy.is-failed { color: var(--accent); border-color: var(--accent); }
 
 /* ------------------------------------------------------- nav search */
@@ -700,7 +561,8 @@ html.palette-open { overflow: hidden; }
   color: var(--ink-3);
   background: transparent;
   border: 1px solid var(--rule-2);
-  padding: 6px 9px;
+  border-radius: 99px;
+  padding: 6px 14px;
   cursor: pointer;
   transition: border-color .2s ease, color .2s ease;
 }
@@ -710,14 +572,17 @@ html.palette-open { overflow: hidden; }
   fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round;
 }
 .nav-search-hint {
-  font-family: var(--code);
+  font-family: var(--sans);
   font-size: var(--text-sm);
   color: var(--ink-4);
-  border: 1px solid var(--rule);
-  padding: 1px 4px;
 }
 .nav-search-text { display: none; }
 @media (min-width: 1100px) { .nav-search-text { display: inline; } }
+/* In the phone menu the word fits, and there is no keyboard to hint at. */
+@media (max-width: 860px) {
+  .nav-search-text { display: inline; }
+  .nav-search-hint { display: none; }
+}
 
 .nav-links a.is-active { color: var(--accent); }
 
@@ -738,235 +603,35 @@ html.pt-boot body::after {
   background: var(--paper);
 }
 
-/* --------------------------------------------------- home: career spine
- * The globe is the index; this is the same tree in words. It is generated
- * from branch-tree.json, so it is complete before any script runs — the
- * globe only moves a highlight along it. */
-/* One column: the globe is the CV now, not a picture beside it. The tree
- * carries the words and the card floats on top of the same stage. */
-.own-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.own-globe-col { position: relative; }
-/* Tall enough that crown, branches and card all fit. The globe stops being a
- * square tile here — it is the page now, and the extra width is what the
- * card, the project panel and the labels sit on. */
-.own-grid .globe-stage {
-  height: min(74vh, 700px);
-  min-height: 460px;
-  max-height: none;
-  aspect-ratio: auto;
-}
-
-/* The text twin of the tree is for readers the canvas cannot reach. Once the
- * globe is live it is hidden outright — silently leaving 26 bullets readable
- * but invisible would only add focus traps for keyboard users. */
-.own-grid.is-live .spine { display: none; }
-
-/* Pinned tour (wide screens, motion allowed; JS adds .is-pinned). The grid
- * is as tall as one viewport plus one stretch of scroll per stage after the
- * first, and the globe column sticks under the nav for all of it. */
-.own-grid.is-pinned {
-  display: block;
-  height: calc(100vh - var(--nav-h) + (var(--stages, 10) - 1) * var(--pin-step, 42vh));
-}
-.own-grid.is-pinned .own-globe-col {
-  position: sticky;
-  top: var(--nav-h);
-}
-.own-grid.is-pinned .globe-stage {
-  height: calc(100vh - var(--nav-h) - 64px);
-  min-height: 0;
-  max-height: none;
-}
-/* The card scrolls inside itself rather than outgrowing the canvas. */
-.own-grid.is-pinned .cv-card { max-height: calc(100vh - var(--nav-h) - 84px); }
-
-/* Without a globe there are not two columns of anything: the notice sits
- * above the CV and the CV gets the full measure. */
-.own-grid.is-flat { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.own-grid.is-flat .own-globe-col { position: static; }
-/* Full width, the notice would otherwise stretch into a tall empty panel. */
-.own-grid.is-flat .globe-fallback { max-width: 520px; min-height: 0; padding: 22px; }
-
-/* On a wide screen the CV is its own scroll column beside the pinned
- * globe, so turning the globe never scrolls the page out from under the
- * reader — it scrolls the text. The column is capped at the viewport so
- * the two stay side by side for the whole section. */
-.spine {
-  border-top: 1px solid var(--rule);
-  max-height: calc(100vh - var(--nav-h) - 64px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 10px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
-}
-.spine::-webkit-scrollbar { width: 6px; }
-.spine::-webkit-scrollbar-thumb { background: var(--rule-2); }
-.spine::-webkit-scrollbar-track { background: transparent; }
-/* Nothing is turning, so there is nothing to keep in view beside the globe:
- * the CV becomes normal flow and reads as one document. */
-.spine.is-static {
-  border-top-color: var(--rule-2);
-  max-height: none;
-  overflow: visible;
-  padding-right: 0;
-}
-
-.spine-stage {
-  padding: 26px 0 28px;
-  border-bottom: 1px solid var(--rule);
-  /* The highlight slides in from the left margin, so the CV never reflows
-   * as the globe turns. */
-  border-left: 2px solid transparent;
-  padding-left: 0;
-  transition: border-color .3s ease, padding-left .3s ease, background .3s ease;
-}
-.spine-stage.is-current {
-  border-left-color: var(--accent);
-  padding-left: 16px;
-  background: linear-gradient(to right, var(--sel), transparent 42%);
-}
-.is-static .spine-stage.is-current { background: none; }
-
-.spine-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0 0 8px;
-}
-.spine-period {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-.spine-jump {
-  margin-left: auto;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 3px 6px;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity .18s, color .18s, border-color .18s;
-}
-.spine-stage:hover .spine-jump,
-.spine-stage.is-current .spine-jump,
-.spine-jump:focus-visible { opacity: 1; }
-.spine-jump:hover { color: var(--accent); border-color: var(--accent); }
-.is-static .spine-jump { display: none; }
-
-.spine-role {
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: 1.26;
-  font-weight: 400;
-  letter-spacing: -.012em;
-  margin: 0 0 12px;
-}
-.spine-stage .gr-bullets { margin-bottom: 12px; }
-.spine-stage .gr-skills { margin-bottom: 12px; }
-
-@media (max-width: 900px) {
-  .own-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .own-grid .globe-stage { height: 400px; min-height: 0; }
-  .own-globe-col { position: static; }
-  /* Stacked, the page is the scroll column; a nested scroller would trap
-   * the reader's momentum inside the CV. */
-  .spine { max-height: none; overflow: visible; padding-right: 0; }
-}
-
-/* --------------------------------------------------- about: career rows */
-.career { border-top: 1px solid var(--rule); }
-.career-row {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.05fr) auto;
-  gap: 22px;
-  align-items: baseline;
-  padding: 22px 4px;
-  border-bottom: 1px solid var(--rule);
-  text-decoration: none;
-  color: inherit;
-  transition: background .16s ease, padding-left .16s ease;
-}
-.career-row:hover { background: var(--paper-2); padding-left: 12px; }
-.career-row:focus-visible { outline-offset: 2px; }
-.career-date {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-}
-.career-role {
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  letter-spacing: -.01em;
-}
-.career-org { font-size: var(--text-sm); color: var(--ink-2); }
-.career-org em { font-style: italic; color: var(--ink-4); }
-.career-go {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-  white-space: nowrap;
-}
-.career-row:hover .career-go { color: var(--accent); }
-
 /* ---------------------------------------------------------- responsive */
 @media (max-width: 1080px) {
-  .cards-home > .card:nth-child(2),
-  .cards-home > .card:nth-child(3) { grid-column: 1 / -1; }
-  .focus-grid { grid-template-columns: repeat(2, 1fr); }
+  .cards-home > .card:nth-child(3),
+  .cards-home > .card:nth-child(4) { grid-column: 1 / -1; }
   .criteria-grid { grid-template-columns: repeat(2, 1fr); }
-  .work-grid { grid-template-columns: repeat(2, 1fr); }
-  /* Two columns stop working before 620px — the globe would shrink to
-     thumbnail size while the project copy kept the wider share. */
-  .own-grid { grid-template-columns: 1fr; gap: 48px; }
-  /* No 420px cap any more: the globe carries the CV, so it keeps the width
-     down to the point where the card has to dock underneath it. */
-  .own-globe-col { position: relative; width: 100%; max-width: none; margin: 0; }
-  .career-row { grid-template-columns: 160px minmax(0, 1fr); gap: 6px 22px; }
-  .career-role, .career-org { grid-column: 2; }
-  .career-go { display: none; }
+  .work-grid > .card { grid-column: span 3; }
 }
 
 @media (max-width: 860px) {
-  .page-head { padding: calc(var(--nav-h) + 52px) 0 34px; }
-  .cta-band { padding: 46px 0; }
   .cta-inner { gap: 24px; }
   .sim { padding: 22px 20px 24px; }
   .sim-lane { grid-template-columns: 96px 1fr; gap: 10px; }
   .work-grid[data-view="list"] > .card {
-    grid-template-columns: 30px 1fr;
-    grid-template-areas: "idx title" "idx plat" "idx lede" "idx tags";
-    gap: 6px 14px;
-    padding: 14px 16px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "lede" "tags" "store";
+    gap: 8px;
   }
-  .work-grid[data-view="list"] > .card::after { font-size: var(--text-sm); }
-  .work-grid[data-view="list"] .tags { justify-content: flex-start; }
   .palette-overlay { padding-top: 8vh; }
 }
-
 
 /* ------------------------------------------------- role condition form */
 .fit-form { max-width: 780px; }
 .fit-group {
   border: 0;
-  border-top: 1px solid var(--rule);
-  padding: 22px 0 24px;
+  padding: 0 0 36px;
   margin: 0;
 }
-.fit-group:first-of-type { border-top: 1px solid var(--rule-2); }
 .fit-group legend {
+  font-weight: 600;
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: 1.3;
@@ -997,8 +662,8 @@ html.pt-boot body::after {
   color: var(--ink-2);
   background: var(--paper-2);
   border: 1px solid var(--rule-2);
-  padding: 9px 16px;
-  border-radius: 2px;
+  padding: 9px 20px;
+  border-radius: 99px;
   transition: background .16s ease, border-color .16s ease, color .16s ease;
 }
 .fit-opt:hover span { background: var(--sel); }
@@ -1013,17 +678,16 @@ html.pt-boot body::after {
 }
 
 .fit-outcome {
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--rule-2);
+  border: 2px solid transparent;
+  border-radius: var(--round);
   background: var(--paper-2);
-  padding: 20px 22px 22px;
+  padding: 24px 28px 26px;
   margin: 8px 0 20px;
   transition: border-color .2s ease;
 }
-.fit-outcome.is-yes { border-left-color: var(--accent-2); }
-.fit-outcome.is-maybe { border-left-color: var(--accent); }
-.fit-outcome.is-no { border-left-color: var(--ink-4); }
+.fit-outcome.is-yes, .fit-outcome.is-maybe, .fit-outcome.is-no { border-color: var(--ink); }
 .fit-verdict {
+  font-weight: 600;
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: 1.3;
@@ -1038,7 +702,6 @@ html.pt-boot body::after {
 }
 .fit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-
 /* ------------------------------------------------ expandable card detail */
 .card-expand {
   display: inline-flex;
@@ -1048,9 +711,7 @@ html.pt-boot body::after {
   padding: 0;
   background: none;
   border: 0;
-  border-top: 1px solid var(--rule);
   width: 100%;
-  padding-top: 11px;
   font-family: var(--sans);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
@@ -1077,37 +738,20 @@ html.pt-boot body::after {
 .work-grid[data-view="list"] .card-expand { display: none; }
 
 @media (max-width: 620px) {
-  .cards-home > .card:first-child { display: flex; flex-direction: column; align-items: stretch; }
-  .cards-home > .card:first-child .card-media { min-height: 0; padding: 22px; }
-  .cards-home > .card:first-child .card-media img { max-height: 340px; }
+  .cards-home > .card:nth-child(-n + 2) { display: flex; flex-direction: column; align-items: stretch; }
+  .cards-home > .card:nth-child(-n + 2) .card-media { height: 420px; min-height: 0; padding: 26px; }
   .focus-grid { grid-template-columns: 1fr; }
   .criteria-grid { grid-template-columns: 1fr; }
-  .work-grid { grid-template-columns: 1fr; }
-  .own-grid { grid-template-columns: 1fr; gap: 40px; }
-  .own-globe-col { position: relative; max-width: none; margin: 0; width: 100%; }
-  .career-row { grid-template-columns: 150px minmax(0,1fr); gap: 6px 18px; }
-  .career-org, .career-go { grid-column: 2; }
-  .career-go { display: none; }
-  .workspace-bar { padding: 12px 13px; gap: 12px; }
+  .work-grid { row-gap: 56px; }
+  .work-grid > .card, .work-grid[data-view="grid"] > .card-wide { grid-column: 1 / -1; }
+  .workspace-bar { gap: 12px; }
   .workspace-tools { width: 100%; justify-content: space-between; }
-  .sim-agent { font-size: var(--text-body); }
   .fit-group legend { font-size: var(--text-body); }
   .fit-verdict { font-size: var(--text-body); }
   .fit-opt span { padding: 8px 12px; font-size: var(--text-sm); }
 }
 
-/* ------------------------------------------------- work: filter row
-   The chip row is a direct child of .workspace, so without this it sits
-   flush against the panel border while the search bar above it is inset.
-   Match the bar's padding at each breakpoint. */
-.workspace > .filters {
-  margin: 0;
-  padding: 16px 18px 20px;
-  border-bottom: 1px solid var(--rule);
-}
-@media (max-width: 860px) {
-  .workspace > .filters { padding: 14px 13px 18px; }
-}
+.workspace > .filters { margin: 20px 0 56px; }
 
 /* On a phone card the value runs to the right edge and the absolutely
    positioned chip lands on top of it; let it sit under the value instead. */
@@ -1120,362 +764,77 @@ html.pt-boot body::after {
   .contact-link { padding-right: 0; }
 }
 
-/* ------------------------------------------------ career spine: readout
-   Shared by the CV spine beside the globe. Everything here is generated
-   from branch-tree.json, so these are the CV's own type styles. */
+/* ------------------------------------------------------ the walk scene
+   A .walk holds a sticky .walk-stage canvas. Without JS or WebGL the canvas
+   is hidden and the home stops read as a plain list, so nothing here may be
+   the only way to reach a fact. */
+.walk { background: var(--walk-bg); color: var(--walk-ink); }
+.walk-stage { display: none; }
+.js .walk:not(.is-flat) .walk-stage { display: block; }
+.walk canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; opacity: 0; transition: opacity .4s; }
+.walk.is-live canvas { opacity: 1; }
 
-/* The stage's position in the career and its kind (Role / Education). */
-.gr-index { color: var(--accent); font-size: var(--text-sm); }
-.gr-tag {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-}
+.walk { --edge: max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut))); }
+.stop-text { padding: 48px var(--gut) 0 var(--edge); }
+.stop-text > * { max-width: 25em; }
+.stop-text h1 { font-size: clamp(4.75rem, 11.6vw, 12.5rem); line-height: .86; max-width: none; margin-bottom: .14em; }
+.stop-text h2 { font-size: clamp(3.4rem, 7.4vw, 7.25rem); line-height: .86; max-width: 5em; margin-bottom: .14em; }
+.stop-text p { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.5; }
+.stop-text .when { font-weight: 600; }
+.stop-text a { display: inline-block; padding: 10px 0; margin-right: 24px; font-weight: 600; text-underline-offset: .2em; }
+.walk-stage + .stop .stop-text { padding-top: calc(var(--nav-h) + 40px); }
+.stop:last-of-type .stop-text { padding-bottom: 72px; }
+.walk :focus-visible { outline-color: currentColor; }
 
-/* The CV bullets for this stage: the leaves of the tree, in words. */
-.gr-bullets {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-  display: grid;
-  gap: 9px;
+.js .walk-home:not(.is-flat) .walk-stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; }
+.walk-home canvas { cursor: grab; }
+.walk-home canvas.held { cursor: grabbing; }
+.js .walk-home:not(.is-flat) .stop { position: relative; height: 210vh; pointer-events: none; }
+.js .walk-home:not(.is-flat) .stop:last-of-type { height: 170vh; }
+.js .walk-home:not(.is-flat) .stop-text {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  padding: calc(var(--nav-h) + clamp(16px, 6vh, 64px)) var(--gut) 0 var(--edge);
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
 }
-.gr-bullets li {
-  position: relative;
-  padding-left: 20px;
-  font-size: var(--text-sm);
-  line-height: 1.62;
-  color: var(--ink-2);
-}
-.gr-bullets li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 11px;
-  width: 7px;
-  height: 1px;
-  background: var(--rule-2);
-}
-
-/* The skills this stage exercised. */
-.gr-skills { margin: 0 0 14px; }
-
-/* The projects hanging off this stage: the twigs, listed. */
-.gr-tree {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--rule);
-}
-.gr-twig {
-  border-bottom: 1px solid var(--rule);
-  transition: background .18s;
-}
-.gr-twig.is-lit { background: var(--sel); }
-.gr-twig a {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 8px 0 4px;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--ink);
-  text-decoration: none;
-}
-.gr-twig a:hover { color: var(--accent); }
-.gr-twig-num {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-  flex: none;
-}
-.gr-twig-title { flex: 1; }
-.gr-twig-tag {
-  display: block;
-  padding: 0 0 8px 26px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
+.js .walk-home:not(.is-flat) .stop-text.on { opacity: 1; visibility: visible; }
+.js .walk-home:not(.is-flat) .stop-text.on a { pointer-events: auto; }
+.walk-gait {
+  position: absolute; right: var(--gut); bottom: clamp(16px, 4vh, 40px);
+  padding: 9px 20px; border-radius: 99px;
+  background: var(--walk-ink); color: var(--walk-bg);
+  font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none;
 }
 
-/* Prev / next beside the globe. */
-.gr-nav { display: flex; gap: 6px; }
-.gr-step {
-  width: 30px; height: 30px;
-  display: grid;
-  place-items: center;
-  font-size: var(--text-sm);
-  line-height: 1;
-  color: var(--ink-3);
-  background: transparent;
-  border: 1px solid var(--rule-2);
-  cursor: pointer;
-  transition: color .18s, border-color .18s, background .18s;
-}
-.gr-step:hover { color: var(--accent); border-color: var(--accent); background: var(--sel); }
-
-/* ------------------------------------------------------------------------
-   The project panel — a node opened in place
-   ------------------------------------------------------------------------
-   Selecting a project node does not leave the page. The card grows out of
-   the node: JS positions it over the globe column, anchored at the node's
-   own screen point, and clamps it so it can never run off the column.
-   With no globe, or on a narrow screen, the same element docks as a plain
-   block under the canvas. */
-/* The CV, floating beside the tree that carries it. It tracks the crown as
- * the globe turns, so it belongs to the stage rather than to the page. */
-.cv-card {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  width: min(336px, calc(100% - 20px));
-  max-height: calc(100% - 28px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 15px 18px 14px;
-  background: var(--paper-2);
-  box-shadow: 0 18px 40px -32px rgba(16, 20, 24, .45);
-  border: 1px solid var(--rule-2);
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
-  will-change: transform;
-}
-.cv-card[hidden] { display: none; }
-.cv-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.cv-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 9px;
-  align-items: baseline;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-.cv-kind { color: var(--accent); }
-.cv-nav { display: flex; gap: 2px; }
-.cv-step {
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--rule-2);
-  background: none;
-  color: var(--ink-3);
-  font-size: var(--text-sm);
-  line-height: 1;
-  cursor: pointer;
-  transition: color .15s ease, border-color .15s ease;
-}
-.cv-step:hover,
-.cv-step:focus-visible { color: var(--accent); border-color: var(--accent); }
-.cv-role {
-  margin-top: 7px;
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: 1.26;
-  letter-spacing: -.01em;
-}
-.cv-points {
-  margin-top: 9px;
-  padding-left: 0;
-  list-style: none;
-  counter-reset: cvb;
-}
-.cv-points li {
-  counter-increment: cvb;
-  position: relative;
-  padding-left: 20px;
-  margin-top: 5px;
-  font-size: var(--text-sm);
-  line-height: 1.46;
-  color: var(--ink-3);
-}
-/* The number matches the one drawn on the leaf cluster in the tree. */
-.cv-points li::before {
-  content: counter(cvb);
-  position: absolute;
-  left: 0;
-  top: 1px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-}
-.cv-skills { margin-top: 12px; padding-top: 10px; gap: 0 12px; }
-.cv-skills span { font-size: var(--text-sm); padding: 0; }
-.cv-foot {
-  margin-top: 10px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-.cv-foot a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
-
-/* Stacked layouts have no crown to sit beside: the card becomes a block
- * under the globe. */
-.own-grid.is-flat .cv-card,
-.cv-card.is-docked {
-  position: static;
-  width: 100%;
-  max-height: none;
-  transform: none !important;
-  box-shadow: none;
+/* The bar over a scene is see-through and follows its ink. */
+.nav.on-walk { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--walk-ink); }
+.nav.on-walk .nav-cta { background: none; color: inherit; border-color: currentColor; }
+.nav.on-walk .nav-cta:hover { background: var(--walk-ink); color: var(--walk-bg); }
+@media (min-width: 861px) {
+  .nav.on-walk .nav-links a, .nav.on-walk .nav-search, .nav.on-walk .nav-search-hint { color: inherit; }
+  .nav.on-walk .nav-links a:hover, .nav.on-walk .nav-links a.is-active, .nav.on-walk .nav-search { border-color: currentColor; }
 }
 
-.proj-panel {
-  position: absolute;
-  z-index: 5;
-  width: min(318px, calc(100% - 8px));
-  padding: 18px 20px 16px;
-  background: var(--paper-2);
-  border: 1px solid var(--rule-2);
-  box-shadow: 0 18px 40px -28px rgba(16, 20, 24, .55);
-  transform-origin: var(--pp-origin, 50% 0);
-  animation: pp-in .18s ease-out both;
+/* One quiet scene in the page head of Work, About and Contact. */
+.page-head .walk-stage { position: absolute; inset: 0; }
+/* Landmarks pass by on the left too: they fade out before they reach the text. */
+@media (min-width: 861px) {
+  .page-head canvas { -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 56%); mask-image: linear-gradient(90deg, transparent 34%, #000 56%); }
 }
-.proj-panel[hidden] { display: none; }
-@keyframes pp-in {
-  from { opacity: 0; transform: scale(.94); }
-  to   { opacity: 1; transform: scale(1); }
-}
-/* A hairline from the node into the card, so the card reads as something
-   the node produced rather than a box that happened to land on top. The
-   arrow tracks the node along the card's edge via --pp-arrow. */
-.proj-panel::before {
-  content: "";
-  position: absolute;
-  top: -7px; left: var(--pp-arrow, 22px);
-  width: 12px; height: 12px;
-  background: var(--paper-2);
-  border-left: 1px solid var(--rule-2);
-  border-top: 1px solid var(--rule-2);
-  transform: rotate(45deg);
-}
-/* When the card sits above its node the arrow has to point the other way. */
-.proj-panel.is-above::before {
-  top: auto; bottom: -7px;
-  border-left: 0; border-top: 0;
-  border-right: 1px solid var(--rule-2);
-  border-bottom: 1px solid var(--rule-2);
+.page-head .wrap { pointer-events: none; }
+.page-head + .section-alt { padding-top: 72px; }
+.page-head canvas { cursor: grab; }
+.walk-contact { --walk-bg: #000; --walk-ink: #fff; }
+@media (max-width: 860px) {
+  .js .page-head:not(.is-flat) { padding-bottom: 380px; }
+  .page-head .walk-stage { top: auto; height: 380px; }
 }
 
-.pp-close {
-  position: absolute;
-  top: 6px; right: 6px;
-  width: 26px; height: 26px;
-  display: grid;
-  place-items: center;
-  font-size: var(--text-body);
-  line-height: 1;
-  color: var(--ink-4);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-.pp-close:hover { color: var(--accent); }
-
-.pp-meta {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  margin-bottom: 6px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-4);
-}
-.pp-num { color: var(--accent); }
-.pp-title {
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: 1.24;
-  letter-spacing: -.01em;
-  padding-right: 22px;
-}
-.pp-plat {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 9px;
-}
-.pp-plat span {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-  border: 1px solid var(--rule-2);
-  border-radius: 999px;
-  padding: 2px 7px;
-}
-.pp-plat:empty { display: none; }
-.pp-tag {
-  margin-top: 5px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent-2);
-}
-.pp-lede {
-  margin-top: 10px;
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.pp-points {
-  margin-top: 10px;
-  padding-left: 15px;
-  list-style: disc;
-}
-.pp-points li {
-  margin-top: 4px;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-.pp-points li::marker { color: var(--rule-2); }
-.pp-stack { margin-top: 12px; }
-.pp-more {
-  display: inline-block;
-  margin-top: 12px;
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 1px;
-}
-.pp-more:hover { color: var(--ink); }
-
-/* Docked: no globe to anchor to, or a column too narrow to float in. */
-.proj-panel.is-docked {
-  position: static;
-  width: auto;
-  margin-top: 18px;
-  animation: none;
-}
-.proj-panel.is-docked::before { display: none; }
-/* Waiting for its node: laid out and measurable, but not yet shown. It
-   stays out of flow so the caption and CV do not shift while it waits. */
-.proj-panel.is-docked.is-waiting {
-  position: absolute;
-  left: 0; top: 0;
-  width: min(318px, calc(100% - 8px));
-  margin-top: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .proj-panel { animation: none; }
-}
+/* ------------------------------------------------- about: the whole path */
+.spine-stage { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding: 34px 0; border-top: 1px solid var(--rule-2); }
+.spine-head { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.spine-body { max-width: 720px; }
+.spine-list { margin: 16px 0 0; padding-left: 1.1em; display: grid; gap: 8px; }
+.spine-list li::marker { color: var(--ink-4); }
+.spine-projects { list-style: none; margin-top: 14px; }
+.spine-projects a { font-weight: 600; text-underline-offset: .2em; }
+@media (max-width: 860px) { .spine-stage { grid-template-columns: 1fr; gap: 12px; } }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T16:17:53",
+ "generated": "2026-12-30T16:13:22",
  "cvSource": "tools/site/source/master_cv.md",
  "evidenceSource": "assets/js/data/chronology-evidence.json",
  "stages": [
@@ -200,30 +200,13 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "gaitflow",
-    "commits": 425,
+    "commits": 524,
     "origin": "git@github.com:mkwu7380/gaitflow.git",
     "file": null
    },
    "stage": "stage-6",
    "link": "date-overlap",
    "seq": 1
-  },
-  {
-   "i": "07",
-   "t": "Jellyfish — AI Short Drama Studio",
-   "tag": "AI video · OSS",
-   "l": "An open-source studio for AI-generated vertical short dramas, which I set up and extended locally as the production stack for my own drama series.",
-   "since": "2026-03-04",
-   "basis": "git-first-author-date",
-   "evidence": {
-    "repo": "Jellyfish",
-    "commits": 45,
-    "origin": "https://github.com/Forget-C/Jellyfish.git",
-    "file": null
-   },
-   "stage": "stage-6",
-   "link": "date-overlap",
-   "seq": 2
   },
   {
    "i": "10",
@@ -240,7 +223,7 @@
    },
    "stage": "stage-6",
    "link": "date-overlap",
-   "seq": 3
+   "seq": 2
   },
   {
    "i": "03",
@@ -253,11 +236,11 @@
     "repo": "hermes/profiles",
     "commits": null,
     "origin": null,
-    "file": "company/workspace/.config/threads-user.json"
+    "file": "personal/workspace/skills/himalaya/_meta.json"
    },
    "stage": "stage-7",
    "link": "cv-named",
-   "seq": 4
+   "seq": 3
   },
   {
    "i": "09",
@@ -274,24 +257,7 @@
    },
    "stage": "stage-6",
    "link": "date-overlap",
-   "seq": 5
-  },
-  {
-   "i": "18",
-   "t": "Volleyball Coaching Assets",
-   "tag": "Sports science",
-   "l": "Periodised training prescriptions and coaching content for volleyball, produced with a dedicated sports agent.",
-   "since": "2026-05-28",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "hermes/projects/personal/scripts",
-    "commits": null,
-    "origin": null,
-    "file": "volleyball-detailed-poster.py"
-   },
-   "stage": "stage-6",
-   "link": "date-overlap",
-   "seq": 6
+   "seq": 4
   },
   {
    "i": "12",
@@ -308,58 +274,7 @@
    },
    "stage": "stage-10",
    "link": "after-employment",
-   "seq": 7
-  },
-  {
-   "i": "13",
-   "t": "Finance Research Scripts",
-   "tag": "Python · Quant research",
-   "l": "Quantitative studies on index investing, executed as reproducible scripts with testable logic.",
-   "since": "2026-06-29",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "hermes/projects/trading/research",
-    "commits": null,
-    "origin": null,
-    "file": "swing_signal/signal_engine.py"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 8
-  },
-  {
-   "i": "08",
-   "t": "《未拆封》Unsealed — short-drama series",
-   "tag": "Creative · Writing",
-   "l": "An original Hong Kong-style vertical short-drama series I wrote and produce: 20 episodes of 60–90 seconds, in 9:16.",
-   "since": "2026-09-25",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "ai-drama",
-    "commits": null,
-    "origin": null,
-    "file": "scripts/short-drama-master-outline.md"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 9
-  },
-  {
-   "i": "19",
-   "t": "CFA Revise",
-   "tag": "React · Education",
-   "l": "A React + Vite quiz app for revising CFA Level I style multiple-choice questions — 83 original questions across all 10 topic areas.",
-   "since": "2026-10-03",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "cfa-revise",
-    "commits": null,
-    "origin": null,
-    "file": "src/main.jsx"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 10
+   "seq": 5
   },
   {
    "i": "02",
@@ -370,47 +285,13 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "job-hunter",
-    "commits": 125,
+    "commits": 194,
     "origin": "https://github.com/mkwu7380/job-hunter.git",
     "file": null
    },
    "stage": "stage-9",
    "link": "cv-named",
-   "seq": 11
-  },
-  {
-   "i": "16",
-   "t": "Voice & Avatar Studio",
-   "tag": "Avatar · Local AI",
-   "l": "Local voice cloning, dubbing and talking-avatar rendering — plus upstream contributions to the open-source tools I build on.",
-   "since": "2026-10-28",
-   "basis": "git-first-author-date",
-   "evidence": {
-    "repo": "mesh-avatar-studio",
-    "commits": 10,
-    "origin": "https://github.com/shinshin86/mesh-avatar-studio.git",
-    "file": null
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 12
-  },
-  {
-   "i": "17",
-   "t": "EveryCompanyClaw — Automation Business Site",
-   "tag": "Web · Business",
-   "l": "A marketing and product site for an AI automation consultancy, with lead-capture landing pages per product.",
-   "since": "2026-11-09",
-   "basis": "git-first-author-date",
-   "evidence": {
-    "repo": "hermes/projects/company/site",
-    "commits": 4,
-    "origin": "https://github.com/everycompanyclaw/everycompanyclaw.github.io.git",
-    "file": null
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 13
+   "seq": 6
   },
   {
    "i": "05",
@@ -427,58 +308,7 @@
    },
    "stage": "stage-8",
    "link": "cv-named",
-   "seq": 14
-  },
-  {
-   "i": "11",
-   "t": "Instagram Auto-Reply & Research",
-   "tag": "Meta Graph API",
-   "l": "An Instagram automation service: keyword-triggered comment replies on the official Meta API, plus a competitor and reel research pipeline.",
-   "since": "2026-11-28",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "hermes/projects/ig-research",
-    "commits": null,
-    "origin": null,
-    "file": "reels/DgA6e-AiNv-/video.info.json"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 15
-  },
-  {
-   "i": "15",
-   "t": "Leg Shape 3D Adjuster",
-   "tag": "3D · Three.js",
-   "l": "An offline-capable Three.js tool for exploring leg shape and training load, built on a CC0 base mesh.",
-   "since": "2026-12-03",
-   "basis": "git-first-author-date",
-   "evidence": {
-    "repo": "leg-slim",
-    "commits": 7,
-    "origin": null,
-    "file": null
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 16
-  },
-  {
-   "i": "06",
-   "t": "1-on-1 AI Setup Service",
-   "tag": "Product · Service",
-   "l": "A productised consulting offer: 90 minutes, in Cantonese, one workflow at a time — leaving the client with a working setup instead of a subscription.",
-   "since": "2026-12-04",
-   "basis": "earliest-own-file-mtime",
-   "evidence": {
-    "repo": "mk_ai_setup",
-    "commits": null,
-    "origin": null,
-    "file": "offer_v1.html"
-   },
-   "stage": "stage-10",
-   "link": "after-employment",
-   "seq": 17
+   "seq": 7
   },
   {
    "i": "14",
@@ -495,7 +325,24 @@
    },
    "stage": "stage-10",
    "link": "after-employment",
-   "seq": 18
+   "seq": 8
+  },
+  {
+   "i": "20",
+   "t": "TripFlow — Trip Planning App",
+   "tag": "iOS · SwiftUI · MapKit",
+   "l": "A trip planner for independent travellers, live on the App Store. Itinerary, routes and budget work on the phone without an account; sync starts only if you sign in with Apple.",
+   "since": "2026-12-16",
+   "basis": "git-first-author-date",
+   "evidence": {
+    "repo": "travel-planner",
+    "commits": 637,
+    "origin": "https://github.com/mkwu7380/tripflow.git",
+    "file": null
+   },
+   "stage": "stage-10",
+   "link": "after-employment",
+   "seq": 9
   }
  ],
  "undatedCount": 0

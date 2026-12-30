@@ -57,7 +57,7 @@ assets/js/data/
   projects.json            # the project catalogue (source of truth)
   projects.js              # hand-maintained ES module (see §6, item 3)
   chronology-evidence.json # generated: dates + basis + origin per project
-  branch-tree.json         # generated: CV spine -> projects, with evidence
+  branch-tree.json         # generated: CV spine -> projects, with evidence (About page)
 ```
 
 The generator is self-contained: `PORTFOLIO_ROOT` and `PORTFOLIO_SRC` are
@@ -66,47 +66,15 @@ without touching the working tree.
 
 ---
 
-## 3. The branch tree (the next feature)
+## 3. The walk (home page) and the career list (About)
 
-**Goal.** The globe becomes the centre of the home page. Activating a node
-makes particles peel off the sphere and grow into a tree-like branch that
-shows the matching CV fact, then the projects that follow it. The 3D must
-change visible content, focus, URL/state and the next action — it must not be
-decoration.
+MK approved the particle Earth with a particle person on 2026-12-30. It replaced the
+globe, the project dial and the branch tree on the canvas. `assets/js/walk.js` runs
+it on every page through `data-walk="home|work|about|contact"`; see README, Design.
 
-**The data contract already exists.** `assets/js/data/branch-tree.json`:
-
-```jsonc
-{
-  "stages": [ { "id": "stage-6", "kind": "role", "role": "Software Developer, Octopus Cards Limited (...)",
-                "since": "2024-09", "until": "2026-06", "bullets": [...], "skills": [...] } ],
-  "nodes":  [ { "i": "01", "t": "StepFlow — Gait & Activity App", "since": "2026-01-29",
-                "basis": "git-first-author-date", "stage": "stage-6", "link": "date-overlap",
-                "evidence": { "repo": "gaitflow", "commits": 425, "origin": "..." } } ]
-}
-```
-
-`kind` is one of `education`, `role`, `personal`, `ownwork`.
-`link` records *why* a node sits under a stage — `cv-named` (the CV names it),
-`date-overlap` (its verified start date falls inside that role), or
-`after-employment` (own work started after the last employment anchor).
-`ownwork` is a derived anchor, not a CV section; it exists so uncredited 2026
-work is not mis-attributed to a CV personal project.
-
-**Current spine (10 stages):** BSc York 2018-2021 → MSc City 2021-2022 →
-Movie6 → iOS Developer, GreenTomato 2023-04 → Hang Seng 2023-08 →
-Octopus Cards 2024-09 → three CV personal projects (2026 - Present) →
-*Own work since leaving Octopus Cards Limited*.
-
-**Current split:** 3 `cv-named`, 6 `date-overlap`, 10 `after-employment`.
-All 18 nodes carry a verified date; 0 undated.
-
-**Where the rendering work starts.** `assets/js/globe-scene.js` already exposes
-`onTurn()` / `onSettled()` / `tweenTo()`. `assets/js/own-projects.js` drives the
-18-node outer-ring dial, the readout, the crossfade, the deep link
-(`work.html#p-XX`), keyboard stepping and the no-WebGL fallback. The dial is
-the interim implementation — the branch tree replaces it, and the dial state
-should become the branch state rather than being thrown away.
+`branch-tree.json` is still generated and still the source of the CV facts: the
+generator prints it as "The whole path" on `about.html`, newest first. The short
+texts at the home stops are written in `build_home()`.
 
 ---
 
@@ -135,13 +103,13 @@ should become the branch state rather than being thrown away.
 
 ## 5. Facts already established (do not re-audit)
 
-- **18 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, 3 bullets and a stack.
+- **9 projects** (count comes from `projects.json`; copy never hardcodes it), all with a lede, bullets and a stack.
+- **Card order is the order of `projects.json`**, not the id. Ids are permanent, so TripFlow is `p-20` and sits second.
+- **App Store links** come from the optional `store` field in `projects.json` (StepFlow and TripFlow have one).
 - **CV:** 4 professional roles (Octopus/Appnovation, Hang Seng/GreenTomato,
   GreenTomato iOS, Movie6), 2 degrees, 3 personal projects, 3+ years (not 5).
-- **EveryCompanyClaw**'s real source is `~/project/hermes/projects/company/site`
-  (git, 4 commits, 2026-11-09). `~/project/openclaw/personal` is only a
-  job-hunter backup mirror — do not use it.
-- **Mesh Avatar** lives at `~/project/mesh-avatar-studio`.
+- **Ten projects were removed** from the site (MK, 2026-12-30): ids 06, 07, 08, 11, 13,
+  15, 16, 17, 18 and 19. Ids are permanent, so do not reuse them. Their folders are untouched.
 - **Frienture was removed** from the portfolio (MK, 2026-12-10). It is out of
   `projects.json`, the page source and the scanner's ROOTMAP. Ids are permanent,
   so `p-04` is retired, not reused. Cards show `data-num` (catalogue position),
@@ -155,38 +123,30 @@ should become the branch state rather than being thrown away.
 
 ## 6. Open work, in order
 
-1. **Build the particle-fork tree on the globe.** Use `branch-tree.json` as the
-   data source. The branch must carry content, not motion.
-2. **Make the globe the home page's centre** — currently `index.html` is
-   hero → CV timeline → dial → selected → focus. The target is a globe-first
-   home, with the CV tree hanging off it. Keep the four-page structure.
-3. **Generate `assets/js/data/projects.js` from `projects.json`.** It is still
-   hand-maintained; two copies of the same data is how drift happens. Write it
-   from the same pipeline so there is one source of truth.
-4. **Rewrite the Home section in the generator**, not in `index.html`. Edit
-   `tools/site/build_pages_v3.py` (and `index.source.html` where it feeds the
-   builder), regenerate, then confirm `check_drift.py` is green.
-5. **Second QA not yet cleared:** Work list mode / sort / direct-load URL
-   restore / empty state; About simulator (only 4 of 8 routes tested);
-   Contact clipboard write (needs a focused browser); mobile nav bleed-through;
-   `sitemap.xml` existence; Contact lede drift.
-6. **Bump the dynamic-import query** whenever `globe-scene.js` changes
-   (`./globe-scene.js?v=N`) — Pages caches modules for 600 s and will serve a
-   stale module otherwise.
+QA cleared on 2026-12-30: Work filters, search, sort, list view, empty state, Back
+and direct-load URLs; every About simulator lane; the Contact form and copy values;
+the mobile menu; `sitemap.xml`. The list view ignored the filters until then.
+
+1. **Contact clipboard write** is checked with a stubbed clipboard only. Press Copy
+   once in a focused browser.
+2. **`robots.txt` and `sitemap.xml` sit under `/portfolio/`**, and crawlers read
+   `robots.txt` only at the host root. Submit the sitemap in Google Search Console.
+3. **Module caching:** `main.js` passes its content stamp to every module, so there
+   is no version number to bump by hand. Regenerate the pages after any JS or CSS edit.
 
 ---
 
 ## 7. Constraints that are not negotiable
 
-- Light editorial identity: paper surfaces, ink typography, serif display type,
-  mono labels, hairline rules, restrained sienna/forest/slate accents.
+- Black, white and grey only, never blue. Big condensed headings, no box grids.
+- The person must look like a real, well-proportioned human (MK rejected a jointed figure).
 - The animation serves the content. No second AI landing-page effect.
 - Static, buildless, GitHub Pages compatible. Three.js is vendored locally
   (`assets/vendor/three.module.min.js` + `three.core.min.js`, both must ship).
 - Accessible and progressive: keyboard navigation, visible focus, reduced
   motion, a working no-WebGL path, direct-load support, browser Back/Forward,
   mobile behaviour, cross-page focus management.
-- Without WebGL the home page still lists every project.
+- Without WebGL the home page still shows every stop as text.
 - The CV PDF stays a 3-page A4 PDF.
 - Social metadata uses the absolute GitHub Pages URL, plus a per-page canonical.
 - Keep every catalogue project, the full CV facts, the real media and the accurate
