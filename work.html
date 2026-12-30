@@ -36,8 +36,8 @@
     document.documentElement.classList.remove('js');
   }, 1500);
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=d056e8d723">
-<link rel="stylesheet" href="assets/css/extensions.css?v=d056e8d723">
+<link rel="stylesheet" href="assets/css/style.css?v=a7d26371df">
+<link rel="stylesheet" href="assets/css/extensions.css?v=a7d26371df">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><text x='50' y='68' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='52' fill='%23fff' text-anchor='middle'>M</text></svg>">
 
 <script>
@@ -92,7 +92,7 @@
       <!-- =+ STAGE =+ -->
       <section class="section section-alt" id="work">
         <div class="wrap">
-          <div class="play" data-play><nav class="play-names" aria-label="Choose what to look at"><div><p>At work</p><a href="#octopus">Octopus</a><a href="#hang-seng">Hang Seng Bank</a><a href="#greentomato">GreenTomato</a></div><div><p>My apps</p><a href="#p-01">StepFlow</a><a href="#p-20">TripFlow</a></div><div><p>For myself</p><a href="#p-02">Job pipeline</a><a href="#p-05">Image pipeline</a><a href="#p-09">Campus API</a></div></nav>
+          <div class="play" data-play><nav class="play-names" aria-label="Choose what to look at"><div><p>At work</p><a href="#octopus">Octopus</a><a href="#hang-seng">Hang Seng Bank</a><a href="#greentomato">GreenTomato</a></div><div><p>My apps</p><a href="#p-01">StepFlow</a><a href="#p-20">TripFlow</a></div><div><p>For myself</p><a href="#p-21">Telegram app</a><a href="#p-02">Job pipeline</a><a href="#p-05">Image pipeline</a><a href="#p-09">Campus API</a></div></nav>
 <div class="play-panels">
 <article class="play-panel" id="octopus">
   <div class="play-text">
@@ -176,6 +176,26 @@
   </div>
   <div class="play-try"><div class="phone-set" data-demo="phone"><div class="phone"><div class="phone-screen"><div class="phone-strip"><img src="assets/img/apps/tripflow-day.webp" width="660" height="1434" alt="TripFlow: one day in Tokyo, a route map above a timeline of stops" draggable="false"><img src="assets/img/apps/tripflow-trips.webp" width="660" height="1434" alt="TripFlow: a list of trips, each with its map" draggable="false" loading="lazy"><img src="assets/img/apps/tripflow-plan.webp" width="660" height="1434" alt="TripFlow: a three-day Tokyo plan with the weather for each day" draggable="false" loading="lazy"><img src="assets/img/apps/tripflow-map.webp" width="660" height="1434" alt="TripFlow: every stop of the trip on one map" draggable="false" loading="lazy"></div></div></div><div class="phone-tabs" role="group" aria-label="TripFlow screens"><button type="button" aria-pressed="true">One day</button><button type="button" aria-pressed="false">Trips</button><button type="button" aria-pressed="false">Plan</button><button type="button" aria-pressed="false">Map</button></div></div></div>
 </article>
+<article class="play-panel" id="p-21">
+  <div class="play-text">
+    <h3>Telegram app</h3>
+    <p class="when">Rust, Telegram, SSH</p>
+    <p>A small app inside Telegram that lets me run my Mac from my phone: see what the scheduled jobs did, approve the next step, and send work to my Windows PC. The server behind it is written in Rust.</p>
+    
+    <details><summary>How it is built</summary>
+      <ul><li>The Rust server builds every screen itself, so the phone only has to show HTML. Its only libraries read JSON and TOML.</li><li>Telegram signs who opened the app. The server checks that HMAC signature, the person and the age of the sign-in before it shows anything.</li><li>The Mac and the Windows PC work together over SSH: the Mac sends graphics work to the PC, and the PC can ask the Mac questions.</li><li>The PC's key may start only two programs on the Mac. Each request is recognised in full or refused, and none of it is handed to a shell.</li><li>More than 290 automated tests, many of them about what must be refused.</li></ul>
+      <p class="tags"><span>Rust</span><span>Telegram Mini Apps</span><span>SSH</span><span>HMAC</span><span>macOS</span><span>Windows</span></p>
+    </details>
+  </div>
+  <div class="play-try"><div class="demo demo-gate" data-demo="gate">
+  <div class="gate"><span class="gate-from">My phone</span><span class="gate-door">Who is it?</span><span class="gate-mac">My Mac</span><i aria-hidden="true"></i></div>
+  <div class="gate-asks">
+    <button type="button" class="btn btn-ghost" data-ask="phone">I approve a job</button>
+    <button type="button" class="btn btn-ghost" data-ask="stranger">A stranger opens the app</button>
+    <button type="button" class="btn btn-ghost" data-ask="pc">My PC asks a question</button>
+    <button type="button" class="btn btn-ghost" data-ask="shell">My PC asks for a terminal</button>
+  </div><p class="demo-say" aria-live="polite">Pick a request and see if it reaches the Mac.</p><p class="demo-note">The rules are the real ones. Nothing is sent from this page.</p></div></div>
+</article>
 <article class="play-panel" id="p-02">
   <div class="play-text">
     <h3>Job pipeline</h3>
@@ -232,8 +252,8 @@
             <p class="cta-text">The CV carries dates, scope and outcomes for every role. It is three pages and reads in five minutes.</p>
           </div>
           <div class="cta-actions">
-            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
             <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
           </div>
         </div>
       </section>
@@ -253,6 +273,6 @@
     </div>
   </footer>
 
-    <script type="module" src="assets/js/main.js?v=59b44c7353"></script>
+    <script type="module" src="assets/js/main.js?v=a68e32e820"></script>
   </body>
 </html>

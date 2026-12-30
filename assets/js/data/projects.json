@@ -55,6 +55,33 @@
     "store": "https://apps.apple.com/hk/app/trip-flow/id6848973380"
   },
   {
+    "i": "21",
+    "t": "Telegram Mini App in Rust",
+    "tag": "Rust · Telegram · SSH",
+    "p": [
+      "automation"
+    ],
+    "l": "A small app inside Telegram that lets me run my Mac from my phone: see what the scheduled jobs did, approve the next step, and send work to my Windows PC. The server behind it is written in Rust.",
+    "b": [
+      "The Rust server builds every screen itself, so the phone only has to show HTML. Its only libraries read JSON and TOML.",
+      "Telegram signs who opened the app. The server checks that HMAC signature, the person and the age of the sign-in before it shows anything.",
+      "The Mac and the Windows PC work together over SSH: the Mac sends graphics work to the PC, and the PC can ask the Mac questions.",
+      "The PC's key may start only two programs on the Mac. Each request is recognised in full or refused, and none of it is handed to a shell.",
+      "More than 290 automated tests, many of them about what must be refused."
+    ],
+    "g": [
+      "Rust",
+      "Telegram Mini Apps",
+      "SSH",
+      "HMAC",
+      "macOS",
+      "Windows"
+    ],
+    "c": [
+      "ai"
+    ]
+  },
+  {
     "i": "02",
     "t": "Job Application Pipeline",
     "tag": "Python · Automation",

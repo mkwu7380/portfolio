@@ -11,6 +11,10 @@
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, calm ? Math.min(ms, 60) : ms));
 
+// A control that was switched off or hidden while a demo ran drops the
+// keyboard's place on the page; put it back unless the visitor moved on.
+const refocus = (el) => { if (document.activeElement === document.body) el.focus({ preventScroll: true }); };
+
 /* ------------------------------------------------------- pick a panel */
 function initStage(root) {
   const names = [...root.querySelectorAll('.play-names a')];
@@ -51,7 +55,9 @@ function initStage(root) {
   });
 
   const fromHash = () => {
-    if (location.hash && show(location.hash.slice(1))) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const id = location.hash.slice(1);
+    // Land on the panel itself, so the whole demo is on screen.
+    if (id && show(id)) document.getElementById(id).scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   show(panels[0].id);
   fromHash();
@@ -85,7 +91,8 @@ function phone(el) {
   });
   body.addEventListener('pointermove', (e) => {
     if (from === null) return;
-    dx = e.clientX - from;
+    const w = strip.clientWidth;
+    dx = Math.max(-w, Math.min(w, e.clientX - from));
     const edge = (at === 0 && dx > 0) || (at === n - 1 && dx < 0);
     place(edge ? dx / 4 : dx);
   });
@@ -101,9 +108,10 @@ function phone(el) {
   // The phone turns towards a mouse; a finger swipes instead.
   if (!calm && matchMedia('(hover:hover)').matches) {
     el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      body.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 34}deg`);
-      body.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 16}deg`);
+      if (from !== null) return;
+      const r = el.getBoundingClientRect(), part = (v) => Math.max(0, Math.min(1, v)) - 0.5;
+      body.style.setProperty('--ry', `${part((e.clientX - r.left) / r.width) * 34}deg`);
+      body.style.setProperty('--rx', `${-part((e.clientY - r.top) / r.height) * 16}deg`);
     });
     el.addEventListener('pointerleave', () => {
       body.style.removeProperty('--ry');
@@ -117,10 +125,11 @@ function phone(el) {
 function signin(el) {
   const $ = (s) => el.querySelector(s);
   const say = $('.demo-say'), web = $('.web-n'), native = $('.native-n'), wire = $('.wire');
+  const first = native.textContent;
   let n = 1;
-  const go = (s) => { el.dataset.step = s; };
+  const go = (s, next) => { el.dataset.step = s; if (next) setTimeout(() => refocus($(`[data-go=${next}]`)), 50); };
   $('[data-go=smart]').addEventListener('click', () => {
-    go('smart');
+    go('smart', 'approve');
     say.textContent = 'The first app has handed over to the identity app. Approve to go back.';
   });
   $('[data-go=approve]').addEventListener('click', async () => {
@@ -129,7 +138,7 @@ function signin(el) {
     await wait(1500);
     say.textContent = 'The token goes into the Keychain, the locked store on the iPhone.';
     await wait(1500);
-    go('in');
+    go('in', 'send');
     say.textContent = 'Signed in. The top half is a web page, the bottom half is native. Send a number across.';
   });
   el.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
@@ -142,11 +151,15 @@ function signin(el) {
     void wire.offsetWidth;
     wire.classList.add('run');
     await wait(550);
+    if (el.dataset.step !== 'in') return; // signed out meanwhile
     native.textContent = sent;
     say.textContent = `The page called the bridge with ${sent}, and Swift received it.`;
   });
   $('[data-go=reset]').addEventListener('click', () => {
-    go('out');
+    go('out', 'smart');
+    n = 1;
+    web.textContent = 1;
+    native.textContent = first;
     say.textContent = 'Press the button in the phone to start.';
   });
 }
@@ -183,6 +196,7 @@ function race(el) {
       ? 'Right: 800. The second payment waited its turn.'
       : 'Wrong: 900. Two payments left, but only one was counted. Turn the lock on and try again.';
     run.disabled = lock.disabled = false;
+    refocus(run);
   });
   lock.addEventListener('change', () => {
     clear();
@@ -196,7 +210,7 @@ function cache(el) {
   const forget = el.querySelector('[data-go=forget]');
   let saved = false;
   open.addEventListener('click', async () => {
-    open.disabled = true;
+    open.disabled = off.disabled = forget.disabled = true;
     list.className = 'rows';
     await wait(120);
     if (saved) {
@@ -213,7 +227,8 @@ function cache(el) {
       saved = true;
       say.textContent = 'Loaded, and a copy is saved on the phone. Open it again, or turn off the signal first.';
     }
-    open.disabled = false;
+    open.disabled = off.disabled = forget.disabled = false;
+    refocus(open);
     open.textContent = 'Open it again';
   });
   forget.addEventListener('click', () => {
@@ -233,7 +248,7 @@ const JOBS = [
 function approve(el) {
   const deck = el.querySelector('.deck'), say = el.querySelector('.demo-say');
   const yes = el.querySelector('[data-go=yes]'), no = el.querySelector('[data-go=no]');
-  let i = 0, kept = 0, card = null, from = null, dx = 0;
+  let i = 0, kept = 0, card = null, from = null, dx = 0, busy = false;
 
   function deal() {
     deck.replaceChildren();
@@ -259,6 +274,7 @@ function approve(el) {
     deck.append(card);
   }
   async function decide(ok) {
+    if (busy) return;
     if (!card) {
       if (i >= JOBS.length) { i = kept = 0; no.hidden = false; yes.textContent = 'Approve'; say.textContent = 'Swipe right to approve, left to skip.'; deal(); }
       return;
@@ -271,8 +287,13 @@ function approve(el) {
     kept += ok ? 1 : 0;
     i += 1;
     say.textContent = ok ? 'Approved.' : 'Skipped.';
+    busy = true;
     await wait(260);
     deal();
+    // The end card stays a moment, so a double click cannot skip it.
+    if (!card) await wait(500);
+    busy = false;
+    refocus(yes);
   }
   yes.addEventListener('click', () => decide(true));
   no.addEventListener('click', () => decide(false));
@@ -323,7 +344,7 @@ const PICTURES = {
 };
 function render(el) {
   const canvas = el.querySelector('canvas'), k = canvas.getContext('2d'), say = el.querySelector('.demo-say');
-  const run = el.querySelector('.btn'), power = el.querySelector('input'), steps = [...el.querySelectorAll('.pipe li')];
+  const run = el.querySelector('.btn'), power = el.querySelector('input'), pick = el.querySelector('select'), steps = [...el.querySelectorAll('.pipe li')];
   const N = 44, S = canvas.width / N;
   let seed = 7;
   const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -346,8 +367,8 @@ function render(el) {
     say.textContent = power.checked ? 'The home machine is on, so the picture is made there.' : 'The home machine is off, so the job goes to a cloud model.';
   });
   run.addEventListener('click', async () => {
-    run.disabled = power.disabled = true;
-    const shape = PICTURES[el.querySelector('select').value], n = noise();
+    run.disabled = power.disabled = pick.disabled = true;
+    const shape = PICTURES[pick.value], n = noise();
     light(0);
     draw(shape, n, 0);
     await wait(500);
@@ -359,10 +380,12 @@ function render(el) {
     await wait(500);
     light(3);
     say.textContent = `Checked and delivered${power.checked ? '' : ', although the home machine was off'}.`;
-    run.disabled = power.disabled = false;
+    run.disabled = power.disabled = pick.disabled = false;
+    refocus(run);
   });
   route();
-  draw(PICTURES.cat, noise(), 0);
+  // Open on a finished picture: bare noise looks like a code to scan.
+  draw(PICTURES.cat, noise(), 1);
 }
 
 /* --------------------------------------- campus_api: who may do what */
@@ -392,7 +415,38 @@ function access(el) {
   update();
 }
 
-const DEMOS = { phone, signin, race, cache, approve, render, access };
+/* ------------------------------------- Telegram app: who gets to the Mac */
+const ASKS = {
+  phone: ['My phone', 'Telegram signature', true, 'Job approved', 'Telegram signed who opened the app. The signature is right and it is me, so the Mac does it.'],
+  stranger: ["A stranger's phone", 'Telegram signature', false, 'My Mac', 'Telegram signed this one too, but for another person. The app shows them nothing.'],
+  pc: ['My PC', 'SSH key', true, 'Question answered', "The PC's key may start two programs on the Mac. Asking a question is one of them."],
+  shell: ['My PC', 'SSH key', false, 'My Mac', 'Same key, but a terminal is not on its list. Refused, and nothing reaches a shell.'],
+};
+function gate(el) {
+  const box = el.querySelector('.gate'), say = el.querySelector('.demo-say'), buttons = [...el.querySelectorAll('[data-ask]')];
+  const [from, door, mac] = ['.gate-from', '.gate-door', '.gate-mac'].map((s) => el.querySelector(s));
+  buttons.forEach((b) => b.addEventListener('click', async () => {
+    const [who, check, ok, result, why] = ASKS[b.dataset.ask];
+    buttons.forEach((x) => { x.disabled = true; });
+    box.className = 'gate';
+    from.textContent = who;
+    door.textContent = check;
+    mac.textContent = 'My Mac';
+    say.textContent = 'Checking.';
+    void box.offsetWidth;
+    box.classList.add('go');
+    await wait(900);
+    box.classList.add(ok ? 'open' : 'shut');
+    if (!ok) door.textContent = 'Refused';
+    await wait(ok ? 500 : 0);
+    mac.textContent = result;
+    say.textContent = why;
+    buttons.forEach((x) => { x.disabled = false; });
+    refocus(b);
+  }));
+}
+
+const DEMOS = { phone, signin, race, cache, approve, render, access, gate };
 
 export function initPlay() {
   document.querySelectorAll('[data-demo]').forEach((el) => DEMOS[el.dataset.demo](el));

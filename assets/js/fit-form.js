@@ -98,7 +98,11 @@ export function initFitForm() {
 
     let verdict;
     let tone;
-    if (total >= 5) {
+    // A plain no on production code or on the city is a no, whatever else fits.
+    if (parts.some((p) => p.weight <= -2)) {
+      verdict = 'This one is probably not a fit.';
+      tone = 'is-no';
+    } else if (total >= 5) {
       verdict = 'This looks like a fit.';
       tone = 'is-yes';
     } else if (total >= 2) {
@@ -117,7 +121,8 @@ export function initFitForm() {
     outcomeEl.classList.remove('is-yes', 'is-no', 'is-maybe');
     outcomeEl.classList.add(tone);
     verdictEl.textContent = verdict;
-    noteEl.textContent = `${best.note} ${weakest.weight < 2 ? weakest.note : ''}`.trim();
+    noteEl.textContent = weakest.weight <= -2 ? weakest.note
+      : `${best.note} ${weakest.weight < 2 ? weakest.note : ''}`.trim();
   }
 
   form.addEventListener('change', render);

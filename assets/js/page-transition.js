@@ -243,6 +243,8 @@ function isPageLink(a) {
     const url = new URL(a.href, window.location.href);
     if (url.origin !== window.location.origin) return false;
     if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
+    // A file such as the CV may download, and then this page never leaves.
+    if (!/(\/|\.html)$/.test(url.pathname)) return false;
     return true;
   } catch (err) {
     return false;

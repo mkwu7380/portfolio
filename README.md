@@ -12,6 +12,7 @@ about.html                 the whole career, stack, education
 contact.html               contact details, CV, copy actions, role-condition form
 assets/css/style.css       tokens and base styles (ink dots: black, white, grey)
 assets/css/extensions.css  the walk scene and the page components
+docs/DESIGN.md             the design system: space, type, parts, scene rules
 assets/js/main.js          shared behaviour, page-aware via <body data-page="...">
 assets/js/page-transition.js  cross-page transition (Three.js sheet, native fallback)
 assets/js/walk.js          the particle Earth and the particle person, on all four pages

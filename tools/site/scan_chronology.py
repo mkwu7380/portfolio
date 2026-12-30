@@ -27,6 +27,7 @@ ROOTMAP = {
     '05': ['vrm-pipeline'],
     '09': ['campus_api'],
     '20': ['travel-planner'],
+    '21': ['claw'],
 }
 
 # Directories that are dependencies, vendored code or generated output.

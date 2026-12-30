@@ -173,19 +173,27 @@ def career_spine():
     stage, every CV bullet and every project link, in plain HTML.
     """
     stages = []
+    # Own projects that began during a job are still own projects: only the
+    # stages the CV names keep theirs, the rest go under one own-work heading.
+    own = next(s['id'] for s in TREE['stages'] if s['kind'] == 'ownwork')
+    named = {s['id'] for s in TREE['stages'] if s['kind'] == 'personal'}
+
+    def home_of(node):
+        return node['stage'] if node['stage'] in named else own
+
     # Jobs come first, then study, then personal work; newest first in each.
     rank = {'role': 0, 'education': 1}
     for s in sorted(reversed(TREE['stages']), key=lambda s: rank.get(s['kind'], 2)):
         if s['role'] in OFF_SITE:
             continue
-        projects = [nde for nde in TREE['nodes'] if nde.get('stage') == s['id']]
+        projects = [nde for nde in TREE['nodes'] if home_of(nde) == s['id']]
         bullets = s.get('bullets') or []
         skills = s.get('skills') or []
 
         parts = ['<article class="spine-stage" data-stage="%s">' % e(s['id'])]
         meta = [e(m) for m in (s.get('period'), KIND_LABEL.get(s['kind'], s['kind'])) if m]
         parts.append('<p class="spine-head">%s</p>' % '<br>'.join(meta))
-        parts.append('<div class="spine-body"><h3>%s</h3>' % e(s['role']))
+        parts.append('<div class="spine-body"><h3>%s</h3>' % e('My own apps and projects' if s['kind'] == 'ownwork' else s['role']))
         if bullets:
             parts.append('<ul class="spine-list">' +
                          ''.join('<li>%s</li>' % e(b) for b in bullets) + '</ul>')
@@ -262,6 +270,16 @@ DEMO_RENDER = demo('render', """
     'Your browser draws this picture. The real pipeline uses Qwen Image.', 'demo-render')
 
 
+DEMO_GATE = demo('gate', """
+  <div class="gate"><span class="gate-from">My phone</span><span class="gate-door">Who is it?</span><span class="gate-mac">My Mac</span><i aria-hidden="true"></i></div>
+  <div class="gate-asks">
+    <button type="button" class="btn btn-ghost" data-ask="phone">I approve a job</button>
+    <button type="button" class="btn btn-ghost" data-ask="stranger">A stranger opens the app</button>
+    <button type="button" class="btn btn-ghost" data-ask="pc">My PC asks a question</button>
+    <button type="button" class="btn btn-ghost" data-ask="shell">My PC asks for a terminal</button>
+  </div>""", 'Pick a request and see if it reaches the Mac.', 'The rules are the real ones. Nothing is sent from this page.', 'demo-gate')
+
+
 def _radios(name, legend, opts):
     return '<fieldset class="api-set"><legend>%s</legend>%s</fieldset>' % (legend, ''.join(
         '<label class="fit-opt"><input type="radio" name="%s" value="%s"%s><span>%s</span></label>'
@@ -315,9 +333,9 @@ JOBS = [
      'I built an enterprise iPhone app in UIKit that reads from REST APIs and keeps a saved copy, so pages open fast.',
      DEMO_CACHE),
 ]
-OWN_DEMO = {**PHONES, '02': DEMO_APPROVE, '05': DEMO_RENDER, '09': DEMO_ACCESS}
+OWN_DEMO = {**PHONES, '21': DEMO_GATE, '02': DEMO_APPROVE, '05': DEMO_RENDER, '09': DEMO_ACCESS}
 # The big name on the panel; the catalogue title is longer.
-SHORT = {'01': 'StepFlow', '20': 'TripFlow', '02': 'Job pipeline', '05': 'Image pipeline', '09': 'Campus API'}
+SHORT = {'01': 'StepFlow', '20': 'TripFlow', '21': 'Telegram app', '02': 'Job pipeline', '05': 'Image pipeline', '09': 'Campus API'}
 
 
 def panel(pid, name, when, lede, bullets, skills, right, more='', link=''):
@@ -573,8 +591,8 @@ def build_work():
             <p class="cta-text">The CV carries dates, scope and outcomes for every role. It is three pages and reads in five minutes.</p>
           </div>
           <div class="cta-actions">
-            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
             <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
           </div>
         </div>
       </section>"""
@@ -625,8 +643,8 @@ def build_about():
             <p class="cta-text">The CV covers every role with scope and outcomes, three pages long.</p>
           </div>
           <div class="cta-actions">
-            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
             <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn btn-ghost" href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>Download CV</a>
           </div>
         </div>
       </section>"""

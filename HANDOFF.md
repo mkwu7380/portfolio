@@ -32,6 +32,7 @@ The individual steps, if you need just one:
 |---|---|
 | `python3 tools/site/scan_chronology.py` | Walks each catalogue project's roots on disk and Git, writes `assets/js/data/chronology-evidence.json` |
 | `python3 tools/site/build_branch_tree.py` | Joins the CV + evidence + project catalogue into `assets/js/data/branch-tree.json` |
+| `python3 tools/site/check_design.py` | Checks that the stylesheets keep to the tokens in `docs/DESIGN.md` |
 | `python3 tools/site/check_drift.py` | Regenerates the four pages into a temp dir and diffs them against the committed files |
 | `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html` in place |
 
@@ -47,6 +48,7 @@ tools/site/
   run_pipeline.py          # entry point: scan -> build tree -> drift check
   scan_chronology.py       # dynamic evidence scanner (no hardcoded dates)
   build_branch_tree.py     # CV + evidence + catalogue -> branch tree
+  check_design.py          # design system guard
   check_drift.py           # generator reproducibility guard
   build_pages_v3.py        # the four-page generator (self-contained)
   index.source.html        # the generator's single source

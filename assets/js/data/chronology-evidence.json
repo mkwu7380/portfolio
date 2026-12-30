@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T00:05:39",
+ "generated": "2026-12-31T00:30:01",
  "machine": "/Users/macbookpro/project",
  "method": {
   "git": "git log --all --format=%ad --date=short (author date) and %cd (committer date)",
@@ -55,9 +55,9 @@
      "repos": [
       {
        "repo": "job-hunter",
-       "commits": 225,
+       "commits": 228,
        "first": "2026-10-16",
-       "last": "2026-12-30",
+       "last": "2026-12-31",
        "origin": "https://github.com/mkwu7380/job-hunter.git"
       }
      ]
@@ -66,12 +66,12 @@
    "since": "2026-10-16",
    "basis": "git-first-author-date",
    "repo": "job-hunter",
-   "commits": 225,
+   "commits": 228,
    "origin": "https://github.com/mkwu7380/job-hunter.git",
    "authors": [
     [
      "mkwu7380 <mkwu7380@users.noreply.github.com>",
-     190
+     193
     ],
     [
      "Claw <claw@local>",
@@ -86,7 +86,7 @@
      3
     ]
    ],
-   "last_author_date": "2026-12-30"
+   "last_author_date": "2026-12-31"
   },
   "05": {
    "candidates": [
@@ -150,6 +150,35 @@
     ]
    ],
    "last_author_date": "2026-12-30"
+  },
+  "21": {
+   "candidates": [
+    {
+     "path": "claw",
+     "exists": true,
+     "repos": [
+      {
+       "repo": "claw",
+       "commits": 172,
+       "first": "2026-12-22",
+       "last": "2026-12-31",
+       "origin": null
+      }
+     ]
+    }
+   ],
+   "since": "2026-12-22",
+   "basis": "git-first-author-date",
+   "repo": "claw",
+   "commits": 172,
+   "origin": null,
+   "authors": [
+    [
+     "mkwu7380 <mkwu7380@users.noreply.github.com>",
+     172
+    ]
+   ],
+   "last_author_date": "2026-12-31"
   }
  }
 }

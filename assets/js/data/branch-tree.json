@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T00:05:40",
+ "generated": "2026-12-31T00:30:03",
  "cvSource": "tools/site/source/master_cv.md",
  "evidenceSource": "assets/js/data/chronology-evidence.json",
  "stages": [
@@ -234,7 +234,7 @@
    "basis": "git-first-author-date",
    "evidence": {
     "repo": "job-hunter",
-    "commits": 225,
+    "commits": 228,
     "origin": "https://github.com/mkwu7380/job-hunter.git",
     "file": null
    },
@@ -275,6 +275,23 @@
    "stage": "stage-10",
    "link": "after-employment",
    "seq": 5
+  },
+  {
+   "i": "21",
+   "t": "Telegram Mini App in Rust",
+   "tag": "Rust · Telegram · SSH",
+   "l": "A small app inside Telegram that lets me run my Mac from my phone: see what the scheduled jobs did, approve the next step, and send work to my Windows PC. The server behind it is written in Rust.",
+   "since": "2026-12-22",
+   "basis": "git-first-author-date",
+   "evidence": {
+    "repo": "claw",
+    "commits": 172,
+    "origin": null,
+    "file": null
+   },
+   "stage": "stage-10",
+   "link": "after-employment",
+   "seq": 6
   }
  ],
  "undatedCount": 0
