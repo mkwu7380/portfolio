@@ -6,9 +6,9 @@ that the next generation silently overwrites -- or the opposite, a generator
 that no longer reproduces what is committed.
 
 This regenerates the four pages into a scratch directory and compares them
-byte-for-byte with the committed files. It also regenerates the JavaScript
-data module (projects.js) from the committed JSON and
-compares those, because a hand-edited `projects.js` is exactly the drift
+byte-for-byte with the committed files. It also regenerates the TypeScript
+data module (projects.ts) from the committed JSON and
+compares those, because a hand-edited `projects.ts` is exactly the drift
 this pipeline exists to prevent.
 
 Exit codes:
@@ -30,9 +30,9 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 GENERATOR = os.path.join(HERE, 'build_pages_v3.py')
 PAGES = ['index.html', 'work.html', 'about.html', 'contact.html', 'hire.html']
 
-# Generated JS modules and the script that produces each one.
+# Generated modules and the script that produces each one.
 MODULES = [
-    ('assets/js/data/projects.js', 'build_projects_js.py'),
+    ('assets/ts/data/projects.ts', 'build_projects_ts.py'),
 ]
 
 
@@ -47,7 +47,7 @@ def diff_text(committed, generated):
 
 
 def check_modules():
-    """Regenerate the JS data modules into a scratch dir and diff them."""
+    """Regenerate the data modules into a scratch dir and diff them."""
     drift = []
     tmp = tempfile.mkdtemp(prefix='portfolio-modules-')
     env = dict(os.environ)

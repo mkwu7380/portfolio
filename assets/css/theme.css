@@ -1,5 +1,5 @@
-/* Liquid Glass. Colour lives in one fixed backdrop; everything above it is
-   glass: see-through, blurred, with a lit edge. */
+/* The look: white, light grey and near-black with one pine green, and glass for
+   the few things that float. It loads last, so its tokens win. */
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, "Segoe UI", sans-serif;
@@ -16,18 +16,17 @@
   --night: 0;
   --walk-bg: transparent;
 }
-/* Flat colours only: Apple's white, light grey and near-black, plus one colour
-   taken from an iPhone finish. */
+/* Flat colours only: Apple's white, light grey and near-black, plus pine green
+   after the green iPhone (MK, 2027-01-01). */
 :root {
   --frame: #1d1d1f; --card: #f5f5f7;
   --paper: #fff; --paper-3: #f5f5f7; --paper-2: #fff; --ink: #1d1d1f; --ink-2: #333336; --ink-3: #515154; --ink-4: #66666b;
   --rule: #e3e3e6; --rule-2: #cfcfd4; --on-fill: #fff; --accent: var(--fill);
   --glass: rgba(255,255,255,.66); --edge-lit: rgba(255,255,255,.9); --drop: rgba(0,0,0,.16);
+  --fill: #2f5d46; --sel: #e0ebe4; --dot-top: #2f6b4e; --dot-low: #2f6b4e;
+  --bg-night: #0f1f18; --dot-top-night: #8fc4a6; --dot-low-night: #8fc4a6;
   --ink-night: #f5f5f7; --dot-me: #1d1d1f; --dot-me-night: #fff;
 }
-:root, [data-theme="green"] { --fill: #2f5d46; --sel: #e0ebe4; --dot-top: #2f6b4e; --dot-low: #2f6b4e; --bg-night: #0f1f18; --dot-top-night: #8fc4a6; --dot-low-night: #8fc4a6; }
-[data-theme="desert"] { --fill: #86664b; --sel: #f1e7dd; --dot-top: #a07a58; --dot-low: #a07a58; --bg-night: #1f1813; --dot-top-night: #dcbd9f; --dot-low-night: #dcbd9f; }
-[data-theme="orange"] { --fill: #c4500c; --sel: #fde6d6; --dot-top: #f0701c; --dot-low: #f0701c; --bg-night: #1d1d1f; --dot-top-night: #f77e2d; --dot-low-night: #f77e2d; }
 html { background: var(--paper); }
 body { background: none; }
 h1, h2, h3 { letter-spacing: -.035em; }
@@ -44,6 +43,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 }
 .demo, .contact-card, .fit-outcome, .cta-inner, .btn-ghost, .fit-opt span, .system button:not(.mine), .phone-tabs, .play-names > div > a, .stop-text p:last-child a, .stack-card, .criteria { background: var(--paper-2); border: 0; }
 .section:not(.section-alt) :is(.contact-card, .fit-outcome, .stack-card, .criteria, .fit-opt span), .stop-text a, .cta-inner { --paper-2: var(--card); }
+.section:not(.section-alt) .btn-ghost { background: var(--card); }
 .job { background: var(--paper-3); }
 .btn:active, .nav-links a:active { transform: scale(.96); }
 
@@ -63,7 +63,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
 .cta-inner { border-radius: var(--r-lg); padding-block: var(--s-8); max-width: calc(var(--wrap) - 2 * var(--gut)); }
 .cta-text { color: var(--ink-3); }
 .cta-band .btn { background: var(--fill); color: var(--on-fill); }
-.cta-band .btn-ghost { background: var(--paper-2); color: var(--ink); }
+.cta-band .btn-ghost { background: var(--paper); color: var(--ink); }
 .stop-text p:last-child:not(:first-child) { margin-top: var(--s-4); }
 .play-names { padding-block: var(--s-2) var(--s-5) !important; margin-bottom: var(--s-4); }
 .stop-text p:last-child a { padding: var(--s-3) var(--s-5); margin: 0 var(--s-2) var(--s-2) 0; border-radius: var(--r-full); text-decoration: none; }
@@ -93,5 +93,45 @@ h1, h2, h3 { letter-spacing: -.035em; }
   .walk-gait { bottom: 100px; }
 }
 
-/* Over the night scene the CV button needs dark glass, whatever the theme. */
-.nav.on-walk .nav-cta { background: color-mix(in srgb, var(--walk-ink) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--walk-ink) 30%, transparent); }
+/* Over the scene the glass goes from white by day to dark by night with it. */
+.nav.on-walk .nav-cta { background: rgba(255, 255, 255, calc(.66 - .52 * var(--night))); }
+@media (min-width: 861px) { .nav.on-walk .nav-links { background: rgba(255, 255, 255, calc(.66 - .52 * var(--night))); } }
+.nav.on-walk :is(.nav-links, .nav-cta) { --edge-lit: rgba(255, 255, 255, .3); }
+
+
+/* ---------------------------------------- the sheet (components/sheet.ts) */
+.sheet-grip { display: none; }
+@media (max-width: 860px) {
+  .palette-overlay { inset: var(--view-top, 0) 0 auto; height: var(--view-height, 100dvh); padding: 0; align-items: flex-end; }
+  .palette-panel {
+    width: 100%; height: 94%; display: flex; flex-direction: column; border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: rgba(255, 255, 255, .86); transition: height .38s cubic-bezier(.2, .9, .3, 1); animation-name: sheet-rise; animation-duration: .38s;
+  }
+  .palette-panel.is-half { height: 55%; }
+  .palette-panel.is-held { transition: none; }
+  .palette-results { flex: 1; max-height: none; overscroll-behavior: contain; padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom)); }
+  .palette-field, .sheet-grip { flex: none; }
+  .sheet-grip { display: grid; place-items: center; width: 100%; height: 32px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+  .sheet-grip::before { content: ""; width: 40px; height: 5px; border-radius: var(--r-full); background: var(--ink-4); opacity: .55; }
+}
+@keyframes sheet-rise { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ---------------------------------- full-screen pictures (components/zoom.ts) */
+.phone { cursor: zoom-in; }
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink-night); overflow: hidden; }
+.viewer::backdrop { background: var(--bg-night); }
+.viewer-stage { position: absolute; inset: 0; display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; opacity: calc(1 - var(--fade, 0)); }
+.viewer-stage.is-held { cursor: grabbing; }
+.viewer-stage img { height: min(100dvh - 170px, (100vw - 48px) * 2.17); width: auto; border-radius: var(--r-lg); pointer-events: none; transition: transform .3s var(--ease); }
+.viewer-stage.is-held img, .is-calm .viewer-stage img { transition: none; }
+.viewer-bar, .viewer-close { position: absolute; display: flex; align-items: center; border: 0; border-radius: var(--r-full); color: inherit; background: rgba(40, 56, 48, .78); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.viewer-bar { left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: var(--s-1); }
+.viewer-close { top: calc(var(--s-4) + env(safe-area-inset-top)); right: var(--s-4); min-height: 44px; padding: var(--s-2) var(--s-5); font: inherit; font-weight: 600; cursor: pointer; }
+.viewer-bar button { width: 48px; height: 48px; border: 0; border-radius: var(--r-full); background: none; color: inherit; font: inherit; font-size: var(--text-h3); cursor: pointer; }
+.viewer-bar button:disabled { opacity: .35; cursor: default; }
+.viewer-bar output { min-width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.viewer :focus-visible { outline-color: currentColor; }
+
+/* Pinching the Earth closer clears the words out of its way. */
+.stop > *, .walk-head { transition: opacity .25s; }
+.is-zoomed .stop > * { opacity: 0 !important; }

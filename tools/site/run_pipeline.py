@@ -3,7 +3,7 @@
 
   1. scan_chronology.py    -> assets/js/data/chronology-evidence.json
   2. build_branch_tree.py  -> assets/js/data/branch-tree.json
-  3. build_projects_js.py  -> assets/js/data/projects.js
+  3. build_projects_ts.py  -> assets/ts/data/projects.ts
   4. check_design.py       -> do the styles stay on the design system's scale?
   5. check_drift.py        -> does the generator still reproduce the output?
 
@@ -23,7 +23,7 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 STEPS = [
     ('scan chronology', 'scan_chronology.py'),
     ('build branch tree', 'build_branch_tree.py'),
-    ('build projects module', 'build_projects_js.py'),
+    ('build projects module', 'build_projects_ts.py'),
     ('check design system', 'check_design.py'),
     ('check page drift', 'check_drift.py'),
 ]

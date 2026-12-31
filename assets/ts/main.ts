@@ -9,19 +9,12 @@
 // not strip the .js opt-in and re-show content that was about to animate in.
 window.__mkBooted = true;
 
-/* Every module rides the stamp main.js was loaded with. A change to any file
- * under assets/js moves that stamp, so one deploy can never leave a page
- * running half an old bundle — which is exactly what a fixed `?v=13` did. */
-const STAMP = new URL(import.meta.url).searchParams.get('v') || '';
-const mod = (path) => import(`${path}${STAMP ? `?v=${STAMP}` : ''}`);
-
-const [
-  { initTransition }, { initPalette }, { initPlay },
-  { initFitForm }, { initWalk },
-] = await Promise.all([
-  mod('./page-transition.js'), mod('./palette.js'), mod('./play.js'),
-  mod('./fit-form.js'), mod('./walk.js'),
-]);
+import { initTransition } from './page-transition.js';
+import { initPalette } from './palette.js';
+import { initPlay } from './play.js';
+import { initFitForm } from './fit-form.js';
+import { initWalk } from './walk.js';
+import { all, calm, closest } from './dom.js';
 
 const page = document.body.dataset.page || 'index';
 
@@ -30,9 +23,9 @@ function initNav() {
   const nav = document.getElementById('nav');
   const toggle = document.getElementById('navToggle');
   const links = document.getElementById('navLinks');
-  if (!toggle || !links) return;
+  if (!nav || !toggle || !links) return;
 
-  const setOpen = (open) => {
+  const setOpen = (open: boolean) => {
     links.classList.toggle('open', open);
     toggle.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
@@ -45,12 +38,12 @@ function initNav() {
   });
 
   links.addEventListener('click', (e) => {
-    if (e.target.closest('a')) setOpen(false);
+    if (closest(e, 'a')) setOpen(false);
   });
 
   // A tap beside the menu, a scroll or the search box puts it away.
   const away = () => { if (links.classList.contains('open')) setOpen(false); };
-  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) away(); });
+  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target as Node)) away(); });
   window.addEventListener('scroll', away, { passive: true });
   document.getElementById('navSearch')?.addEventListener('click', away);
 
@@ -64,8 +57,7 @@ function initNav() {
   // The mobile panel must not survive a resize to desktop.
   const mq = window.matchMedia('(min-width: 861px)');
   const onChange = () => { if (mq.matches) setOpen(false); };
-  if (mq.addEventListener) mq.addEventListener('change', onChange);
-  else mq.addListener(onChange);
+  mq.addEventListener('change', onChange);
 }
 
 /* The fixed nav gains a hairline once the page scrolls. */
@@ -74,7 +66,7 @@ function initNavStuck() {
   if (!nav) return;
   // Over the Earth the bar is see-through and takes the scene's ink colour,
   // which turns white when the walk reaches the night.
-  const walk = document.querySelector('[data-walk]');
+  const walk = document.querySelector<HTMLElement>('[data-walk]');
   const onScroll = () => {
     // Only the home scene stays put while the page moves. On the other pages
     // the heading scrolls under the bar, so the bar turns solid at once.
@@ -93,7 +85,7 @@ function initNavStuck() {
    the nav uses a shorter key, so they are mapped here. */
 function initActiveNav() {
   const key = page === 'index' ? 'home' : page;
-  document.querySelectorAll('[data-nav]').forEach((a) => {
+  all(document, '[data-nav]').forEach((a) => {
     if (a.dataset.nav === key) {
       a.setAttribute('aria-current', 'page');
       a.classList.add('is-active');
@@ -106,10 +98,9 @@ function initReveals() {
   const items = document.querySelectorAll('.reveal');
   if (!items.length) return;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const show = (el) => el.classList.add('in');
+  const show = (el: Element) => el.classList.add('in');
 
-  if (reduced) {
+  if (calm) {
     items.forEach(show);
     return;
   }
@@ -166,8 +157,8 @@ function initCopyButtons() {
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
   const modKey = mac ? '\u2318' : 'Ctrl';
 
-  document.querySelectorAll('[data-copy]').forEach((btn) => {
-    const value = btn.dataset.copy;
+  all(document, '[data-copy]').forEach((btn) => {
+    const value = btn.dataset.copy ?? '';
     // The button carries the label itself; a nested label element wins
     // when one is present.
     const label = btn.querySelector('[data-copy-label]') || btn;
@@ -185,7 +176,7 @@ function initCopyButtons() {
           await navigator.clipboard.writeText(value);
           ok = true;
         }
-      } catch (_) { ok = false; }
+      } catch { ok = false; }
 
       if (!ok) {
         // Fall back to a selection copy. If even that is refused, leave
@@ -203,15 +194,14 @@ function initCopyButtons() {
           ok = document.execCommand('copy');
           if (!ok) {
             // Keep the selection alive for a manual copy.
-            window.getSelection().removeAllRanges();
             const range = document.createRange();
             range.selectNodeContents(ta);
             const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(range);
+            sel?.removeAllRanges();
+            sel?.addRange(range);
           }
           document.body.removeChild(ta);
-        } catch (_) { ok = false; }
+        } catch { ok = false; }
       }
 
       label.textContent = ok ? 'Copied' : `Press ${modKey}C`;
@@ -243,7 +233,7 @@ initSkipLink();
 initFooterYear();
 initCopyButtons();
 initSearchHint();
-initPalette({ page });
+initPalette();
 initTransition();
 
 // Page-specific behaviour. Each of these no-ops when its markup is

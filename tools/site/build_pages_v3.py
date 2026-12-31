@@ -72,25 +72,11 @@ def build_head(title, desc, page):
     h = h.replace('<link rel="stylesheet" href="assets/css/style.css">',
                   f'<link rel="stylesheet" href="assets/css/style.css?v={CSS_STAMP}">\n'
                   f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">\n'
-                  f'<link rel="stylesheet" href="assets/css/glass.css?v={CSS_STAMP}">')
-    # A boot panel painted before the first frame, so the incoming page
-    # never flashes before the transition sheet takes over. HEAD has
-    # already been trimmed of its own </head>, so the script is appended.
-    return h + '\n' + BOOT
+                  f'<link rel="stylesheet" href="assets/css/theme.css?v={CSS_STAMP}">')
+    # The head script paints a flat panel before the first frame, so an incoming
+    # page never flashes before the transition sheet takes over.
+    return h.replace('assets/js/head.js', f'assets/js/head.js?v={JS_STAMP}')
 
-BOOT = '''<script>
-/* Paints a flat paper panel before the first frame when a transition is
-   incoming, so the new page never flashes underneath the sheet. The class
-   goes on the root element because this runs before the body exists. */
-(function () {
-  try {
-    if (!sessionStorage.getItem('mk-pt')) return;
-    sessionStorage.removeItem('mk-pt');
-    window.__ptArrive = true;
-    document.documentElement.classList.add('pt-boot');
-  } catch (e) {}
-})();
-</script>'''
 
 # ---------------------------------------------------------------- nav
 NAV = """<!-- =+ NAV =+ -->
@@ -128,7 +114,7 @@ FOOTER = """<!-- =+ FOOTER =+ -->
         <a href="contact.html">Contact</a>
         <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
-      <p>Built with plain HTML, CSS and JS · Earth and walker drawn with Three.js</p>
+      <p>Built with HTML, CSS and TypeScript · Earth and walker drawn with Three.js</p>
     </div>
   </footer>"""
 
@@ -432,23 +418,15 @@ JOB_ITEMS = [(j[0], j[1], job_panel(j)) for j in JOBS]
 OWN_ITEMS = [('p-' + p['i'], SHORT[p['i']], own_panel(p)) for p in CATALOGUE]
 
 # ------------------------------------------------------------- cache stamp
-# The stamp is a hash of every script under assets/js. It goes on the main.js
-# tag and main.js passes it to each module it imports, so changing any file
-# invalidates the whole bundle at once. Without it a browser could keep
-# walk.js from an earlier deploy while running a fresh main.js.
+# The stamp is a hash of the TypeScript source, not of the built file: the built
+# file is not in the repo, and the drift guard must get the same answer either way.
 def _js_stamp():
     h = hashlib.sha1()
-    # Always hash the repo's own scripts, never the output root: the drift
-    # guard generates into a scratch directory that has no assets/js, and a
-    # stamp that depended on ROOT would differ on every single drift check.
     repo = os.path.dirname(os.path.dirname(HERE))
-    js_dir = os.path.join(repo, 'assets', 'js')
-    for dirpath, _dirnames, names in os.walk(js_dir):
-        for name in sorted(n for n in names if n.endswith('.js')):
+    for dirpath, dirnames, names in os.walk(os.path.join(repo, 'assets', 'ts')):
+        dirnames.sort()
+        for name in sorted(n for n in names if n.endswith('.ts')):
             path = os.path.join(dirpath, name)
-            # Relative to the repo, never to ROOT: the drift guard points
-            # ROOT at a scratch dir, and a path-relative stamp would differ
-            # between the two runs while the code was identical.
             h.update(os.path.relpath(path, repo).encode())
             with open(path, 'rb') as fh:
                 h.update(fh.read())

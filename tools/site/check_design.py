@@ -22,7 +22,7 @@ RULES = [
 
 def main():
     bad = 0
-    for name in ('style.css', 'extensions.css'):
+    for name in ('style.css', 'extensions.css', 'theme.css'):
         text = open(os.path.join(REPO, 'assets', 'css', name), encoding='utf-8').read()
         # Blank the comments but keep the line numbers.
         text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), text, flags=re.S)

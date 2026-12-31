@@ -8,20 +8,23 @@
  * here is an employer's code, screen or data, and nothing leaves the page.
  */
 
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const wait = (ms) => new Promise((r) => setTimeout(r, calm ? Math.min(ms, 60) : ms));
+import { all, calm, need } from './dom.js';
+import { openViewer } from './components/zoom.js';
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, calm ? Math.min(ms, 60) : ms));
 
 // A control that was switched off or hidden while a demo ran drops the
 // keyboard's place on the page; put it back unless the visitor moved on.
-const refocus = (el) => { if (document.activeElement === document.body) el.focus({ preventScroll: true }); };
+const refocus = (el: HTMLElement) => { if (document.activeElement === document.body) el.focus({ preventScroll: true }); };
 
 /* ------------------------------------------------------- pick a panel */
-function initStage(root) {
-  const names = [...root.querySelectorAll('.play-names a')];
-  const panels = [...root.querySelectorAll('.play-panel')];
-  const idOf = (a) => a.hash.slice(1);
+function initStage(root: HTMLElement) {
+  const names = all<HTMLAnchorElement>(root, '.play-names a');
+  const panels = all(root, '.play-panel');
+  const row = need(root, '.play-names');
+  const idOf = (a: HTMLAnchorElement) => a.hash.slice(1);
 
-  function show(id) {
+  function show(id: string) {
     if (!panels.some((p) => p.id === id)) return false;
     panels.forEach((p) => p.classList.toggle('on', p.id === id));
     names.forEach((a) => {
@@ -29,7 +32,6 @@ function initStage(root) {
       if (on) {
         a.setAttribute('aria-current', 'true');
         // Only the row itself may move, never the page.
-        const row = a.closest('.play-names');
         if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - 20, behavior: calm ? 'auto' : 'smooth' });
       } else a.removeAttribute('aria-current');
     });
@@ -45,7 +47,7 @@ function initStage(root) {
       history.replaceState(history.state, '', a.hash);
     });
     a.addEventListener('keydown', (e) => {
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      const step = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
       if (!step) return;
       e.preventDefault();
       const next = names[(i + step + names.length) % names.length];
@@ -57,7 +59,7 @@ function initStage(root) {
   const fromHash = () => {
     const id = location.hash.slice(1);
     // Land on the panel itself, so the whole demo is on screen.
-    if (id && show(id)) document.getElementById(id).scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (id && show(id)) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
   show(panels[0].id);
   fromHash();
@@ -67,15 +69,15 @@ function initStage(root) {
 }
 
 /* ------------------------------------------- the phones: swipe and tilt */
-function phone(el) {
-  const strip = el.querySelector('.phone-strip');
-  const body = el.querySelector('.phone');
-  const tabs = [...el.querySelectorAll('.phone-tabs button')];
+function phone(el: HTMLElement) {
+  const strip = need(el, '.phone-strip');
+  const body = need(el, '.phone');
+  const tabs = all(el, '.phone-tabs button');
   const n = tabs.length;
-  let at = 0, from = null, dx = 0;
+  let at = 0, from: number | null = null, dx = 0;
 
   const place = (drag = 0) => { strip.style.transform = `translateX(calc(${-at * 100}% + ${drag}px))`; };
-  function go(i) {
+  function go(i: number) {
     at = Math.max(0, Math.min(n - 1, i));
     place();
     tabs.forEach((t, k) => t.setAttribute('aria-pressed', String(k === at)));
@@ -96,12 +98,21 @@ function phone(el) {
     const edge = (at === 0 && dx > 0) || (at === n - 1 && dx < 0);
     place(edge ? dx / 4 : dx);
   });
-  const drop = () => {
+  const enlarge = () => openViewer(all<HTMLImageElement>(strip, 'img').map((im) => ({ src: im.currentSrc || im.src, alt: im.alt })), at);
+  const drop = (e: PointerEvent) => {
     if (from === null) return;
     from = null;
     strip.classList.remove('held');
-    go(Math.abs(dx) > 40 ? at - Math.sign(dx) : at);
+    // A tap opens the screen full size; a swipe moves to the next one.
+    if (e.type === 'pointerup' && Math.abs(dx) < 6) enlarge();
+    else go(Math.abs(dx) > 40 ? at - Math.sign(dx) : at);
   };
+  const bigger = document.createElement('button');
+  bigger.type = 'button';
+  bigger.className = 'btn btn-ghost phone-zoom';
+  bigger.textContent = 'See it bigger';
+  bigger.addEventListener('click', enlarge);
+  el.append(bigger);
   body.addEventListener('pointerup', drop);
   body.addEventListener('pointercancel', drop);
 
@@ -109,7 +120,7 @@ function phone(el) {
   if (!calm && matchMedia('(hover:hover)').matches) {
     el.addEventListener('pointermove', (e) => {
       if (from !== null) return;
-      const r = el.getBoundingClientRect(), part = (v) => Math.max(0, Math.min(1, v)) - 0.5;
+      const r = el.getBoundingClientRect(), part = (v: number) => Math.max(0, Math.min(1, v)) - 0.5;
       body.style.setProperty('--ry', `${part((e.clientX - r.left) / r.width) * 34}deg`);
       body.style.setProperty('--rx', `${-part((e.clientY - r.top) / r.height) * 16}deg`);
     });
@@ -122,12 +133,12 @@ function phone(el) {
 }
 
 /* ---------------------------------------- Octopus: sign-in and the bridge */
-function signin(el) {
-  const $ = (s) => el.querySelector(s);
+function signin(el: HTMLElement) {
+  const $ = (s: string) => need(el, s);
   const say = $('.demo-say'), web = $('.web-n'), native = $('.native-n'), wire = $('.wire');
   const first = native.textContent;
   let n = 1;
-  const go = (s, next) => { el.dataset.step = s; if (next) setTimeout(() => refocus($(`[data-go=${next}]`)), 50); };
+  const go = (s: string, next?: string) => { el.dataset.step = s; if (next) setTimeout(() => refocus($(`[data-go=${next}]`)), 50); };
   $('[data-go=smart]').addEventListener('click', () => {
     go('smart', 'approve');
     say.textContent = 'The first app has handed over to the identity app. Approve to go back.';
@@ -141,9 +152,9 @@ function signin(el) {
     go('in', 'send');
     say.textContent = 'Signed in. The top half is a web page, the bottom half is native. Send a number across.';
   });
-  el.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+  all(el, '[data-add]').forEach((b) => b.addEventListener('click', () => {
     n = Math.max(1, Math.min(9, n + Number(b.dataset.add)));
-    web.textContent = n;
+    web.textContent = String(n);
   }));
   $('[data-go=send]').addEventListener('click', async () => {
     const sent = n;
@@ -152,23 +163,24 @@ function signin(el) {
     wire.classList.add('run');
     await wait(550);
     if (el.dataset.step !== 'in') return; // signed out meanwhile
-    native.textContent = sent;
+    native.textContent = String(sent);
     say.textContent = `The page called the bridge with ${sent}, and Swift received it.`;
   });
   $('[data-go=reset]').addEventListener('click', () => {
     go('out', 'smart');
     n = 1;
-    web.textContent = 1;
+    web.textContent = '1';
     native.textContent = first;
     say.textContent = 'Press the button in the phone to start.';
   });
 }
 
 /* ------------------------------------------- Hang Seng: a race condition */
-function race(el) {
-  const lock = el.querySelector('input'), run = el.querySelector('.btn'), say = el.querySelector('.demo-say');
-  const total = el.querySelector('.race-total'), lanes = [...el.querySelectorAll('.race-lane ol')];
-  const steps = {
+type Beat = [lane: number, text: string, balance?: string];
+function race(el: HTMLElement) {
+  const lock = need<HTMLInputElement>(el, 'input'), run = need<HTMLButtonElement>(el, '.btn'), say = need(el, '.demo-say');
+  const total = need(el, '.race-total'), lanes = all(el, '.race-lane ol');
+  const steps: Record<'on' | 'off', Beat[][]> = {
     // [lane, text, balance afterwards]
     off: [[[0, 'Reads 1,000'], [1, 'Reads 1,000']], [[0, 'Takes off 100'], [1, 'Takes off 100']], [[0, 'Writes 900', '900']], [[1, 'Writes 900', '900']]],
     on: [[[0, 'Reads 1,000'], [1, 'Waits']], [[0, 'Takes off 100']], [[0, 'Writes 900', '900']], [[1, 'Reads 900']], [[1, 'Takes off 100']], [[1, 'Writes 800', '800']]],
@@ -205,9 +217,9 @@ function race(el) {
 }
 
 /* ----------------------------------------------- GreenTomato: the cache */
-function cache(el) {
-  const list = el.querySelector('.rows'), open = el.querySelector('.btn'), off = el.querySelector('input'), say = el.querySelector('.demo-say');
-  const forget = el.querySelector('[data-go=forget]');
+function cache(el: HTMLElement) {
+  const list = need(el, '.rows'), open = need<HTMLButtonElement>(el, '.btn'), off = need<HTMLInputElement>(el, 'input'), say = need(el, '.demo-say');
+  const forget = need<HTMLButtonElement>(el, '[data-go=forget]');
   let saved = false;
   open.addEventListener('click', async () => {
     open.disabled = off.disabled = forget.disabled = true;
@@ -240,12 +252,17 @@ function cache(el) {
 }
 
 /* ------------------------------------------------ job pipeline: approve */
-const JOBS = [
+type Card = [title: string, from: string, fit: string, check: string];
+interface Deck {
+  cards: Card[]; yes: string; again: string; approved: string; skipped: string; ask: string; end: string;
+  count(kept: number, skipped: number): string;
+}
+const JOBS: Card[] = [
   ['iOS Developer', 'Example Bank', 'Fits: SwiftUI, unit tests', 'My CV backs every line in the letter.'],
   ['Android Lead', 'Example Telecom', 'Weak fit: mostly Kotlin', 'Fact check removed “five years of Android”. My CV does not say that.'],
   ['Mobile Engineer', 'Example Transit', 'Fits: OAuth, WebView bridge', 'My CV backs every line in the letter.'],
 ];
-const DECKS = {
+const DECKS: Record<string, Deck> = {
   jobs: {
     cards: JOBS, yes: 'Approve', again: 'Deal again', approved: 'Approved.', skipped: 'Skipped.',
     ask: 'Swipe right to approve, left to skip.',
@@ -264,11 +281,11 @@ const DECKS = {
     end: '批准了的才會回覆客人，略過的留給你親自處理。',
   },
 };
-function approve(el) {
+function approve(el: HTMLElement) {
   const words = DECKS[el.dataset.deck || 'jobs'], cards = words.cards;
-  const deck = el.querySelector('.deck'), say = el.querySelector('.demo-say');
-  const yes = el.querySelector('[data-go=yes]'), no = el.querySelector('[data-go=no]');
-  let i = 0, kept = 0, card = null, from = null, dx = 0, busy = false;
+  const deck = need(el, '.deck'), say = need(el, '.demo-say');
+  const yes = need(el, '[data-go=yes]'), no = need(el, '[data-go=no]');
+  let i = 0, kept = 0, card: HTMLElement | null = null, from: number | null = null, dx = 0, busy = false;
 
   function deal() {
     deck.replaceChildren();
@@ -293,7 +310,7 @@ function approve(el) {
     }
     deck.append(card);
   }
-  async function decide(ok) {
+  async function decide(ok: boolean) {
     if (busy) return;
     if (!card) {
       if (i >= cards.length) { i = kept = 0; no.hidden = false; yes.textContent = words.yes; say.textContent = words.ask; deal(); }
@@ -303,7 +320,7 @@ function approve(el) {
     card = null;
     c.classList.remove('held');
     c.style.transform = `translateX(${ok ? 130 : -130}%) rotate(${ok ? 14 : -14}deg)`;
-    c.style.opacity = 0;
+    c.style.opacity = '0';
     kept += ok ? 1 : 0;
     i += 1;
     say.textContent = ok ? words.approved : words.skipped;
@@ -344,11 +361,12 @@ function approve(el) {
 
 /* ------------------------------------ image pipeline: noise to a picture */
 // How dark the picture is at x, y (both 0 to 1).
-const PICTURES = {
+type Shape = (x: number, y: number) => number;
+const PICTURES: Record<string, Shape> = {
   cat: (x, y) => {
-    const e = (cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+    const e = (cx: number, cy: number, rx: number, ry: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
     if (e(0.4, 0.52, 0.035, 0.06) || e(0.6, 0.52, 0.035, 0.06) || e(0.5, 0.63, 0.03, 0.02)) return 0;
-    const ear = (cx) => y > 0.16 && y < 0.42 && Math.abs(x - cx) < (y - 0.16) * 0.42;
+    const ear = (cx: number) => y > 0.16 && y < 0.42 && Math.abs(x - cx) < (y - 0.16) * 0.42;
     return e(0.5, 0.56, 0.27, 0.25) || ear(0.32) || ear(0.68) ? 0.95 : 0.06;
   },
   peak: (x, y) => {
@@ -362,13 +380,13 @@ const PICTURES = {
     return y < s ? ((x - 0.3) ** 2 + (y - 0.2) ** 2 < 0.007 ? 0.9 : 0.04) : 0.35 + 0.6 * (0.5 + 0.5 * Math.sin((y - s) * 46 + Math.sin(x * 9) * 1.4));
   },
 };
-function render(el) {
-  const canvas = el.querySelector('canvas'), k = canvas.getContext('2d'), say = el.querySelector('.demo-say');
-  const run = el.querySelector('.btn'), power = el.querySelector('input'), pick = el.querySelector('select'), steps = [...el.querySelectorAll('.pipe li')];
+function render(el: HTMLElement) {
+  const canvas = need<HTMLCanvasElement>(el, 'canvas'), k = canvas.getContext('2d')!, say = need(el, '.demo-say');
+  const run = need<HTMLButtonElement>(el, '.btn'), power = need<HTMLInputElement>(el, 'input'), pick = need<HTMLSelectElement>(el, 'select'), steps = all(el, '.pipe li');
   const N = 44, S = canvas.width / N;
   let seed = 7;
   const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  function draw(shape, noise, t) {
+  function draw(shape: Shape, noise: number[], t: number) {
     k.fillStyle = '#fff';
     k.fillRect(0, 0, canvas.width, canvas.height);
     k.fillStyle = '#000';
@@ -380,7 +398,7 @@ function render(el) {
     }
   }
   const noise = () => Array.from({ length: N * N }, rand);
-  const light = (i) => steps.forEach((s, j) => s.classList.toggle('on', j <= i));
+  const light = (i: number) => steps.forEach((s, j) => s.classList.toggle('on', j <= i));
   const route = () => { steps[1].textContent = power.checked ? 'Paint it at home' : 'Paint it in the cloud'; };
   power.addEventListener('change', () => {
     route();
@@ -410,24 +428,25 @@ function render(el) {
 
 /* --------------------------------------- campus_api: who may do what */
 // These answers follow the permission rules in the project.
-const RULES = {
+type Role = 'none' | 'student' | 'teacher' | 'admin';
+const RULES: Record<string, { path: string } & Record<Role, number>> = {
   list: { path: 'courses/list', none: 401, student: 200, teacher: 200, admin: 200 },
   create: { path: 'courses/create', none: 401, student: 403, teacher: 201, admin: 201 },
   grades: { path: 'grades/list', none: 401, student: 403, teacher: 200, admin: 200 },
 };
-const MEANS = {
+const MEANS: Record<number, string> = {
   200: 'Allowed. Here is the data.',
   201: 'Allowed. The course is created.',
   401: 'Refused. The server does not know who is asking.',
   403: 'Refused. The server knows who is asking, and that role may not do this.',
 };
-function access(el) {
-  const out = el.querySelector('.api-code'), path = el.querySelector('.api-path'), say = el.querySelector('.demo-say');
-  const val = (n) => el.querySelector(`input[name=${n}]:checked`).value;
+function access(el: HTMLElement) {
+  const out = need(el, '.api-code'), path = need(el, '.api-path'), say = need(el, '.demo-say');
+  const val = (n: string) => need<HTMLInputElement>(el, `input[name=${n}]:checked`).value;
   const update = () => {
-    const rule = RULES[val('api-what')], code = rule[val('api-who')];
+    const rule = RULES[val('api-what')], code = rule[val('api-who') as Role];
     path.textContent = `POST /api/v1/${rule.path}`;
-    out.textContent = code;
+    out.textContent = String(code);
     el.classList.toggle('no', code >= 400);
     say.textContent = MEANS[code];
   };
@@ -436,17 +455,18 @@ function access(el) {
 }
 
 /* ------------------------------------- Telegram app: who gets to the Mac */
-const ASKS = {
+type Ask = [who: string, check: string, ok: boolean, result: string, why: string];
+const ASKS: Record<string, Ask> = {
   phone: ['My phone', 'Telegram signature', true, 'Job approved', 'Telegram signed who opened the app. The signature is right and it is me, so the Mac does it.'],
   stranger: ["A stranger's phone", 'Telegram signature', false, 'My Mac', 'Telegram signed this one too, but for another person. The app shows them nothing.'],
   pc: ['My PC', 'SSH key', true, 'Question answered', "The PC's key may start two programs on the Mac. Asking a question is one of them."],
   shell: ['My PC', 'SSH key', false, 'My Mac', 'Same key, but a terminal is not on its list. Refused, and nothing reaches a shell.'],
 };
-function gate(el) {
-  const box = el.querySelector('.gate'), say = el.querySelector('.demo-say'), buttons = [...el.querySelectorAll('[data-ask]')];
-  const [from, door, mac] = ['.gate-from', '.gate-door', '.gate-mac'].map((s) => el.querySelector(s));
+function gate(el: HTMLElement) {
+  const box = need(el, '.gate'), say = need(el, '.demo-say'), buttons = all<HTMLButtonElement>(el, '[data-ask]');
+  const [from, door, mac] = ['.gate-from', '.gate-door', '.gate-mac'].map((s) => need(el, s));
   buttons.forEach((b) => b.addEventListener('click', async () => {
-    const [who, check, ok, result, why] = ASKS[b.dataset.ask];
+    const [who, check, ok, result, why] = ASKS[b.dataset.ask!];
     buttons.forEach((x) => { x.disabled = true; });
     box.className = 'gate';
     from.textContent = who;
@@ -467,17 +487,17 @@ function gate(el) {
 }
 
 /* ---------------------------------- the whole system, and who did what */
-function system(el) {
-  const say = el.querySelector('.demo-say'), parts = [...el.querySelectorAll('button')];
+function system(el: HTMLElement) {
+  const say = need(el, '.demo-say'), parts = all(el, 'button');
   parts.forEach((b) => b.addEventListener('click', () => {
     parts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    say.textContent = b.dataset.say;
+    say.textContent = b.dataset.say ?? '';
   }));
 }
 
-const DEMOS = { system, phone, signin, race, cache, approve, render, access, gate };
+const DEMOS: Record<string, (el: HTMLElement) => void> = { system, phone, signin, race, cache, approve, render, access, gate };
 
 export function initPlay() {
-  document.querySelectorAll('[data-demo]').forEach((el) => DEMOS[el.dataset.demo](el));
-  document.querySelectorAll('[data-play]').forEach(initStage);
+  all(document, '[data-demo]').forEach((el) => DEMOS[el.dataset.demo!](el));
+  all(document, '[data-play]').forEach(initStage);
 }
