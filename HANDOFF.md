@@ -16,7 +16,7 @@ cd /Users/macbookpro/project/portfolio
 python3 tools/site/run_pipeline.py
 ```
 
-For any visual change, also run `python3 tools/site/audit_style.py`. It renders the 4 pages in headless Chrome and checks them against the limits in `docs/STYLE-PLAN.md` §1. Exit 0 means pass.
+For any visual change, also run `python3 tools/site/audit_style.py`. It renders the 5 pages in headless Chrome and checks them against the limits in `docs/STYLE-PLAN.md` §1. Exit 0 means pass.
 
 `run_pipeline.py` runs the whole data chain and ends with a drift check. Expected output:
 
@@ -33,8 +33,8 @@ The individual steps, if you need just one:
 | `python3 tools/site/scan_chronology.py` | Walks each catalogue project's roots on disk and Git, writes `assets/js/data/chronology-evidence.json` |
 | `python3 tools/site/build_branch_tree.py` | Joins the CV + evidence + project catalogue into `assets/js/data/branch-tree.json` |
 | `python3 tools/site/check_design.py` | Checks that the stylesheets keep to the tokens in `docs/DESIGN.md` |
-| `python3 tools/site/check_drift.py` | Regenerates the four pages into a temp dir and diffs them against the committed files |
-| `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html` in place |
+| `python3 tools/site/check_drift.py` | Regenerates the five pages into a temp dir and diffs them against the committed files |
+| `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html`, `hire.html` in place |
 
 `check_drift.py` exits `0` match, `1` drift (diff printed), `2` generator failed.
 Run it after any edit to a generated page, and before every commit.
@@ -50,7 +50,7 @@ tools/site/
   build_branch_tree.py     # CV + evidence + catalogue -> branch tree
   check_design.py          # design system guard
   check_drift.py           # generator reproducibility guard
-  build_pages_v3.py        # the four-page generator (self-contained)
+  build_pages_v3.py        # the page generator (self-contained)
   index.source.html        # the generator's single source
   source/
     master_cv.md           # frozen copy of the authoritative CV
@@ -85,7 +85,10 @@ texts at the home stops are written in `build_home()`.
 MK asked on 2026-12-30 for professional experience first, better app screenshots and more
 interaction than a list. `JOBS` and `OWN_DEMO` in the generator pair each job or project with
 a demo in `assets/js/play.js`. The job demos are models of an idea in the CV: never add an
-employer's screens, data or logo to them. App screens in `assets/img/apps/` are plain captures
+employer's screens, data or logo to them. Octopus and Hang Seng also show the whole system with
+MK's parts in black (`SYSTEMS`, MK 2027-01-01): only what the CV says, and only public screens, or
+others the employer and client allow. `hire.html` is a Chinese page for small businesses, left out of
+the menu and sitemap because the other pages speak to employers. App screens in `assets/img/apps/` are plain captures
 from `gaitflow-ship/AppStore/raw` and `travel-planner/AppStore/screenshots`; the phone is CSS.
 
 ---
@@ -128,7 +131,7 @@ from `gaitflow-ship/AppStore/raw` and `travel-planner/AppStore/screenshots`; the
   so `p-04` is retired, not reused. `~/project/frienture_ios/.git` is
   damaged: its pack has no `.idx`, and HEAD/config are missing. It was left
   untouched.
-- The four pages are generated; `check_drift.py` was green before this commit.
+- The five pages are generated; `check_drift.py` was green before this commit.
   The stale copy lines in the builder (3 on Home, 1 on Contact) have been fixed.
 
 ---

@@ -108,7 +108,7 @@ consistent with the site:
 
 ## Site pipeline
 
-The four pages are generated. Everything runs from one command:
+The five pages are generated. Everything runs from one command:
 
 ```bash
 python3 tools/site/run_pipeline.py

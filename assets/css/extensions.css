@@ -497,6 +497,33 @@ html.pt-boot body::after {
 .switch input:checked + i::after { transform: translateX(20px); }
 .switch input:focus-visible + i { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* The whole system in layers. Black parts are MK's, outlined parts are not. */
+.system { grid-column: 1 / -1; }
+.system-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-4); }
+.system h4 { font-family: var(--display); font-weight: 800; font-size: var(--text-title); line-height: var(--lh-head); }
+.system-key { display: flex; gap: var(--s-5); font-size: var(--text-sm); }
+.system-key span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: var(--s-2); border: 2px solid #000; border-radius: 50%; vertical-align: -1px; }
+.system-key .mine::before { background: #000; }
+.system ol { list-style: none; }
+.system li { display: grid; grid-template-columns: 9em minmax(0, 1fr); align-items: center; gap: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule-2); }
+.system li p { font-weight: 600; }
+.system li div { display: flex; gap: var(--s-2); }
+.system button { flex: 1; font: inherit; font-weight: 700; line-height: var(--lh-snug); color: var(--ink); background: none; border: 2px solid #000; border-radius: var(--r-sm); padding: var(--s-4); cursor: pointer; }
+.system button.mine { background: #000; color: #fff; }
+.system button[aria-pressed="true"] { outline: 3px solid #000; outline-offset: 3px; }
+
+/* The page for business owners, in Chinese: the condensed face has no Chinese
+   letters, so headings are smaller and get more air. */
+:lang(zh) .page-head[data-walk] h1 { font-size: var(--text-h2); line-height: var(--lh-snug); max-width: 7em; }
+:lang(zh) h2, :lang(zh) .cta-title { font-size: var(--text-title); line-height: var(--lh-snug); }
+:lang(zh) .job h4, :lang(zh) .deck-end { line-height: var(--lh-snug); }
+.hire-try { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-7); align-items: center; }
+.hire-try p { margin-top: var(--s-4); }
+.hire-list { list-style: none; }
+.hire-list li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-2) var(--s-7); padding: var(--s-5) 0; border-top: 1px solid var(--rule-2); }
+.hire-list h3 { font-size: var(--text-h3); line-height: var(--lh-snug); }
+.hire-list p { max-width: var(--measure); }
+
 /* The phones carry the real app screens. */
 .phone-set { display: flex; flex-direction: column; align-items: center; gap: var(--s-5); perspective: 1300px; }
 .phone {
@@ -610,7 +637,8 @@ html.pt-boot body::after {
   .play-names { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gut)); padding: 0 var(--gut) var(--s-1); position: relative; scrollbar-width: none; }
   .play-names::-webkit-scrollbar { display: none; }
   .play-names > div, .play-names > div:first-child { flex: none; white-space: nowrap; }
-  .play-panel { grid-template-columns: minmax(0, 1fr); }
+  .play-panel, .hire-try, .hire-list li { grid-template-columns: minmax(0, 1fr); }
+  .system li { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) 0; }
   .demo { min-height: 0; }
   .apps { grid-template-columns: minmax(0, 1fr); }
   .race-lanes { gap: var(--s-3); }

@@ -28,7 +28,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 GENERATOR = os.path.join(HERE, 'build_pages_v3.py')
-PAGES = ['index.html', 'work.html', 'about.html', 'contact.html']
+PAGES = ['index.html', 'work.html', 'about.html', 'contact.html', 'hire.html']
 
 # Generated JS modules and the script that produces each one.
 MODULES = [

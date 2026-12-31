@@ -245,7 +245,27 @@ const JOBS = [
   ['Android Lead', 'Example Telecom', 'Weak fit: mostly Kotlin', 'Fact check removed “five years of Android”. My CV does not say that.'],
   ['Mobile Engineer', 'Example Transit', 'Fits: OAuth, WebView bridge', 'My CV backs every line in the letter.'],
 ];
+const DECKS = {
+  jobs: {
+    cards: JOBS, yes: 'Approve', again: 'Deal again', approved: 'Approved.', skipped: 'Skipped.',
+    ask: 'Swipe right to approve, left to skip.',
+    count: (a, b) => `${a} approved, ${b} skipped`,
+    end: 'Each approved job opens as a filled-in form or an email. Nothing is sent before a person says so.',
+  },
+  hire: {
+    cards: [
+      ['搬屋查詢', '陳小姐，沙田往荃灣', '報價草稿：$3,200', '由相片數到 18 箱，有電梯。'],
+      ['印刷訂單', '李先生，名片 500 張', '入數紙：$480，金額相符', '檔案解像度足夠，可以付印。'],
+      ['改期要求', '黃太，星期六下午', '建議：改到星期日 3 時', '星期六已滿，星期日有位。'],
+    ],
+    yes: '批准', again: '再試一次', approved: '已批准。', skipped: '已略過。',
+    ask: '向右掃是批准，向左掃是略過。',
+    count: (a, b) => `批准 ${a} 個，略過 ${b} 個`,
+    end: '批准了的才會回覆客人，略過的留給你親自處理。',
+  },
+};
 function approve(el) {
+  const words = DECKS[el.dataset.deck || 'jobs'], cards = words.cards;
   const deck = el.querySelector('.deck'), say = el.querySelector('.demo-say');
   const yes = el.querySelector('[data-go=yes]'), no = el.querySelector('[data-go=no]');
   let i = 0, kept = 0, card = null, from = null, dx = 0, busy = false;
@@ -253,19 +273,19 @@ function approve(el) {
   function deal() {
     deck.replaceChildren();
     card = null;
-    if (i >= JOBS.length) {
+    if (i >= cards.length) {
       const p = document.createElement('p');
       p.className = 'deck-end';
-      p.textContent = `${kept} approved, ${JOBS.length - kept} skipped`;
+      p.textContent = words.count(kept, cards.length - kept);
       deck.append(p);
-      say.textContent = 'Each approved job opens as a filled-in form or an email. Nothing is sent before a person says so.';
-      yes.textContent = 'Deal again';
+      say.textContent = words.end;
+      yes.textContent = words.again;
       no.hidden = true;
       return;
     }
     card = document.createElement('div');
     card.className = 'job';
-    const [title, firm, fit, check] = JOBS[i];
+    const [title, firm, fit, check] = cards[i];
     for (const [tag, text] of [['h4', title], ['p', firm], ['p', fit], ['p', check]]) {
       const n = document.createElement(tag);
       n.textContent = text;
@@ -276,7 +296,7 @@ function approve(el) {
   async function decide(ok) {
     if (busy) return;
     if (!card) {
-      if (i >= JOBS.length) { i = kept = 0; no.hidden = false; yes.textContent = 'Approve'; say.textContent = 'Swipe right to approve, left to skip.'; deal(); }
+      if (i >= cards.length) { i = kept = 0; no.hidden = false; yes.textContent = words.yes; say.textContent = words.ask; deal(); }
       return;
     }
     const c = card;
@@ -286,7 +306,7 @@ function approve(el) {
     c.style.opacity = 0;
     kept += ok ? 1 : 0;
     i += 1;
-    say.textContent = ok ? 'Approved.' : 'Skipped.';
+    say.textContent = ok ? words.approved : words.skipped;
     busy = true;
     await wait(260);
     deal();
@@ -446,7 +466,16 @@ function gate(el) {
   }));
 }
 
-const DEMOS = { phone, signin, race, cache, approve, render, access, gate };
+/* ---------------------------------- the whole system, and who did what */
+function system(el) {
+  const say = el.querySelector('.demo-say'), parts = [...el.querySelectorAll('button')];
+  parts.forEach((b) => b.addEventListener('click', () => {
+    parts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    say.textContent = b.dataset.say;
+  }));
+}
+
+const DEMOS = { system, phone, signin, race, cache, approve, render, access, gate };
 
 export function initPlay() {
   document.querySelectorAll('[data-demo]').forEach((el) => DEMOS[el.dataset.demo](el));
