@@ -16,31 +16,18 @@
   --night: 0;
   --walk-bg: transparent;
 }
-/* Flat colours only, in the pairings people already know from other apps. */
-:root, [data-theme="youtube"] { --frame: #0f0f0f;
-  --card: #f2f2f2;
-  --paper: #fff; --paper-3: #f2f2f2; --paper-2: #fff; --ink: #0f0f0f; --ink-2: #272727; --ink-3: #4f4f4f; --ink-4: #606060;
-  --rule: #e5e5e5; --rule-2: #cfcfcf; --sel: #ffe3e8; --fill: #e1002d; --on-fill: #fff; --accent: #e1002d;
+/* Flat colours only: Apple's white, light grey and near-black, plus one colour
+   taken from an iPhone finish. */
+:root {
+  --frame: #1d1d1f; --card: #f5f5f7;
+  --paper: #fff; --paper-3: #f5f5f7; --paper-2: #fff; --ink: #1d1d1f; --ink-2: #333336; --ink-3: #515154; --ink-4: #66666b;
+  --rule: #e3e3e6; --rule-2: #cfcfd4; --on-fill: #fff; --accent: var(--fill);
   --glass: rgba(255,255,255,.66); --edge-lit: rgba(255,255,255,.9); --drop: rgba(0,0,0,.16);
-  --bg-night: #0f0f0f; --ink-night: #f1f1f1; --dot-top: #ff0033; --dot-low: #ff0033; --dot-me: #0f0f0f;
-  --dot-top-night: #ff0033; --dot-low-night: #ff0033; --dot-me-night: #fff;
+  --ink-night: #f5f5f7; --dot-me: #1d1d1f; --dot-me-night: #fff;
 }
-[data-theme="discord"] { --frame: #1e1f22;
-  --card: #404249;
-  --paper: #313338; --paper-3: #2b2d31; --paper-2: #404249; --ink: #f2f3f5; --ink-2: #e3e5e8; --ink-3: #c4c9ce; --ink-4: #b5bac1;
-  --rule: #3f4147; --rule-2: #4e5058; --sel: #4e5058; --fill: #5865f2; --accent: #c9cdfb;
-  --glass: rgba(88,91,100,.55); --edge-lit: rgba(255,255,255,.22); --drop: rgba(0,0,0,.4);
-  --bg-night: #1e1f22; --ink-night: #f2f3f5; --dot-top: #8791ff; --dot-low: #7480ff; --dot-me: #fff;
-  --dot-top-night: #8791ff; --dot-low-night: #7480ff; --dot-me-night: #fff;
-}
-[data-theme="spotify"] { --frame: #000;
-  --card: #2a2a2a;
-  --paper: #121212; --paper-3: #1c1c1c; --paper-2: #2a2a2a; --ink: #fff; --ink-2: #ededed; --ink-3: #c7c7c7; --ink-4: #b3b3b3;
-  --rule: #2a2a2a; --rule-2: #4d4d4d; --sel: #3a3a3a; --fill: #1ed760; --on-fill: #000; --accent: #1ed760;
-  --glass: rgba(70,70,70,.5); --edge-lit: rgba(255,255,255,.2); --drop: rgba(0,0,0,.5);
-  --bg-night: #000; --ink-night: #fff; --dot-top: #1ed760; --dot-low: #1ed760; --dot-me: #fff;
-  --dot-top-night: #1ed760; --dot-low-night: #1ed760; --dot-me-night: #fff;
-}
+:root, [data-theme="green"] { --fill: #2f5d46; --sel: #e0ebe4; --dot-top: #2f6b4e; --dot-low: #2f6b4e; --bg-night: #0f1f18; --dot-top-night: #8fc4a6; --dot-low-night: #8fc4a6; }
+[data-theme="desert"] { --fill: #86664b; --sel: #f1e7dd; --dot-top: #a07a58; --dot-low: #a07a58; --bg-night: #1f1813; --dot-top-night: #dcbd9f; --dot-low-night: #dcbd9f; }
+[data-theme="orange"] { --fill: #c4500c; --sel: #fde6d6; --dot-top: #f0701c; --dot-low: #f0701c; --bg-night: #1d1d1f; --dot-top-night: #f77e2d; --dot-low-night: #f77e2d; }
 html { background: var(--paper); }
 body { background: none; }
 h1, h2, h3 { letter-spacing: -.035em; }
