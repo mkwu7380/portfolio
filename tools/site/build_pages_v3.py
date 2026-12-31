@@ -71,7 +71,8 @@ def build_head(title, desc, page):
     # The split-page components live in their own stylesheet.
     h = h.replace('<link rel="stylesheet" href="assets/css/style.css">',
                   f'<link rel="stylesheet" href="assets/css/style.css?v={CSS_STAMP}">\n'
-                  f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">')
+                  f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">\n'
+                  f'<link rel="stylesheet" href="assets/css/glass.css?v={CSS_STAMP}">')
     # A boot panel painted before the first frame, so the incoming page
     # never flashes before the transition sheet takes over. HEAD has
     # already been trimmed of its own </head>, so the script is appended.
@@ -99,10 +100,10 @@ NAV = """<!-- =+ NAV =+ -->
         <span class="brand-name">Michael Chun Kin Wu</span>
       </a>
       <div class="nav-links" id="navLinks">
-        <a href="index.html" data-nav="home">Home</a>
-        <a href="work.html" data-nav="work">Work</a>
-        <a href="about.html" data-nav="about">About</a>
-        <a href="contact.html" data-nav="contact">Contact</a>
+        <a href="index.html" data-nav="home"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 9.2 10 3l7 6.2V17h-4.6v-4.6H7.6V17H3z"/></svg>Home</a>
+        <a href="work.html" data-nav="work"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 6.5h14V16H3zM7.2 6.5V4h5.6v2.5M3 11h14"/></svg>Work</a>
+        <a href="about.html" data-nav="about"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 9.4a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.6 17c.7-3.3 3.2-5 6.4-5s5.7 1.7 6.4 5"/></svg>About</a>
+        <a href="contact.html" data-nav="contact"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 4.5h14v9.6H9.2L5.6 17v-2.9H3z"/></svg>Contact</a>
         <button class="nav-search" id="navSearch" type="button" aria-label="Search projects and pages">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
           <span class="nav-search-text">Search</span>

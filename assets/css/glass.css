@@ -1,0 +1,113 @@
+/* Liquid Glass. Colour lives in one fixed backdrop; everything above it is
+   glass: see-through, blurred, with a lit edge. */
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Display", Inter, "Segoe UI", sans-serif;
+  --text-h2: clamp(2.25rem, 4.4vw, 4rem);
+  --text-title: clamp(2rem, 3vw, 2.75rem);
+  --text-h3: clamp(1.375rem, 1.8vw, 1.625rem);
+  --text-scene: clamp(3.25rem, 6.4vw, 6.25rem);
+  --text-stop: clamp(2.6rem, 5vw, 5rem);
+  --text-page: clamp(3rem, 6.4vw, 6rem);
+  --lh-display: 1.02;
+  --lh-head: 1.12;
+  --r-sm: 18px;
+  --r-lg: 34px;
+  --night: 0;
+  --paper-3: transparent;
+  --walk-bg: transparent;
+  --lit: inset 1px 1px 0 rgba(255,255,255,.75), inset -1px -1px 0 rgba(255,255,255,.35), inset 0 0 18px rgba(255,255,255,.22), 0 12px 34px -14px rgba(60,20,30,.35);
+}
+:root, [data-theme="sunset"] {
+  --paper: #ffe9dc; --ink: #3b0f22; --ink-2: #47182b; --ink-3: #5a2438; --ink-4: #632b40;
+  --paper-2: rgba(255,255,255,.42); --rule: rgba(90,20,45,.16); --rule-2: rgba(90,20,45,.26); --sel: rgba(255,255,255,.6);
+  --fill: #b3204d; --on-fill: #fff; --accent: #b3204d;
+  --bg: radial-gradient(70vmax 60vmax at 88% 8%, #ffc56b, transparent 70%), radial-gradient(70vmax 70vmax at 6% 38%, #ffb3a3, transparent 70%), radial-gradient(80vmax 60vmax at 80% 92%, #ff9dbb, transparent 70%), #ffe3cf;
+  --bg-night: linear-gradient(#4a1030, #8f2147 62%, #d9573f);
+  --ink-night: #fff3ea; --dot-top: #f0553a; --dot-low: #c21f5b; --dot-me: #4a0f2a;
+  --dot-top-night: #ffd9a8; --dot-low-night: #ffb08a; --dot-me-night: #fff6ee;
+}
+[data-theme="jade"] {
+  --paper: #e6f6e4; --ink: #0b2f26; --ink-2: #133a30; --ink-3: #1f4a3e; --ink-4: #275246;
+  --paper-2: rgba(255,255,255,.44); --rule: rgba(10,60,45,.16); --rule-2: rgba(10,60,45,.26); --sel: rgba(255,255,255,.6);
+  --fill: #0c6b50; --accent: #0c6b50;
+  --bg: radial-gradient(70vmax 60vmax at 88% 6%, #e9f28a, transparent 70%), radial-gradient(70vmax 70vmax at 4% 40%, #9be3c0, transparent 70%), radial-gradient(80vmax 60vmax at 82% 94%, #7fd6a4, transparent 70%), #dff5dc;
+  --bg-night: linear-gradient(#06281f, #0d5a45 62%, #5fae72);
+  --ink-night: #f1ffe9; --dot-top: #1f9a6c; --dot-low: #0a6b54; --dot-me: #0b2f26;
+  --dot-top-night: #e4f59a; --dot-low-night: #a8ecc0; --dot-me-night: #fbfff2;
+}
+[data-theme="ember"] {
+  --paper: #3a1326; --ink: #fff2e8; --ink-2: #ffe9dc; --ink-3: #fbe0d5; --ink-4: #f8d9cd;
+  --paper-2: rgba(255,235,225,.13); --rule: rgba(255,230,215,.18); --rule-2: rgba(255,230,215,.32); --sel: rgba(255,255,255,.2);
+  --fill: #ffb46b; --on-fill: #3a1022; --accent: #ffb46b;
+  --bg: radial-gradient(60vmax 50vmax at 92% 6%, #963a1a, transparent 70%), radial-gradient(70vmax 60vmax at 2% 46%, #7d1c4b, transparent 70%), radial-gradient(70vmax 50vmax at 84% 98%, #a02f38, transparent 70%), #2b0d1f;
+  --bg-night: linear-gradient(#1a0713, #4a1230 70%, #8a2d2d);
+  --ink-night: #fff2e8; --dot-top: #ffc27a; --dot-low: #ff7a5c; --dot-me: #fff2e8;
+  --dot-top-night: #ffd9a0; --dot-low-night: #ff9a78; --dot-me-night: #fff8f0;
+  --lit: inset 1px 1px 0 rgba(255,235,220,.42), inset -1px -1px 0 rgba(255,235,220,.16), inset 0 0 18px rgba(255,235,220,.08), 0 14px 36px -14px rgba(0,0,0,.6);
+}
+html { background: var(--paper); }
+body { background: none; }
+body::before { content: ""; position: fixed; inset: -10vh 0; z-index: -1; background: var(--bg); }
+h1, h2, h3 { letter-spacing: -.035em; }
+.walk-contact .walk-stage::before { display: none; }
+.walk-gait { color: var(--ink); }
+.walk-stage::before { content: ""; position: absolute; inset: 0; background: var(--bg-night); opacity: var(--night); }
+.walk-contact { --walk-bg: transparent; background: var(--bg-night); --walk-ink: var(--ink-night); }
+
+/* The glass itself. */
+.nav-links, .nav-cta, .demo, .job, .contact-card, .fit-outcome, .palette-panel, .cta-inner, .btn-ghost, .fit-opt span, .system button:not(.mine), .phone-tabs, .play-names > div > a, .stop-text p:last-child a, .stack-card, .criteria, .walk-gait {
+  background: linear-gradient(135deg, rgba(255,255,255,.22), transparent 46%), var(--paper-2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+  border: 0; box-shadow: var(--lit);
+}
+/* Glass on glass is a flat tint: one blur is enough. */
+.demo .job, .demo .btn-ghost, .demo .fit-opt span { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn { box-shadow: inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(255,255,255,.18), 0 10px 22px -12px var(--fill); }
+.btn:active, .nav-links a:active { transform: scale(.96); }
+
+/* The bar floats. */
+.nav, .nav.is-stuck, .nav.on-walk { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); }
+.nav.on-walk { color: var(--walk-ink); }
+.nav { height: calc(var(--nav-h) + var(--s-5)); }
+.nav-inner { height: 100%; }
+.nav-links { padding: var(--s-1); gap: 0; border-radius: var(--r-full); }
+.nav-links a, .nav-search { border: 0 !important; background: none; padding: var(--s-2) var(--s-4); border-radius: var(--r-full); font-weight: 600; color: inherit !important; min-height: 44px; display: flex; align-items: center; }
+.nav-links a.is-active { background: var(--fill); color: var(--on-fill) !important; }
+.nav-links a svg { display: none; }
+.nav-cta, .nav.on-walk .nav-cta { background: linear-gradient(135deg, rgba(255,255,255,.22), transparent 46%), var(--paper-2); color: inherit; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.nav-search-hint { display: none; }
+
+.cta-band { background: none; color: var(--ink); }
+.cta-inner { border-radius: var(--r-lg); padding-block: var(--s-8); max-width: calc(var(--wrap) - 2 * var(--gut)); }
+.cta-text { color: var(--ink-3); }
+.cta-band .btn { background: var(--fill); color: var(--on-fill); }
+.cta-band .btn-ghost { background: var(--paper-2); color: var(--ink); }
+.stop-text p:last-child:not(:first-child) { margin-top: var(--s-4); }
+.play-names { padding-block: var(--s-2) var(--s-5) !important; margin-bottom: var(--s-4); }
+.stop-text p:last-child a { padding: var(--s-3) var(--s-5); margin: 0 var(--s-2) var(--s-2) 0; border-radius: var(--r-full); text-decoration: none; }
+.stop-text p:last-child a:first-child { background: var(--fill); color: var(--on-fill); }
+.play-names > div > a { font-size: var(--text-body); font-weight: 600; border-radius: var(--r-full); padding: var(--s-3) var(--s-5); margin: var(--s-1) var(--s-1) 0 0; color: var(--ink); }
+.play-names > div > a[aria-current] { background: var(--fill); color: var(--on-fill); }
+.phone-tabs { padding: var(--s-1); border-radius: var(--r-full); }
+.phone-tabs button[aria-pressed="true"] { background: var(--fill); color: var(--on-fill); }
+.system button { border: 0; min-height: 60px; }
+.system button.mine { background: var(--fill); color: var(--on-fill); box-shadow: inset 1px 1px 0 rgba(255,255,255,.45), inset -1px -1px 0 rgba(255,255,255,.18); }
+.system button[aria-pressed="true"] { outline-color: var(--ink); }
+.system-key span::before { border-color: var(--fill); } .system-key .mine::before { background: var(--fill); }
+.stack-card, .criteria { border-radius: var(--r-lg); padding: var(--s-6); }
+.stack-grid { gap: var(--s-4); }
+.contact-card:hover { background: var(--sel); }
+.contact-card:hover .contact-label, .contact-card:hover .contact-value { color: var(--ink); }
+.mini-app { border-color: #1c1014; }
+
+@media (max-width: 860px) {
+  .nav { position: absolute; height: var(--nav-h); }
+  .nav-toggle { display: none; }
+  .nav-links { inset: auto var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)) var(--s-4); flex-direction: row; transform: none; position: fixed; padding: var(--s-1); color: var(--ink); justify-content: space-between; }
+  .nav-links a, .nav-search { flex: 1; flex-direction: column; justify-content: center; gap: 0; margin: 0; padding: var(--s-2) var(--s-1); line-height: var(--lh-snug); min-height: 58px; }
+  .nav-links a svg, .nav-search svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .footer { padding-bottom: calc(var(--s-9) + var(--s-5)); }
+  .cta-inner { margin-inline: var(--gut); width: auto; padding: var(--s-6) var(--s-5); }
+  .walk-gait { bottom: 100px; }
+}

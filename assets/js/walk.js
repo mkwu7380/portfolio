@@ -62,7 +62,7 @@ export async function initWalk() {
 }
 
 function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
-  const R = new T.WebGLRenderer({ canvas, antialias: false });
+  const R = new T.WebGLRenderer({ canvas, antialias: false, alpha: true });
   const secs = [...root.querySelectorAll('.stop')],
     txt = secs.map((s) => s.firstElementChild);
   let dusk = -1;
@@ -82,10 +82,11 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
   const DPR = Math.min(devicePixelRatio, 2);
   R.setPixelRatio(DPR);
   const S = new T.Scene(),
-    day = new T.Color('#f4f4f4'),
-    night = new T.Color('#000'),
-    bg = new T.Color();
-  S.background = bg;
+    // The dots take the page's colours: two for the world, one for the person, by day and by night.
+    css = getComputedStyle(document.documentElement),
+    hue = (name) => new T.Color(css.getPropertyValue(name).trim()),
+    HUES = ['--dot-top', '--dot-low', '--dot-me'].map((n) => [hue(n), hue(`${n}-night`)]);
+  R.setClearColor(0, 0);
   const cam = new T.PerspectiveCamera(28, 1, 1, 300);
   const small = innerWidth < 700;
   // Ink: every dot grows with the shade it stands for, like a stippled drawing. At night the paper is black and the dots are light.
@@ -93,7 +94,9 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
     N: { value: 0 },
     K: { value: 1 },
     DP: { value: DPR },
-    ink: { value: new T.Color() },
+    ink: { value: HUES[0][0].clone() },
+    low: { value: HUES[1][0].clone() },
+    high: { value: 1 },
     feet: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 0, 9)) },
     shade: { value: new T.Vector3() },
     born: { value: 0 },
@@ -107,7 +110,7 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
  float d=mix(clamp(1.02-lit*1.08+rim*.45,0.,1.),clamp(.1+lit*1.05+rim*.3,0.,1.),N);d=mix(d,mix(tone,.75*tone+.1,N),flat_);
  float px=base*mix(.34,1.12,d)*K/-m.z*DP;vA=pow(min(1.,px/(1.25*DP)),.45);gl_PointSize=max(px,1.25*DP);
  if((flat_<.5&&nv<.0)||d<seed*.72)gl_Position=vec4(2.,2.,2.,1.);}`;
-  const FRAG = `uniform vec3 ink;varying float vA;void main(){float r=length(gl_PointCoord-.5);float w=fwidth(r)*1.1;float a=(1.-smoothstep(.5-w,.5,r))*vA;if(a<.02)discard;gl_FragColor=vec4(ink,a);
+  const FRAG = `uniform vec3 ink,low;uniform float high;varying float vA;void main(){float r=length(gl_PointCoord-.5);float w=fwidth(r)*1.1;float a=(1.-smoothstep(.5-w,.5,r))*vA;if(a<.02)discard;gl_FragColor=vec4(mix(low,ink,smoothstep(.1,.8,gl_FragCoord.y/high)),a);
 #include <colorspace_fragment>
 }`;
   const inkMat = (head, main, u = {}) =>
@@ -572,10 +575,11 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
  float s=reg.y,r=clamp(rise*2.1-position.y*.42-s*.25,0.,1.);r=r*r*(3.-2.*r);w=(modelMatrix*vec4(p,1.)).xyz;
  vec3 base=(modelMatrix*vec4(p.x*4.*(s-.3),.02,p.z*4.+sin(s*300.)*.9,1.)).xyz;w=mix(base,w,r);
  float loose=smoothstep(.9,1.,s)*abs(wind);float a=fract(tm*.9+s*37.);w+=vec3(-sign(wind)*a*2.1,sin(a*5.+s*90.)*.22+a*.12,cos(s*170.+a*3.)*.2)*loose;}`;
+  const me = { value: HUES[2][0].clone() };
   const skinMat = inkMat(
     SKIN,
     `void main(){vec3 w,n;body(w,n);float g=reg.x,t=g<1.5?.2:g<2.5?.93:g<3.5?.07:g<4.5?.74:g<5.5?.93:g<6.5?1.:.5;ink(w,n,t*mix(1.,.42,N)-.5*N,fract(reg.y*7.31)*(g>5.5?.3:1.)*mix(1.,.6,N),(g<1.5?(position.y>1.36?mix(.5,.8,N):.66):g<2.5?.72:g<5.5?1.:.42)*${(0.0135 * 2.6 * (small ? 1.15 : 1)).toFixed(4)});if(rise<.02)gl_Position=vec4(2.,2.,2.,1.);}`,
-    HU,
+    { ...HU, ink: me, low: me },
   );
   const veil = new T.ShaderMaterial({
     uniforms: { ...U, ...HU },
@@ -887,13 +891,12 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     });
     const n = scene.night ? 1 : ease(clamp((p - 4.3) / 0.5));
     U.N.value = n;
-    bg.copy(day).lerp(night, n);
-    U.ink.value.setScalar(n > 0.5 ? 1 : 0);
+    [U.ink, U.low, me].forEach((u, i) => u.value.copy(HUES[i][0]).lerp(HUES[i][1], n));
     if (n !== dusk) {
       dusk = n;
       const st = document.documentElement.style;
-      st.setProperty('--walk-bg', '#' + bg.getHexString());
-      st.setProperty('--walk-ink', n > 0.5 ? '#fff' : '#000');
+      st.setProperty('--night', n);
+      st.setProperty('--walk-ink', n > 0.5 ? 'var(--ink-night)' : 'var(--ink)');
     }
     if (gait && (tick += dt) > 0.12) {
       tick = 0;
@@ -914,6 +917,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     cam.position.set(o[0] + (tall ? 0 : 1.5), o[1] + o[2], o[3]);
     cam.lookAt(look);
     const fit = tall && ends.length ? below(mix(ends[i], ends[i + 1], ease(q))) : H < 560 && ends.length ? below(56) : (cam.view && cam.clearViewOffset(), 1);
+    U.high.value = canvas.height;
     U.K.value = (fit * H) / (2 * Math.tan((cam.fov * rad) / 2));
     R.render(S, cam);
   }

@@ -238,13 +238,13 @@ h3 { font-size: var(--text-h3); line-height: var(--lh-head); }
   font-weight: 600;
   padding: var(--s-3) var(--s-5);
   border-radius: var(--r-full);
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper-2);
+  border: 1px solid transparent;
+  background: var(--fill);
+  color: var(--on-fill);
   cursor: pointer;
   transition: background .2s, color .2s, border-color .2s, transform .12s;
 }
-.btn:hover { background: #333; border-color: #333; }
+.btn:hover { filter: brightness(1.12); }
 .btn:active { transform: translateY(1px); }
 .btn-ghost {
   background: transparent;
@@ -401,7 +401,7 @@ html:not(.js) .nav-search, html:not(.js) .contact-copy, html:not(.js) .fit-actio
 
 /* ---------- Print ---------- */
 @media print {
-  body { background: #fff; }
+  body { background: var(--on-fill); }
   body::before, .nav { display: none !important; }
   .section { padding: var(--s-5) 0; page-break-inside: avoid; }
   .stack-grid, .edu, .contact { grid-template-columns: 1fr 1fr; }
