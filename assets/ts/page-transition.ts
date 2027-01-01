@@ -1,19 +1,17 @@
 /* Portfolio — page transition
  *
- * A paper sheet rises over the page on the way out and keeps rising off
- * the top on the way in, so the two halves read as one continuous
- * movement. The sheet carries the same hairline grid and black
- * rule used elsewhere on the site, with a dashed measuring edge that ticks
- * like a footfall.
+ * The particle Earth opens up into a wall of dots that closes over the page;
+ * on the next page the wall breaks from the middle and the dots fly past the
+ * reader. The two halves read as one movement through the Earth.
  *
  * How it is wired:
- *   - Outgoing: a click on a same-origin link is intercepted, the sheet
+ *   - Outgoing: a click on a same-origin link is intercepted, the wall
  *     covers the page, and only then does the navigation happen.
- *   - Incoming: the new document boots with a flat paper panel (added by
+ *   - Incoming: the new document boots with a flat green panel (added by
  *     an inline script in the head, so it is painted before anything
- *     else), the WebGL sheet takes over from it seamlessly, and the sheet
+ *     else), the WebGL wall takes over from it seamlessly, and the wall
  *     lifts off the top.
- *   - Back / forward: the same sheet is drawn into the outgoing snapshot
+ *   - Back / forward: the same wall is drawn into the outgoing snapshot
  *     and lifted on the way back in.
  *
  * Progressive enhancement throughout: without WebGL the visitor gets the
@@ -23,62 +21,68 @@
 
 import type * as Three from 'three';
 import { closest } from './dom.js';
+import { earthOnScreen } from './walk.js';
 
 const FLAG = 'mk-pt';          // sessionStorage marker: "a transition is coming"
-const DUR = { cover: 420, reveal: 560 };
+const DUR = { cover: 620, reveal: 720 };
 const EASE = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+/** Distance between two dots of the wall, in CSS pixels. */
+const CELL = 18;
+
+// Every dot knows its place on the wall. Its place on the Earth is the same
+// point rolled round a ball, so the one unrolls into the other.
 const VERT = /* glsl */ `
-  varying vec2 vUv;
+  attribute vec2 wall;       // -1..1 across the screen
+  attribute float seed;
+  uniform vec2  uRes;        // CSS pixels
+  uniform float uDpr;
+  uniform vec3  uEarth;      // where the page's own Earth is: x, y, radius
+  uniform float uProgress;
+  uniform float uMode;       // 0 = the wall closes, 1 = it breaks open
+  varying float vShade;
+
   void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
+    vec2 flat_ = wall * uRes * 0.5;
+    vec3 at = vec3(flat_, 0.0);
+    float size;
+    vShade = 1.0;
+
+    if (uMode < 0.5) {
+      float open = smoothstep(0.22 + seed * 0.2, 0.78 + seed * 0.2, uProgress);
+      float left = max(1.0 - open, 0.02);   // how much of the roll is left
+      float lon = (wall.x + (seed - 0.5) * 0.3) * 3.14159 + uProgress * 1.6 * left;
+      float lat = asin(clamp(wall.y, -1.0, 1.0));
+      float r = uEarth.z * mix(1.0, 1.25, smoothstep(0.0, 0.6, uProgress));
+      // Unrolled like a map, so the far side swings out instead of folding through.
+      vec3 ball = r * vec3(cos(lat) * sin(lon * left) / left, sin(lat), cos(lat) * cos(lon * left));
+      at = mix(ball + vec3(uEarth.xy, 0.0), at, open);
+      vShade = mix(0.35 + 0.65 * smoothstep(-r, r, ball.z), 1.0, open);
+      size = mix(0.3 * smoothstep(0.0, 0.18, uProgress), 1.6, smoothstep(0.5, 1.0, uProgress));
+    } else {
+      float wait = 0.38 * length(flat_) / length(uRes * 0.5) + seed * 0.12;
+      float go = smoothstep(wait, wait + 0.5, uProgress);
+      float turn = go * (seed - 0.5) * 1.6;
+      at.x += sin(turn) * 160.0 * go;
+      at.z = go * (260.0 + 420.0 * seed);
+      size = 1.6 * (1.0 - go);
+    }
+
+    float near = uMode < 0.5 ? 1.0 : 900.0 / (900.0 - at.z);
+    gl_Position = vec4(at.xy * near / (uRes * 0.5), 0.0, 1.0);
+    gl_PointSize = size * near * ${CELL.toFixed(1)} * uDpr;
+    if (size < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 
 const FRAG = /* glsl */ `
-  precision highp float;
-  varying vec2 vUv;
-  uniform vec2  uRes;
-  uniform float uProgress;   // 0 -> 1, the sheet travels with it
-  uniform float uMode;       // 0 = cover (growing), 1 = reveal (lifting)
-  uniform vec3  uPaper;
-  uniform vec3  uRule;
-  uniform vec3  uAccent;
-
+  uniform vec3 uInk;
+  varying float vShade;
   void main() {
-    vec2 uv = vUv;
-
-    // The front runs diagonally so the movement reads as a sheet being
-    // pulled across, not a plain rectangle sliding in.
-    float t = uv.y * 0.96 + uv.x * 0.22;
-
-    float front = mix(-0.30, 1.30, uProgress);
-    float aa = fwidth(t) * 1.1;
-
-    float below = smoothstep(front + aa, front - aa, t);  // 1 under the front
-    float above = smoothstep(front - aa, front + aa, t);  // 1 over the front
-    float cover = mix(below, above, uMode);
-
-    // Hairline technical grid on the sheet itself.
-    vec2 g = uv * uRes / 26.0;
-    vec2 gg = abs(fract(g) - 0.5);
-    float gline = 1.0 - smoothstep(0.0, fwidth(g.x) * 1.3, min(gg.x, gg.y));
-
-    vec3 col = mix(uPaper, uRule, gline * 0.55);
-
-    // Leading rule, dashed like a measuring tape.
-    float edgeDist = abs(t - front);
-    float edge = 1.0 - smoothstep(0.0, aa * 2.0, edgeDist);
-    float dash = step(0.40, fract(uv.x * uRes.x / 18.0));
-    col = mix(col, uAccent, edge * dash);
-
-    // A soft lift just behind the edge so the sheet has some depth.
-    float soft = 1.0 - smoothstep(0.0, aa * 16.0, edgeDist);
-    col = mix(col, uRule, soft * 0.30);
-
-    float alpha = max(cover, edge * dash * 0.85);
-    gl_FragColor = vec4(col, alpha);
+    float r = length(gl_PointCoord - 0.5), w = fwidth(r);
+    float a = (1.0 - smoothstep(0.5 - w, 0.5, r)) * vShade;
+    if (a < 0.02) discard;
+    gl_FragColor = vec4(uInk, a);
   }
 `;
 
@@ -132,21 +136,39 @@ function makeStage(): Sheet | null {
     depthWrite: false,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) },
+      uDpr: { value: renderer.getPixelRatio() },
+      uEarth: { value: new THREE.Vector3() },
       uProgress: { value: 0 },
       uMode: { value: 0 },
-      uPaper: { value: new THREE.Color(0xf5f5f7) },
-      uRule: { value: new THREE.Color(0xe3e3e6) },
-      uAccent: { value: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--fill').trim() || '#2f5d46') },
+      // Written to the screen as it is, so it matches the boot panel's CSS colour.
+      uInk: { value: new THREE.Color().setStyle(getComputedStyle(document.documentElement).getPropertyValue('--fill').trim(), THREE.LinearSRGBColorSpace) },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
   });
 
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-  // The quad is drawn by the vertex shader straight to the screen, so it
-  // must not be culled against the camera frustum.
-  quad.frustumCulled = false;
-  scene.add(quad);
+  const { BufferGeometry, Float32BufferAttribute } = THREE;
+  const dots = new THREE.Points(new BufferGeometry(), material);
+  // The vertex shader places the dots on the screen, so the camera must not cull them.
+  dots.frustumCulled = false;
+  scene.add(dots);
+
+  /** One dot for every cell of the screen, with one row to spare on each side. */
+  function fill(w: number, h: number) {
+    const cols = Math.ceil(w / CELL) + 2, rows = Math.ceil(h / CELL) + 2;
+    const wall: number[] = [], seed: number[] = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      wall.push(((i - (cols - 1) / 2) * CELL * 2) / w, ((j - (rows - 1) / 2) * CELL * 2) / h);
+      seed.push(Math.random());
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('wall', new Float32BufferAttribute(wall, 2));
+    g.setAttribute('seed', new Float32BufferAttribute(seed, 1));
+    // three.js counts the dots by this attribute.
+    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(seed.length * 3), 3));
+    dots.geometry.dispose();
+    dots.geometry = g;
+  }
 
   const u = material.uniforms;
   let raf = 0;
@@ -157,6 +179,7 @@ function makeStage(): Sheet | null {
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
     u.uRes.value.set(w, h);
+    fill(w, h);
   }
   resize();
 
@@ -179,7 +202,15 @@ function makeStage(): Sheet | null {
     renderer.render(scene, camera);
   }
 
+  /** Start from the page's own Earth, or from the middle when it is out of sight. */
+  function aim() {
+    const w = window.innerWidth, h = window.innerHeight, earth = earthOnScreen();
+    if (earth) u.uEarth.value.set(earth.x - w / 2, h / 2 - earth.y, earth.r);
+    else u.uEarth.value.set(0, 0, Math.min(w, h) * 0.3);
+  }
+
   function run(opts: Run) {
+    aim();
     u.uMode.value = opts.mode;
     u.uProgress.value = opts.from;
     mount();
@@ -215,7 +246,7 @@ async function loadThree() {
 }
 
 /* --------------------------------------------------- native fallback */
-/* Where the browser cannot draw the sheet, its own cross-document
+/* Where the browser cannot draw the wall, its own cross-document
    transition is used instead. It is injected rather than shipped in the
    stylesheet so that the two never fight each other. */
 function enableNativeTransition() {
@@ -324,13 +355,13 @@ function playReveal() {
   });
 
   // Waking a backgrounded tab or losing the frame loop must never leave
-  // the sheet parked over the page: force it off once reveal is due.
+  // the wall parked over the page: force it off once reveal is due.
   window.setTimeout(() => stage?.hide(), DUR.reveal + 500);
 }
 
 /* -------------------------------------------------------- back/forward */
-/* The sheet is drawn into the outgoing snapshot, so going back looks
-   like the sheet lifting off the page it came from. */
+/* The wall is drawn into the outgoing snapshot, so going back looks
+   like the wall lifting off the page it came from. */
 function wireHistory() {
   window.addEventListener('pageswap', (e) => {
     if (e.viewTransition) return;   // the browser is driving it
@@ -342,7 +373,7 @@ function wireHistory() {
     if (e.viewTransition) return;   // the browser is driving it
     if (reducedMotion()) { clearBoot(); return; }
     // pagereveal also fires on a plain first load, where nothing is
-    // travelling between documents. Without this guard the sheet mounts
+    // travelling between documents. Without this guard the wall mounts
     // and never lifts, leaving the whole page hidden behind it.
     if (!window.__ptArrive) return;
     revealed = false;

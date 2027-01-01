@@ -13,7 +13,7 @@
   }, 1500);
 
   // A page transition is on its way in: paint a flat panel first, so the new
-  // page never flashes underneath the sheet.
+  // page never flashes underneath the wall.
   try {
     if (sessionStorage.getItem('mk-pt')) {
       sessionStorage.removeItem('mk-pt');
