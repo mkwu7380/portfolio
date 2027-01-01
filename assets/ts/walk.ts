@@ -11,28 +11,47 @@
  * is a 1024x512 bitmap (land.bin). The joint angles are standard gait data.
  */
 
+import type * as Three from 'three';
+import { all, calm, clamp, need } from './dom.js';
+import { onPinch } from './components/gestures.js';
+
+type Engine = typeof Three;
+type Mat = { t: number; win?: number };
+type View = [lookX: number, lookY: number, height: number, distance: number];
+/** How one page shows the Earth. No `at` means the scroll position decides. */
+interface Scene {
+  at?: number;
+  along?: number;
+  stroll?: number;
+  night?: boolean;
+  view?: (aspect: number, radius: number) => View;
+}
+interface Parts {
+  T: Engine; human: Uint8Array; land: Uint8Array; heads: [number, number, number][];
+  root: HTMLElement; stage: HTMLElement; canvas: HTMLCanvasElement; scene: Scene;
+}
+
 const base = new URL('../walk/', import.meta.url);
 const stamp = new URL(import.meta.url).search;
-const asset = (name) => new URL(name + stamp, base).href;
-const load3 = (name) =>
+const asset = (name: string) => new URL(name + stamp, base).href;
+const load3 = (name: string) =>
   fetch(asset(name)).then((r) => {
     if (!r.ok) throw new Error(name);
     return r;
   });
-const bin = (name) =>
+const bin = (name: string) =>
   load3(name)
     .then((r) => r.arrayBuffer())
     .then((b) => new Uint8Array(b));
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
-  mix = (a, b, t) => a + (b - a) * t,
-  ease = (t) => t * t * (3 - 2 * t),
+const mix = (a: number, b: number, t: number) => a + (b - a) * t,
+  ease = (t: number) => t * t * (3 - 2 * t),
   TAU = Math.PI * 2,
   rad = Math.PI / 180;
 
 // How each page frames the Earth: view(aspect) = [look x, look y, camera height over look, distance]
-const beside = (a, d, x) => (a < 1.6 ? 0 : -x * d * a);
-const SCENES = {
+const beside = (a: number, d: number, x: number) => (a < 1.6 ? 0 : -x * d * a);
+const SCENES: Record<string, Scene> = {
   home: {},
   work: { at: 1.5, stroll: 0.3, view: (a, R) => [beside(a, 15, 0.115), R + 1.7, 2, 15] },
   about: { at: 1, view: (a, R) => [beside(a, 11.5, 0.12), R + 2.35, 0.6, 12] },
@@ -40,12 +59,11 @@ const SCENES = {
 };
 
 export async function initWalk() {
-  const root = document.querySelector('[data-walk]');
+  const root = document.querySelector<HTMLElement>('[data-walk]');
   if (!root) return;
-  const scene = SCENES[root.dataset.walk];
-  const stage = root.querySelector('.walk-stage');
-  const canvas = stage.querySelector('canvas');
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const scene = SCENES[root.dataset.walk!];
+  const stage = need(root, '.walk-stage');
+  const canvas = need<HTMLCanvasElement>(stage, 'canvas');
   try {
     const [T, human, land, heads] = await Promise.all([
       import('../vendor/three.module.min.js'),
@@ -53,18 +71,18 @@ export async function initWalk() {
       bin('land.bin'),
       load3('heads.json').then((r) => r.json()),
     ]);
-    build({ T, human, land, heads, root, stage, canvas, scene, calm });
-  } catch (err) {
+    build({ T, human, land, heads, root, stage, canvas, scene });
+  } catch {
     // No WebGL, or a file is missing: the stops read as a plain list.
     root.classList.add('is-flat');
     window.dispatchEvent(new Event('scroll')); // the bar drops its see-through look
   }
 }
 
-function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
-  const R = new T.WebGLRenderer({ canvas, antialias: false });
-  const secs = [...root.querySelectorAll('.stop')],
-    txt = secs.map((s) => s.firstElementChild);
+function build({ T, human, land, heads, root, stage, canvas, scene }: Parts) {
+  const R = new T.WebGLRenderer({ canvas, antialias: false, alpha: true });
+  const secs = all(root, '.stop'),
+    txt = secs.map((s) => s.firstElementChild as HTMLElement);
   let dusk = -1;
   // Scroll position in stops: it rests on whole numbers while a stop is being read.
   function where() {
@@ -73,7 +91,7 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
       i = Math.floor(y);
     return Math.min(secs.length - 1, i + ease(clamp((y - i - 0.42) / 0.58)));
   }
-  function words(p) {
+  function words(p: number) {
     // Only once the words have reached their place and the scene is close to it:
     // on the way they would run across the Earth.
     txt.forEach((t, i) => t.classList.toggle('on', Math.abs(p - i) < 0.06 && t.getBoundingClientRect().top < 4));
@@ -82,10 +100,11 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
   const DPR = Math.min(devicePixelRatio, 2);
   R.setPixelRatio(DPR);
   const S = new T.Scene(),
-    day = new T.Color('#f4f4f4'),
-    night = new T.Color('#000'),
-    bg = new T.Color();
-  S.background = bg;
+    // The dots take the page's colours: two for the world, one for the person, by day and by night.
+    css = getComputedStyle(document.documentElement),
+    hue = (name: string) => new T.Color(css.getPropertyValue(name).trim()),
+    HUES = ['--dot-top', '--dot-low', '--dot-me'].map((n) => [hue(n), hue(`${n}-night`)]);
+  R.setClearColor(0, 0);
   const cam = new T.PerspectiveCamera(28, 1, 1, 300);
   const small = innerWidth < 700;
   // Ink: every dot grows with the shade it stands for, like a stippled drawing. At night the paper is black and the dots are light.
@@ -93,7 +112,9 @@ function build({ T, human, land, heads, root, stage, canvas, scene, calm }) {
     N: { value: 0 },
     K: { value: 1 },
     DP: { value: DPR },
-    ink: { value: new T.Color() },
+    ink: { value: HUES[0][0].clone() },
+    low: { value: HUES[1][0].clone() },
+    high: { value: 1 },
     feet: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 0, 9)) },
     shade: { value: new T.Vector3() },
     born: { value: 0 },
@@ -107,10 +128,10 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
  float d=mix(clamp(1.02-lit*1.08+rim*.45,0.,1.),clamp(.1+lit*1.05+rim*.3,0.,1.),N);d=mix(d,mix(tone,.75*tone+.1,N),flat_);
  float px=base*mix(.34,1.12,d)*K/-m.z*DP;vA=pow(min(1.,px/(1.25*DP)),.45);gl_PointSize=max(px,1.25*DP);
  if((flat_<.5&&nv<.0)||d<seed*.72)gl_Position=vec4(2.,2.,2.,1.);}`;
-  const FRAG = `uniform vec3 ink;varying float vA;void main(){float r=length(gl_PointCoord-.5);float w=fwidth(r)*1.1;float a=(1.-smoothstep(.5-w,.5,r))*vA;if(a<.02)discard;gl_FragColor=vec4(ink,a);
+  const FRAG = `uniform vec3 ink,low;uniform float high;varying float vA;void main(){float r=length(gl_PointCoord-.5);float w=fwidth(r)*1.1;float a=(1.-smoothstep(.5-w,.5,r))*vA;if(a<.02)discard;gl_FragColor=vec4(mix(low,ink,smoothstep(.1,.8,gl_FragCoord.y/high)),a);
 #include <colorspace_fragment>
 }`;
-  const inkMat = (head, main, u = {}) =>
+  const inkMat = (head: string, main: string, u: Record<string, Three.IUniform> = {}) =>
     new T.ShaderMaterial({
       uniforms: { ...U, ...u },
       vertexShader: head + VERT + main,
@@ -131,32 +152,31 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
     { base: { value: 0.062 } },
   );
   // Solid shapes only hide what is behind them; the dots on their surface and edges draw them
-  const plain = { t: 0.04 },
-    dark = { t: 0.95 },
-    mid = { t: 0.5 },
-    clay = { t: 0.05, win: 1 },
-    pale = { t: 0.16 };
-  const mesh = (g, m, x, y, z, p) => {
+  const plain: Mat = { t: 0.04 },
+    dark: Mat = { t: 0.95 },
+    mid: Mat = { t: 0.5 },
+    clay: Mat = { t: 0.05, win: 1 },
+    pale: Mat = { t: 0.16 };
+  const mesh = (g: Three.BufferGeometry, m: Mat, x: number, y: number, z: number, p: Three.Object3D) => {
     const o = new T.Mesh(g, MASK);
     o.renderOrder = -1;
-    o.userData.m = Array.isArray(m) ? m[0] : m;
+    o.userData.m = m;
     o.position.set(x, y, z);
     p.add(o);
     return o;
   };
-  const box = (w, h, d, m, x, y, z, p) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z, p),
-    cyl = (r, s, h, m, x, y, z, p, n = 24) => mesh(new T.CylinderGeometry(r, s, h, n), m, x, y, z, p);
+  const box = (w: number, h: number, d: number, m: Mat, x: number, y: number, z: number, p: Three.Object3D) => mesh(new T.BoxGeometry(w, h, d), m, x, y, z, p),
+    cyl = (r: number, s: number, h: number, m: Mat, x: number, y: number, z: number, p: Three.Object3D, n = 24) => mesh(new T.CylinderGeometry(r, s, h, n), m, x, y, z, p);
   let seed = 5;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
-    fr = (x) => x - Math.floor(x);
-  function stipple(root, sc, q = 1) {
-    const list = [];
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function stipple(root: Three.Object3D, sc: number, q = 1) {
+    const list: Three.Mesh[] = [];
     root.traverse((o) => {
-      if (o.isMesh && o.userData.m && !o.userData.done) list.push(o);
+      if (o instanceof T.Mesh && o.userData.m && !o.userData.done) list.push(o);
     });
     for (const o of list) {
       o.userData.done = 1;
-      const m = o.userData.m,
+      const m = o.userData.m as Mat,
         g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry,
         a = g.attributes.position,
         nn = g.attributes.normal,
@@ -200,7 +220,7 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
         }
       }
       if (m.win) {
-        const { width: w, height: h, depth: d } = o.geometry.parameters;
+        const { width: w, height: h, depth: d } = (o.geometry as Three.BoxGeometry).parameters;
         for (const [ax, hw, off] of [
           [0, w / 2, d / 2],
           [1, d / 2, w / 2],
@@ -254,7 +274,7 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
   S.add(wheel);
   const earth = new T.Group();
   wheel.add(earth);
-  const at = (la, lo) =>
+  const at = (la: number, lo: number) =>
     new T.Vector3(
       Math.cos(la * rad) * Math.cos(lo * rad),
       Math.sin(la * rad),
@@ -269,7 +289,7 @@ void ink(vec3 w,vec3 n,float tone,float seed,float base){
     const m = land,
       W = 1024,
       H = 512,
-      is = (r, c) => {
+      is = (r: number, c: number) => {
         r = clamp(r, 0, H - 1);
         c = (c + W) % W;
         const i = r * W + c;
@@ -326,13 +346,13 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
   // The route: a great circle through London and Hong Kong
   const hk = Math.acos(LON.dot(HK)),
     STOP = [0.8 - TAU, -0.05, hk - 0.05, hk - 0.05 + TAU, hk - 0.05 + TAU * 2, hk - 0.05 + TAU * 3];
-  const way = (p) => {
+  const way = (p: number) => {
     if (scene.along) return STOP[scene.along];
     const i = Math.min(4, Math.floor(p));
     return mix(STOP[i], STOP[i + 1], p - i);
   };
   // Things that stand on the Earth: along = angle on the route, off = degrees to the far side
-  const stand = (along, off, scale) => {
+  const stand = (along: number, off: number, scale: number) => {
     const a = new T.Group(),
       b = new T.Group(),
       g = new T.Group();
@@ -345,7 +365,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     wheel.add(a);
     return g;
   };
-  const moves = [];
+  const moves: ((t: number, p: number) => void)[] = [];
   {
     const g = stand(0.33, 9, 0.33); // York and London
     for (const x of [-7.6, -3.8]) {
@@ -386,8 +406,8 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
       box(w * 0.4, 1, w * 0.4, plain, x, h + 0.4 - Math.abs(x) * 0.12, (i % 2) * 2.6, g);
     });
   }
-  const acts = []; // one landmark at a time grows out of Hong Kong
-  const act = (stop, sc, al) => {
+  const acts: [group: Three.Group, stop: number, scale: number][] = []; // one landmark at a time grows out of Hong Kong
+  const act = (stop: number, sc: number, al: number) => {
     const g = stand(hk + al, 7, sc);
     acts.push([g, stop, sc]);
     return g;
@@ -435,7 +455,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     for (const [r, h, m] of [
       [2.5, 0.6, mid],
       [1.9, 0.75, plain],
-    ])
+    ] as [number, number, Mat][])
       cyl(r, r, h, m, 0, 0, 0, v, 48).rotation.x = Math.PI / 2;
     for (let i = 0; i < 3; i++) box(0.22, 3.1, 0.22, dark, 0, 0, 0.6, v).rotation.z = (i * Math.PI) / 3;
     moves.push((t, p) => (v.rotation.z = ease(clamp(1 - Math.abs(p - 3) * 2.5)) * Math.PI * 1.5));
@@ -455,7 +475,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     const c = document.createElement('canvas');
     c.width = 640;
     c.height = 400;
-    const k = c.getContext('2d'),
+    const k = c.getContext('2d')!,
       tx = new T.CanvasTexture(c);
     tx.colorSpace = T.SRGBColorSpace;
     const draw = () => {
@@ -481,7 +501,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     });
   }
   const load = new T.TextureLoader(),
-    pic = (u) => {
+    pic = (u: string) => {
       const t = load.load(u);
       t.colorSpace = T.SRGBColorSpace;
       t.anisotropy = 8;
@@ -489,7 +509,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
     };
   {
     const g = act(5, 0.4, 0.36);
-    const slab = (w, h, r, d) => {
+    const slab = (w: number, h: number, r: number, d?: number) => {
       const s = new T.Shape(),
         x = -w / 2,
         y = -h / 2;
@@ -509,10 +529,10 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
       for (let i = 0; i < a.count; i++) v.setXY(i, (a.getX(i) - x) / w, (a.getY(i) - y) / h);
       return q;
     };
-    [
+    ([
       [asset('stepflow.jpg'), -4.2, 0.12],
       [asset('tripflow.jpg'), 4.2, -0.12],
-    ].forEach(([u, x, r], i) => {
+    ] as [string, number, number][]).forEach(([u, x, r], i) => {
       const p = new T.Group();
       p.position.set(x, 7, 0);
       g.add(p);
@@ -537,8 +557,7 @@ void main(){vec3 n=normalize(position),p=position;float hop=0.;
   S.add(man);
   const bones = HEAD.map(() => new T.Matrix4());
   const raw = human,
-    HN = raw.length / 16,
-    ib = new T.InterleavedBuffer(new Uint8Array(raw.buffer), 16);
+    HN = raw.length / 16;
   const HG = new T.BufferGeometry();
   {
     const dv = new DataView(raw.buffer),
@@ -572,10 +591,11 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
  float s=reg.y,r=clamp(rise*2.1-position.y*.42-s*.25,0.,1.);r=r*r*(3.-2.*r);w=(modelMatrix*vec4(p,1.)).xyz;
  vec3 base=(modelMatrix*vec4(p.x*4.*(s-.3),.02,p.z*4.+sin(s*300.)*.9,1.)).xyz;w=mix(base,w,r);
  float loose=smoothstep(.9,1.,s)*abs(wind);float a=fract(tm*.9+s*37.);w+=vec3(-sign(wind)*a*2.1,sin(a*5.+s*90.)*.22+a*.12,cos(s*170.+a*3.)*.2)*loose;}`;
+  const me = { value: HUES[2][0].clone() };
   const skinMat = inkMat(
     SKIN,
     `void main(){vec3 w,n;body(w,n);float g=reg.x,t=g<1.5?.2:g<2.5?.93:g<3.5?.07:g<4.5?.74:g<5.5?.93:g<6.5?1.:.5;ink(w,n,t*mix(1.,.42,N)-.5*N,fract(reg.y*7.31)*(g>5.5?.3:1.)*mix(1.,.6,N),(g<1.5?(position.y>1.36?mix(.5,.8,N):.66):g<2.5?.72:g<5.5?1.:.42)*${(0.0135 * 2.6 * (small ? 1.15 : 1)).toFixed(4)});if(rise<.02)gl_Position=vec4(2.,2.,2.,1.);}`,
-    HU,
+    { ...HU, ink: me, low: me },
   );
   const veil = new T.ShaderMaterial({
     uniforms: { ...U, ...HU },
@@ -589,18 +609,18 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   for (const [m, o] of [
     [veil, -1],
     [skinMat, 1],
-  ]) {
+  ] as [Three.ShaderMaterial, number][]) {
     const q = new T.Points(HG, m);
     q.frustumCulled = false;
     q.renderOrder = o;
     man.add(q);
   }
   // Joint angles over one stride, in degrees, every 5% from heel strike: normal walking and running
-  const curve = (a) => (x) => {
+  const curve = (a: number[]) => (x: number) => {
     x = (((x % 1) + 1) % 1) * 20;
     const i = Math.floor(x),
       f = x - i,
-      g = (k) => a[(i + k + 20) % 20],
+      g = (k: number) => a[(i + k + 20) % 20],
       p0 = g(-1),
       p1 = g(0),
       p2 = g(1),
@@ -622,31 +642,31 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   const X = new T.Vector3(1, 0, 0),
     Y = new T.Vector3(0, 1, 0),
     Z = new T.Vector3(0, 0, 1),
-    qx = (a) => new T.Quaternion().setFromAxisAngle(X, a),
-    qy = (a) => new T.Quaternion().setFromAxisAngle(Y, a),
-    qz = (a) => new T.Quaternion().setFromAxisAngle(Z, a);
-  const dir = (a, b) => HEAD[b].clone().sub(HEAD[a]).normalize(),
-    fix = (a, b, x, y, z) => new T.Quaternion().setFromUnitVectors(dir(a, b), new T.Vector3(x, y, z).normalize());
+    qx = (a: number) => new T.Quaternion().setFromAxisAngle(X, a),
+    qy = (a: number) => new T.Quaternion().setFromAxisAngle(Y, a),
+    qz = (a: number) => new T.Quaternion().setFromAxisAngle(Z, a);
+  const dir = (a: number, b: number) => HEAD[b].clone().sub(HEAD[a]).normalize(),
+    fix = (a: number, b: number, x: number, y: number, z: number) => new T.Quaternion().setFromUnitVectors(dir(a, b), new T.Vector3(x, y, z).normalize());
   const FIX = [1, -1].map((s, i) => {
     const L = 13 + i * 4,
       A = 6 + i * 4;
     return {
-      thigh: (k) => fix(L, L + 1, s * mix(0.02, -0.045, k), -1, 0.03),
-      shin: (k) => fix(L + 1, L + 2, s * mix(0.03, -0.005, k), -1, -0.05),
-      arm: (k) => fix(A, A + 1, s * mix(0.17, 0.13, k), -1, -0.02),
-      fore: (k) => fix(A + 1, A + 2, s * mix(0.06, -0.05, k), -1, 0.02),
+      thigh: (k: number) => fix(L, L + 1, s * mix(0.02, -0.045, k), -1, 0.03),
+      shin: (k: number) => fix(L + 1, L + 2, s * mix(0.03, -0.005, k), -1, -0.05),
+      arm: (k: number) => fix(A, A + 1, s * mix(0.17, 0.13, k), -1, -0.02),
+      fore: (k: number) => fix(A + 1, A + 2, s * mix(0.06, -0.05, k), -1, 0.02),
     };
   });
   const qs = HEAD.map(() => new T.Quaternion()),
     ps = HEAD.map(() => new T.Vector3()),
     tmp = new T.Vector3(),
     one = new T.Vector3(1, 1, 1);
-  const link = (i, par, q) => {
+  const link = (i: number, par: number, q: Three.Quaternion) => {
     qs[i].copy(q);
     ps[i].copy(HEAD[i]).sub(HEAD[par]).applyQuaternion(qs[par]).add(ps[par]);
   };
   // ph = place in the stride, k = 0 standing to 1 moving, run = 0 walk to 1 run
-  function pose(ph, k, run, t) {
+  function pose(ph: number, k: number, run: number, t: number) {
     const c = TAU * ph,
       br = Math.sin(t * 1.5) * (1 - k),
       lean = k * mix(0.03, 0.17, run),
@@ -669,7 +689,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
         L = 13 + i * 4,
         A = 5 + i * 4,
         h = ph + i * 0.5,
-        g = (n) => mix(WALK[n](h), RUN[n](h), run) * rad * k;
+        g = (n: keyof typeof WALK) => mix(WALK[n](h), RUN[n](h), run) * rad * k;
       const hip = g('hip') - (1 - k) * 0.01 + (i ? 0 : (1 - k) * 0.05),
         kn = g('knee') + (1 - k) * (i ? 0.03 : 0.14),
         an = g('ank') + (1 - k) * (i ? 0.02 : 0.09),
@@ -716,7 +736,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   const steps = U.feet.value;
   let sn = 0;
   const inv = new T.Matrix4();
-  function strike(x) {
+  function strike(x: number) {
     const f = steps[sn++ % 6];
     tmp.set(x, Math.sqrt(RAD * RAD - x * x), 0).applyMatrix4(inv.copy(wheel.matrixWorld).invert());
     f.set(tmp.x, tmp.y, tmp.z, 0);
@@ -725,7 +745,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   let W = 1,
     H = 1,
     tall = false,
-    ends = [];
+    ends: number[] = [];
   function size() {
     W = stage.clientWidth || 1;
     H = stage.clientHeight || 1;
@@ -733,14 +753,14 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     cam.aspect = W / H;
     tall = W / H < 0.85;
     cam.updateProjectionMatrix();
-    ends = txt.map((x) => x.lastElementChild.getBoundingClientRect().bottom - x.getBoundingClientRect().top);
+    ends = txt.map((x) => x.lastElementChild!.getBoundingClientRect().bottom - x.getBoundingClientRect().top);
   }
   // On an upright phone the words sit above the scene. However long they are, the
   // scene keeps below them: smaller first, then further down. On a phone on its
   // side it keeps below the bar.
   const TOP = 6.4; // the tallest thing beside the person, above the ground
-  const yOf = (y) => (1 - tmp.set(0, y, 0).project(cam).y) * 0.5 * H;
-  function below(end) {
+  const yOf = (y: number) => (1 - tmp.set(0, y, 0).project(cam).y) * 0.5 * H;
+  function below(end: number) {
     cam.clearViewOffset();
     cam.updateMatrixWorld();
     const top = yOf(RAD + TOP), tallness = yOf(RAD) - top, want = end + 12;
@@ -765,7 +785,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     });
     // Tab can reach the links of a stop that is not showing yet: walk there.
     root.addEventListener('focusin', (e) => {
-      const i = secs.findIndex((s) => s.contains(e.target));
+      const i = secs.findIndex((s) => s.contains(e.target as Node));
       if (i >= 0 && !txt[i].classList.contains('on')) scrollTo({ top: root.offsetTop + (i + 0.1) * secs[0].offsetHeight, behavior: 'instant' });
     });
   }
@@ -787,24 +807,40 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
   let extra = 0,
     ev = 0,
     goal = 0,
-    held = null;
+    held: number | null = null;
+  // Two fingers, or a pinch on a trackpad, bring the Earth closer. It springs back
+  // when the page moves on, so the words always have their place again.
+  let zoom = 1,
+    zoomTo = 1;
+  onPinch(canvas, {
+    start: () => (held = null),
+    zoom: (by) => {
+      zoomTo = clamp(zoomTo * by, 0.8, 2.6);
+      root.classList.toggle('is-zoomed', zoomTo > 1.15);
+    },
+  });
+  const settle = () => {
+    zoomTo = 1;
+    root.classList.remove('is-zoomed');
+  };
+  addEventListener('scroll', settle, { passive: true });
+  canvas.addEventListener('dblclick', settle);
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     held = e.clientX;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('held');
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (held === null) return;
+    if (held === null || !e.isPrimary) return;
     const d = ((held - e.clientX) / Math.min(W, H)) * 1.6;
     held = e.clientX;
     extra += d;
     ev = mix(ev, d * 60, 0.4);
   });
   const drop = () => {
-    if (held === null) return;
-    held = null;
     goal = Math.round((extra + ev * 0.6) / TAU) * TAU;
+    held = null;
     canvas.classList.remove('held');
   };
   canvas.addEventListener('pointerup', drop);
@@ -824,7 +860,7 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     cad = 0,
     foot = 0;
   const look = new T.Vector3();
-  function frame(now) {
+  function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!calm) t += dt;
@@ -887,13 +923,12 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     });
     const n = scene.night ? 1 : ease(clamp((p - 4.3) / 0.5));
     U.N.value = n;
-    bg.copy(day).lerp(night, n);
-    U.ink.value.setScalar(n > 0.5 ? 1 : 0);
+    [U.ink, U.low, me].forEach((u, i) => u.value.copy(HUES[i][0]).lerp(HUES[i][1], n));
     if (n !== dusk) {
       dusk = n;
       const st = document.documentElement.style;
-      st.setProperty('--walk-bg', '#' + bg.getHexString());
-      st.setProperty('--walk-ink', n > 0.5 ? '#fff' : '#000');
+      st.setProperty('--night', String(n));
+      st.setProperty('--walk-ink', n > 0.5 ? 'var(--ink-night)' : 'var(--ink)');
     }
     if (gait && (tick += dt) > 0.12) {
       tick = 0;
@@ -909,12 +944,18 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
       q = p - i,
       z = calm ? (p < 0.5 ? 1 : 0) : i === 0 ? 1 - ease(q) : Math.sin(Math.PI * q) * (i === 1 ? 0.75 : 1),
       e = Math.max(z, ease(clamp(Math.abs(extra - goal) * 0.8)));
-    const o = V ? V.near.map((a, j) => mix(a, V.far[j], e)) : scene.view(W / H, RAD);
+    const o = V ? V.near.map((a, j) => mix(a, V.far[j], e)) : scene.view!(W / H, RAD);
     look.set(o[0], o[1], 0);
     cam.position.set(o[0] + (tall ? 0 : 1.5), o[1] + o[2], o[3]);
     cam.lookAt(look);
+    cam.zoom = 1;
+    cam.updateProjectionMatrix();
     const fit = tall && ends.length ? below(mix(ends[i], ends[i + 1], ease(q))) : H < 560 && ends.length ? below(56) : (cam.view && cam.clearViewOffset(), 1);
-    U.K.value = (fit * H) / (2 * Math.tan((cam.fov * rad) / 2));
+    zoom = calm ? zoomTo : zoom + (zoomTo - zoom) * (1 - Math.exp(-dt * 10));
+    cam.zoom = zoom;
+    cam.updateProjectionMatrix();
+    U.high.value = canvas.height;
+    U.K.value = (zoom * fit * H) / (2 * Math.tan((cam.fov * rad) / 2));
     R.render(S, cam);
   }
   new IntersectionObserver(([e]) => {

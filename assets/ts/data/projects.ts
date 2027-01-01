@@ -2,13 +2,20 @@
 //
 // Source: assets/js/data/projects.json, assets/js/data/categories.json,
 //         assets/js/data/platforms.json
-// Regenerate: python3 tools/site/build_projects_js.py
+// Regenerate: python3 tools/site/build_projects_ts.py
 //
 // One entry per project.
 // i = index, t = title, tag = short stack line, p = platforms it runs on,
 // l = lede, b = bullets, g = tech tags, c = category keys.
 
-export const PROJECTS = [
+export interface Project {
+  i: string; t: string; tag: string; p: string[]; l: string; b: string[]; g: string[]; c: string[];
+  /** App Store link, for the apps that have one. */
+  store?: string;
+}
+export interface Label { key: string; label: string; blurb: string }
+
+export const PROJECTS: Project[] = [
   {
     "i": "01",
     "t": "StepFlow — Gait & Activity App",
@@ -168,7 +175,7 @@ export const PROJECTS = [
   }
 ];
 
-export const CATEGORIES = [
+export const CATEGORIES: Label[] = [
   {
     "key": "mobile",
     "label": "iOS",
@@ -186,7 +193,7 @@ export const CATEGORIES = [
   }
 ];
 
-export const PLATFORMS = [
+export const PLATFORMS: Label[] = [
   {
     "key": "ios",
     "label": "Native iOS",
@@ -203,17 +210,3 @@ export const PLATFORMS = [
     "blurb": "Backend services, pipelines and scheduled jobs"
   }
 ];
-
-// Distinct tech tags across every project, with the projects that use them.
-// The sort lives here so it uses `localeCompare`, matching the ordering the
-// site has always shown.
-export const TAGS = (() => {
-  const m = new Map();
-  for (const p of PROJECTS) {
-    for (const t of p.g) {
-      if (!m.has(t)) m.set(t, []);
-      m.get(t).push(p.i);
-    }
-  }
-  return [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-})();

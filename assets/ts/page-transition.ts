@@ -21,9 +21,12 @@
  * motion the links simply behave like ordinary links.
  */
 
+import type * as Three from 'three';
+import { closest } from './dom.js';
+
 const FLAG = 'mk-pt';          // sessionStorage marker: "a transition is coming"
 const DUR = { cover: 420, reveal: 560 };
-const EASE = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const EASE = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const VERT = /* glsl */ `
   varying vec2 vUv;
@@ -79,8 +82,16 @@ const FRAG = /* glsl */ `
   }
 `;
 
-let stage = null;
-let THREE = null;
+interface Run { mode: number; from: number; to: number; duration: number; done?: () => void }
+interface Sheet {
+  mount(): void;
+  hide(): void;
+  paint(mode: number, progress: number): void;
+  run(opts: Run): void;
+}
+
+let stage: Sheet | null = null;
+let THREE: typeof Three | null = null;
 let revealed = false;
 
 function reducedMotion() {
@@ -91,19 +102,19 @@ function hasWebGL() {
   try {
     const c = document.createElement('canvas');
     return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-  } catch (err) {
+  } catch {
     return false;
   }
 }
 
 /* --------------------------------------------------------- the stage */
-function makeStage() {
+function makeStage(): Sheet | null {
   if (!THREE) return null;
 
-  let renderer;
+  let renderer: Three.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch (err) {
+  } catch {
     return null;
   }
 
@@ -123,9 +134,9 @@ function makeStage() {
       uRes: { value: new THREE.Vector2(1, 1) },
       uProgress: { value: 0 },
       uMode: { value: 0 },
-      uPaper: { value: new THREE.Color(0xf4f4f4) },
-      uRule: { value: new THREE.Color(0xd6d6d6) },
-      uAccent: { value: new THREE.Color(0x000000) },
+      uPaper: { value: new THREE.Color(0xf5f5f7) },
+      uRule: { value: new THREE.Color(0xe3e3e6) },
+      uAccent: { value: new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--fill').trim() || '#2f5d46') },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -137,60 +148,59 @@ function makeStage() {
   quad.frustumCulled = false;
   scene.add(quad);
 
-  const s = { renderer, scene, camera, material, raf: null, mounted: false };
+  const u = material.uniforms;
+  let raf = 0;
+  let mounted = false;
 
-  s.resize = function () {
+  function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
-    material.uniforms.uRes.value.set(w, h);
-  };
-  s.resize();
+    u.uRes.value.set(w, h);
+  }
+  resize();
 
-  s.mount = function () {
-    if (s.mounted) return;
+  function mount() {
+    if (mounted) return;
     document.body.appendChild(renderer.domElement);
-    s.mounted = true;
-  };
-  s.hide = function () {
+    mounted = true;
+  }
+  function hide() {
     renderer.domElement.style.display = 'none';
-  };
+  }
 
   /* Paint a single frame at a given progress/mode. Used to draw the
      covered state into an outgoing snapshot for back/forward. */
-  s.paint = function (mode, progress) {
-    const u = material.uniforms;
+  function paint(mode: number, progress: number) {
     u.uMode.value = mode;
     u.uProgress.value = progress;
-    s.mount();
+    mount();
     renderer.domElement.style.display = 'block';
     renderer.render(scene, camera);
-  };
+  }
 
-  s.run = function (opts) {
-    const u = material.uniforms;
+  function run(opts: Run) {
     u.uMode.value = opts.mode;
     u.uProgress.value = opts.from;
-    s.mount();
+    mount();
     renderer.domElement.style.display = 'block';
     const start = performance.now();
-    if (s.raf) cancelAnimationFrame(s.raf);
-    const step = function (now) {
+    cancelAnimationFrame(raf);
+    const step = (now: number) => {
       const t = Math.min(1, (now - start) / opts.duration);
       u.uProgress.value = opts.from + (opts.to - opts.from) * EASE(t);
       renderer.render(scene, camera);
       if (t < 1) {
-        s.raf = requestAnimationFrame(step);
+        raf = requestAnimationFrame(step);
       } else {
-        s.raf = null;
-        if (opts.done) opts.done();
+        opts.done?.();
       }
     };
-    s.raf = requestAnimationFrame(step);
-  };
+    raf = requestAnimationFrame(step);
+  }
 
-  window.addEventListener('resize', s.resize, { passive: true });
-  return s;
+  window.addEventListener('resize', resize, { passive: true });
+  return { mount, hide, paint, run };
 }
 
 /* Load Three.js without letting a failure take the module down with it.
@@ -198,9 +208,8 @@ function makeStage() {
    before the fallback below could ever run. */
 async function loadThree() {
   try {
-    const mod = await import('../vendor/three.module.min.js');
-    THREE = mod;
-  } catch (err) {
+    THREE = await import('../vendor/three.module.min.js');
+  } catch {
     THREE = null;
   }
 }
@@ -232,8 +241,7 @@ function enableNativeTransition() {
 }
 
 /* ---------------------------------------------------------- outgoing */
-function isPageLink(a) {
-  if (!a || !a.getAttribute) return false;
+function isPageLink(a: HTMLAnchorElement) {
   if (a.hasAttribute('download')) return false;
   if (a.target && a.target !== '_self') return false;
   const href = a.getAttribute('href');
@@ -246,29 +254,29 @@ function isPageLink(a) {
     // A file such as the CV may download, and then this page never leaves.
     if (!/(\/|\.html)$/.test(url.pathname)) return false;
     return true;
-  } catch (err) {
+  } catch {
     return false;
   }
 }
 
 function wireLinks() {
-  document.addEventListener('click', function (e) {
+  document.addEventListener('click', (e) => {
     if (e.defaultPrevented) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (reducedMotion()) return;
     if (!stage) return;
 
-    var a = e.target.closest ? e.target.closest('a') : null;
+    const a = closest<HTMLAnchorElement>(e, 'a');
     if (!a || !isPageLink(a)) return;
 
     e.preventDefault();
 
     try {
       sessionStorage.setItem(FLAG, String(Date.now()));
-    } catch (err) { /* private mode — the transition still plays */ }
+    } catch { /* private mode — the transition still plays */ }
 
-    var navigated = false;
-    var go = function () {
+    let navigated = false;
+    const go = () => {
       if (navigated) return;
       navigated = true;
       window.location.href = a.href;
@@ -312,25 +320,25 @@ function playReveal() {
     from: 0,
     to: 1,
     duration: DUR.reveal,
-    done: function () { stage.hide(); },
+    done: () => stage?.hide(),
   });
 
   // Waking a backgrounded tab or losing the frame loop must never leave
   // the sheet parked over the page: force it off once reveal is due.
-  window.setTimeout(function () { if (stage) stage.hide(); }, DUR.reveal + 500);
+  window.setTimeout(() => stage?.hide(), DUR.reveal + 500);
 }
 
 /* -------------------------------------------------------- back/forward */
 /* The sheet is drawn into the outgoing snapshot, so going back looks
    like the sheet lifting off the page it came from. */
 function wireHistory() {
-  window.addEventListener('pageswap', function (e) {
+  window.addEventListener('pageswap', (e) => {
     if (e.viewTransition) return;   // the browser is driving it
     if (reducedMotion() || !stage) return;
     stage.paint(1, 0);
   });
 
-  window.addEventListener('pagereveal', function (e) {
+  window.addEventListener('pagereveal', (e) => {
     if (e.viewTransition) return;   // the browser is driving it
     if (reducedMotion()) { clearBoot(); return; }
     // pagereveal also fires on a plain first load, where nothing is
@@ -342,13 +350,13 @@ function wireHistory() {
   });
 
   // Fallback for browsers without pageswap / pagereveal.
-  window.addEventListener('pagehide', function (e) {
+  window.addEventListener('pagehide', (e) => {
     if (!e.persisted) return;
     if (reducedMotion() || !stage) return;
     stage.paint(1, 0);
   });
 
-  window.addEventListener('pageshow', function (e) {
+  window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     if (reducedMotion()) return;
     revealed = false;
@@ -358,7 +366,7 @@ function wireHistory() {
 
 /* ---------------------------------------------------------- boot */
 async function boot() {
-  var arriving = !!window.__ptArrive;
+  const arriving = !!window.__ptArrive;
 
   if (reducedMotion()) {
     if (arriving) clearBoot();
@@ -388,13 +396,9 @@ async function boot() {
   if (arriving) {
     playReveal();
   } else {
-    // Warm the renderer up while the visitor reads, so the first click is
-    // instant. The canvas stays off screen until it is needed.
+    // The canvas stays off screen until the first click needs it.
     stage.hide();
-    const warm = function () { if (!stage) stage = makeStage(); };
-    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
-    else window.setTimeout(warm, 1200);
-  }
+      }
 
   wireLinks();
   wireHistory();

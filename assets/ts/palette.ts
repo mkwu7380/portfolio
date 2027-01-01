@@ -6,6 +6,11 @@
  */
 
 import { PROJECTS, CATEGORIES } from './data/projects.js';
+import { closest, need } from './dom.js';
+import { makeSheet } from './components/sheet.js';
+
+type Kind = 'page' | 'action' | 'job' | 'project';
+interface Entry { title: string; url: string; meta: string; group: string; kind: Kind; hay: string }
 
 const PAGES = [
   { title: 'Home', url: 'index.html', meta: 'The walk, my jobs, my apps', group: 'Pages' },
@@ -28,19 +33,18 @@ const ACTIONS = [
 ];
 
 function buildIndex() {
-  const items = [];
+  const items: Entry[] = [];
   for (const p of PAGES) items.push({ ...p, kind: 'page', hay: `${p.title} ${p.meta}`.toLowerCase() });
   for (const a of ACTIONS) items.push({ ...a, kind: 'action', hay: `${a.title} ${a.meta}`.toLowerCase() });
   for (const j of JOBS) items.push({ ...j, group: 'Jobs', kind: 'job', hay: `${j.title} ${j.meta}`.toLowerCase() });
   for (const pr of PROJECTS) {
-    const cat = pr.c.map((c) => (CATEGORIES.find((x) => x.key === c) || {}).label || c).join(' · ');
+    const cat = pr.c.map((c) => CATEGORIES.find((x) => x.key === c)?.label ?? c).join(' · ');
     items.push({
       title: pr.t,
       url: `work.html#p-${pr.i}`,
       meta: `${pr.tag} — ${cat}`,
       group: 'Projects',
       kind: 'project',
-      index: pr.i,
       hay: `${pr.t} ${pr.tag} ${pr.l} ${pr.g.join(' ')} ${cat}`.toLowerCase(),
     });
   }
@@ -49,12 +53,12 @@ function buildIndex() {
 
 /* Every typed word must start a word of the entry, or sit inside its title, so
    "flow" finds StepFlow and a word the site does not have finds nothing. */
-function score(item, q) {
+function score(item: Entry, q: string) {
   if (!q) return item.kind === 'page' ? 100 : item.kind === 'action' ? 90 : item.kind === 'job' ? 50 : 10;
   const title = item.title.toLowerCase();
   let s = 0;
   for (const w of q.split(/\s+/)) {
-    const starts = (t) => t.split(/[^\p{L}\p{N}+#]+/u).some((x) => x.startsWith(w)) || (/[^\p{L}\p{N}]/u.test(w) && t.includes(w));
+    const starts = (t: string) => t.split(/[^\p{L}\p{N}+#]+/u).some((x) => x.startsWith(w)) || (/[^\p{L}\p{N}]/u.test(w) && t.includes(w));
     if (title.startsWith(w)) s += 100;
     else if (starts(title)) s += 80;
     else if (title.includes(w)) s += 60;
@@ -64,12 +68,12 @@ function score(item, q) {
   return s;
 }
 
-export function initPalette({ page } = {}) {
+export function initPalette() {
   const index = buildIndex();
   let open = false;
-  let items = [];
+  let items: Entry[] = [];
   let active = 0;
-  let lastFocus = null;
+  let lastFocus: Element | null = null;
 
   const overlay = document.createElement('div');
   overlay.className = 'palette-overlay';
@@ -91,10 +95,12 @@ export function initPalette({ page } = {}) {
     </div>`;
   document.body.appendChild(overlay);
 
-  const input = overlay.querySelector('#paletteInput');
-  const results = overlay.querySelector('#paletteResults');
+  const input = need<HTMLInputElement>(overlay, '#paletteInput');
+  const results = need(overlay, '#paletteResults');
 
-  function render(q) {
+  const sheet = makeSheet(overlay, need(overlay, '.palette-panel'), hide);
+
+  function render(q: string) {
     const query = q.trim().toLowerCase();
     const scored = index
       .map((it) => ({ it, s: score(it, query) }))
@@ -114,7 +120,7 @@ export function initPalette({ page } = {}) {
     }
 
     let html = '';
-    let group = null;
+    let group = '';
     scored.forEach((it, i) => {
       if (it.group !== group) {
         group = it.group;
@@ -129,8 +135,8 @@ export function initPalette({ page } = {}) {
     results.scrollTop = 0;
   }
 
-  function setActive(i) {
-    const nodes = results.querySelectorAll('.palette-item');
+  function setActive(i: number) {
+    const nodes = results.querySelectorAll<HTMLElement>('.palette-item');
     if (!nodes.length) return;
     active = Math.max(0, Math.min(i, nodes.length - 1));
     nodes.forEach((n, k) => {
@@ -146,6 +152,7 @@ export function initPalette({ page } = {}) {
     open = true;
     lastFocus = document.activeElement;
     overlay.hidden = false;
+    sheet.open();
     document.documentElement.classList.add('palette-open');
     input.value = '';
     render('');
@@ -157,7 +164,7 @@ export function initPalette({ page } = {}) {
     open = false;
     overlay.hidden = true;
     document.documentElement.classList.remove('palette-open');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus instanceof HTMLElement) lastFocus.focus();
   }
 
   /* Palette entries are real links, but they live inside the overlay, so
@@ -165,10 +172,10 @@ export function initPalette({ page } = {}) {
    * location.href, a real click is dispatched on a temporary anchor so
    * the page-transition module sees it and can play the sheet on the way
    * out. With reduced motion, or no WebGL, the click simply navigates. */
-  function go(node, newTab) {
+  function go(node: HTMLElement, newTab: boolean) {
     const it = items[Number(node.dataset.i)];
     hide();
-    var a = document.createElement('a');
+    const a = document.createElement('a');
     a.href = it.url;
     if (it.url.endsWith('.pdf')) a.download = '';
     else if (newTab || /^https?:/.test(it.url)) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -183,7 +190,7 @@ export function initPalette({ page } = {}) {
   }
 
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay || e.target.closest('.palette-esc')) hide();
+    if (e.target === overlay || closest(e, '.palette-esc')) hide();
   });
 
   input.addEventListener('input', () => render(input.value));
@@ -193,7 +200,7 @@ export function initPalette({ page } = {}) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      const node = results.querySelectorAll('.palette-item')[active];
+      const node = results.querySelectorAll<HTMLElement>('.palette-item')[active];
       if (node) go(node, e.metaKey || e.ctrlKey);
     } else if (e.key === 'Escape') { e.preventDefault(); hide(); }
     // The box is a dialog: Tab has nowhere else to go, the arrows move.
@@ -201,23 +208,23 @@ export function initPalette({ page } = {}) {
   });
 
   results.addEventListener('click', (e) => {
-    const node = e.target.closest('.palette-item');
+    const node = closest(e, '.palette-item');
     if (!node) return;
     e.preventDefault();
     go(node, e.metaKey || e.ctrlKey);
   });
 
   results.addEventListener('mousemove', (e) => {
-    const node = e.target.closest('.palette-item');
+    const node = closest(e, '.palette-item');
     if (node) setActive(Number(node.dataset.i));
   });
 
   document.addEventListener('keydown', (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
 
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      open ? hide() : show();
+      if (open) hide(); else show();
       return;
     }
 
@@ -233,7 +240,7 @@ export function initPalette({ page } = {}) {
 
   const button = document.getElementById('navSearch');
   if (button) {
-    button.addEventListener('click', () => { open ? hide() : show(); });
+    button.addEventListener('click', () => { if (open) hide(); else show(); });
   }
 
   // Nothing on this page needs the palette? It still works — it is a

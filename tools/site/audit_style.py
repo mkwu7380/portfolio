@@ -23,7 +23,7 @@ import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-PAGES = ['index', 'work', 'about', 'contact']
+PAGES = ['index', 'work', 'about', 'contact', 'hire']
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
 # Chips are enforced on the home page only: the work page's platform pills sit

@@ -33,13 +33,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The scripts are TypeScript in assets/ts. If they do not check or build,
+      # this job fails and the site that is already live stays up.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the scripts
+        run: npm ci && npm run check && npm run build && rm -rf node_modules
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # The site is static and buildless: what is committed is what ships.
+          # The pages ship as committed; only assets/js is built above.
           path: .
 
   deploy:

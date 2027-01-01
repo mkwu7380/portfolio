@@ -5,8 +5,12 @@
  * It runs entirely in the browser; nothing is submitted anywhere.
  */
 
+import { calm, need } from './dom.js';
+
 /* Each answer carries a verdict and the reason behind it. */
-const ANSWERS = {
+interface Answer { weight: number; verdict: string; note: string }
+
+const ANSWERS: Record<string, Record<string, Answer>> = {
   q1: {
     yes: {
       weight: 2,
@@ -61,24 +65,24 @@ const ANSWERS = {
 };
 
 export function initFitForm() {
-  const form = document.getElementById('fitForm');
+  const form = document.querySelector<HTMLFormElement>('#fitForm');
   if (!form) return;
 
-  const verdictEl = document.getElementById('fitVerdict');
-  const noteEl = document.getElementById('fitNote');
-  const outcomeEl = document.getElementById('fitOutcome');
+  const verdictEl = need(document, '#fitVerdict');
+  const noteEl = need(document, '#fitNote');
+  const outcomeEl = need(document, '#fitOutcome');
   const resetEl = document.getElementById('fitReset');
 
   function answers() {
-    const out = {};
+    const out: Record<string, string | null> = {};
     for (const name of Object.keys(ANSWERS)) {
-      const checked = form.querySelector(`input[name="${name}"]:checked`);
+      const checked = form!.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
       out[name] = checked ? checked.value : null;
     }
     return out;
   }
 
-  function unanswered(a) {
+  function unanswered(a: Record<string, string | null>) {
     return Object.keys(ANSWERS).filter((k) => !a[k]);
   }
 
@@ -93,11 +97,11 @@ export function initFitForm() {
       return;
     }
 
-    const parts = Object.keys(ANSWERS).map((k) => ANSWERS[k][a[k]]);
+    const parts = Object.keys(ANSWERS).map((k) => ANSWERS[k][a[k]!]);
     const total = parts.reduce((sum, p) => sum + p.weight, 0);
 
-    let verdict;
-    let tone;
+    let verdict: string;
+    let tone: string;
     // A plain no on production code or on the city is a no, whatever else fits.
     if (parts.some((p) => p.weight <= -2)) {
       verdict = 'This one is probably not a fit.';
@@ -131,18 +135,18 @@ export function initFitForm() {
     render();
     const missing = unanswered(answers());
     if (missing.length) {
-      const first = form.querySelector(`input[name="${missing[0]}"]`);
+      const first = form.querySelector<HTMLInputElement>(`input[name="${missing[0]}"]`);
       if (first) first.focus();
       return;
     }
-    outcomeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    outcomeEl.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   });
 
   if (resetEl) {
     resetEl.addEventListener('click', () => {
       form.reset();
       render();
-      const first = form.querySelector('input[type="radio"]');
+      const first = form.querySelector<HTMLInputElement>('input[type="radio"]');
       if (first) first.focus();
     });
   }

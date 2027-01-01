@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the four static pages of the portfolio from the single-page source.
+"""Generate the five static pages of the portfolio from the single-page source.
 
 The source file is the already-verified deployed index.html. We split it on
-its section markers and re-assemble four pages, so every project card,
+its section markers and re-assemble the pages, so every project card,
 timeline entry, stack row and contact link is carried over byte-for-byte.
 """
 import json, re, os, html, sys, hashlib
@@ -71,25 +71,12 @@ def build_head(title, desc, page):
     # The split-page components live in their own stylesheet.
     h = h.replace('<link rel="stylesheet" href="assets/css/style.css">',
                   f'<link rel="stylesheet" href="assets/css/style.css?v={CSS_STAMP}">\n'
-                  f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">')
-    # A boot panel painted before the first frame, so the incoming page
-    # never flashes before the transition sheet takes over. HEAD has
-    # already been trimmed of its own </head>, so the script is appended.
-    return h + '\n' + BOOT
+                  f'<link rel="stylesheet" href="assets/css/extensions.css?v={CSS_STAMP}">\n'
+                  f'<link rel="stylesheet" href="assets/css/theme.css?v={CSS_STAMP}">')
+    # The head script paints a flat panel before the first frame, so an incoming
+    # page never flashes before the transition sheet takes over.
+    return h.replace('assets/js/head.js', f'assets/js/head.js?v={JS_STAMP}')
 
-BOOT = '''<script>
-/* Paints a flat paper panel before the first frame when a transition is
-   incoming, so the new page never flashes underneath the sheet. The class
-   goes on the root element because this runs before the body exists. */
-(function () {
-  try {
-    if (!sessionStorage.getItem('mk-pt')) return;
-    sessionStorage.removeItem('mk-pt');
-    window.__ptArrive = true;
-    document.documentElement.classList.add('pt-boot');
-  } catch (e) {}
-})();
-</script>'''
 
 # ---------------------------------------------------------------- nav
 NAV = """<!-- =+ NAV =+ -->
@@ -99,10 +86,10 @@ NAV = """<!-- =+ NAV =+ -->
         <span class="brand-name">Michael Chun Kin Wu</span>
       </a>
       <div class="nav-links" id="navLinks">
-        <a href="index.html" data-nav="home">Home</a>
-        <a href="work.html" data-nav="work">Work</a>
-        <a href="about.html" data-nav="about">About</a>
-        <a href="contact.html" data-nav="contact">Contact</a>
+        <a href="index.html" data-nav="home"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 9.2 10 3l7 6.2V17h-4.6v-4.6H7.6V17H3z"/></svg>Home</a>
+        <a href="work.html" data-nav="work"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 6.5h14V16H3zM7.2 6.5V4h5.6v2.5M3 11h14"/></svg>Work</a>
+        <a href="about.html" data-nav="about"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 9.4a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.6 17c.7-3.3 3.2-5 6.4-5s5.7 1.7 6.4 5"/></svg>About</a>
+        <a href="contact.html" data-nav="contact"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 4.5h14v9.6H9.2L5.6 17v-2.9H3z"/></svg>Contact</a>
         <button class="nav-search" id="navSearch" type="button" aria-label="Search projects and pages">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
           <span class="nav-search-text">Search</span>
@@ -127,7 +114,7 @@ FOOTER = """<!-- =+ FOOTER =+ -->
         <a href="contact.html">Contact</a>
         <a href="cv/Michael-Chun-Kin-Wu-CV.pdf" download>CV</a>
       </p>
-      <p>Built with plain HTML, CSS and JS · Earth and walker drawn with Three.js</p>
+      <p>Built with HTML, CSS and TypeScript · Earth and walker drawn with Three.js</p>
     </div>
   </footer>"""
 
@@ -338,7 +325,53 @@ OWN_DEMO = {**PHONES, '21': DEMO_GATE, '02': DEMO_APPROVE, '05': DEMO_RENDER, '0
 SHORT = {'01': 'StepFlow', '20': 'TripFlow', '21': 'Telegram app', '02': 'Job pipeline', '05': 'Image pipeline', '09': 'Campus API'}
 
 
-def panel(pid, name, when, lede, bullets, skills, right, more='', link=''):
+def system(name, credit, layers):
+    """The whole product in layers, MK's parts in black, the rest outlined.
+
+    layers: (heading, [(mine, part, what to say about it)]). Only what the CV
+    says: a part that is not MK's says whose it is and nothing about its inside.
+    """
+    rows = ''.join('<li><p>%s</p><div>%s</div></li>' % (head, ''.join(
+        '<button type="button" aria-pressed="false"%s data-say="%s">%s</button>'
+        % (' class="mine"' if mine else '', html.escape(say, quote=True), part)
+        for mine, part, say in parts)) for head, parts in layers)
+    return ('<section class="system" data-demo="system" aria-label="The whole %s system">'
+            '<div class="system-head"><h4>The whole system</h4>'
+            '<p class="system-key"><span class="mine">I worked on this</span><span>Other teams</span></p></div>'
+            '<ol>%s</ol><p class="demo-say" aria-live="polite">Press a part to see who did what.</p>'
+            '<p class="demo-note">%s</p></section>' % (name, rows, credit))
+
+
+SYSTEMS = {
+    'octopus': system('Octopus app', 'A simple map, drawn from my CV. <a href="https://apps.apple.com/hk/app/id1114430602" target="_blank" rel="noopener">See the app on the App Store</a>', [
+        ('The apps', [
+            (True, 'iPhone app', 'I designed and built native features in Swift.'),
+            (False, 'Android app', 'The Android team built this one in Kotlin. We agreed the logic and the design together, so both apps behave the same.')]),
+        ('Inside the app', [
+            (True, 'Web pages', 'I built React pages that open inside the app.'),
+            (True, 'Bridge', 'I designed the link between web pages and Swift. It carries data, deep links and navigation safely.')]),
+        ('Signing in', [
+            (True, 'iAM Smart sign&#8209;in', 'I added iAM Smart to the iPhone app: the jump between the two apps, the code exchange, and the token kept in the Keychain.'),
+            (False, 'iAM Smart app', "The government's own app. It proves who the person is.")]),
+        ('Behind it', [
+            (False, 'Services and APIs', 'Node.js services and REST APIs feed the web pages. My pages call them.')]),
+    ]),
+    'hang-seng': system('Hang Seng app', 'A simple map, drawn from my CV.', [
+        ('The apps', [
+            (True, 'iPhone app', 'I started the iPhone proof of concept from nothing in SwiftUI, following the bank\'s design guidelines.'),
+            (False, 'Android app', 'The Android team built this one in Kotlin. We planned three major releases together, and all three shipped on time.')]),
+        ('Before release', [
+            (True, 'Tests', 'I wrote the unit tests, up to 85% coverage, and made the screen tests stronger.'),
+            (True, 'Build line', 'I made the iPhone build and release simpler with Jenkins.')]),
+        ('In the cloud', [
+            (True, 'Workflow fixes', 'I fixed race conditions, deadlocks and thread safety problems in workflows that run in the cloud.')]),
+        ('Behind it', [
+            (False, "The bank's systems", 'Run by the bank. I did not work on these.')]),
+    ]),
+}
+
+
+def panel(pid, name, when, lede, bullets, skills, right, more='', link='', below=''):
     return f"""<article class="play-panel" id="{pid}">
   <div class="play-text">
     <h3>{e(name)}</h3>
@@ -351,6 +384,7 @@ def panel(pid, name, when, lede, bullets, skills, right, more='', link=''):
     </details>
   </div>
   <div class="play-try">{right}</div>
+  {below}
 </article>"""
 
 
@@ -358,7 +392,8 @@ def job_panel(job):
     pid, name, role, title, lede, right = job
     s = ROLES[role]
     return panel(pid, name, '%s, %s' % (title, s['period'].replace(' - ', ' to ')), lede,
-                 s['bullets'], s['skills'], right, 'Everything I did there')
+                 s['bullets'], s['skills'], right, 'Everything I did there',
+                 below=SYSTEMS.get(pid, ''))
 
 
 def own_panel(p):
@@ -383,23 +418,15 @@ JOB_ITEMS = [(j[0], j[1], job_panel(j)) for j in JOBS]
 OWN_ITEMS = [('p-' + p['i'], SHORT[p['i']], own_panel(p)) for p in CATALOGUE]
 
 # ------------------------------------------------------------- cache stamp
-# The stamp is a hash of every script under assets/js. It goes on the main.js
-# tag and main.js passes it to each module it imports, so changing any file
-# invalidates the whole bundle at once. Without it a browser could keep
-# walk.js from an earlier deploy while running a fresh main.js.
+# The stamp is a hash of the TypeScript source, not of the built file: the built
+# file is not in the repo, and the drift guard must get the same answer either way.
 def _js_stamp():
     h = hashlib.sha1()
-    # Always hash the repo's own scripts, never the output root: the drift
-    # guard generates into a scratch directory that has no assets/js, and a
-    # stamp that depended on ROOT would differ on every single drift check.
     repo = os.path.dirname(os.path.dirname(HERE))
-    js_dir = os.path.join(repo, 'assets', 'js')
-    for dirpath, _dirnames, names in os.walk(js_dir):
-        for name in sorted(n for n in names if n.endswith('.js')):
+    for dirpath, dirnames, names in os.walk(os.path.join(repo, 'assets', 'ts')):
+        dirnames.sort()
+        for name in sorted(n for n in names if n.endswith('.ts')):
             path = os.path.join(dirpath, name)
-            # Relative to the repo, never to ROOT: the drift guard points
-            # ROOT at a scratch dir, and a path-relative stamp would differ
-            # between the two runs while the code was identical.
             h.update(os.path.relpath(path, repo).encode())
             with open(path, 'rb') as fh:
                 h.update(fh.read())
@@ -438,7 +465,7 @@ def _svg_stamped(m):
 KICKER_RE = re.compile(r'\n?[ \t]*<(p|div) class="kicker">.*?</\1>', re.S)
 
 
-def page(name, title, desc, body, extra_js=''):
+def page(name, title, desc, body, extra_js='', lang='en'):
     # Sections open on their <h2>. Label lines above headings (and their
     # "01 / Career" numbering) repeat what the heading says, so they are
     # stripped here once rather than chunk by chunk.
@@ -449,7 +476,7 @@ def page(name, title, desc, body, extra_js=''):
     if extra_js:
         scripts += '\n    ' + extra_js
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 {head}
 </head>
@@ -818,12 +845,98 @@ def build_contact():
                 'Contact Michael Chun Kin Wu — software engineer in Hong Kong, open to Senior and Staff native iOS and web roles. Email, phone, CV download.',
                 body)
 
+# ================================================================ HIRE
+# For business owners who may give MK a project. In Chinese, and on purpose not
+# in the menu or the sitemap: the other pages are written for employers.
+MAILTO = 'mailto:wuchunkin123@gmail.com?subject=%E6%83%B3%E5%82%BE%E5%80%8B%20project'
+
+DEMO_HIRE = demo('approve', """
+  <div class="deck"></div>
+  <div class="demo-row"><button type="button" class="btn btn-ghost" data-go="no">略過</button><button type="button" class="btn" data-go="yes">批准</button></div>""",
+    '向右掃是批准，向左掃是略過。', '客人和價錢都是虛構的。', 'demo-approve').replace('data-demo="approve"', 'data-demo="approve" data-deck="hire"')
+
+
+def build_hire():
+    offers = [
+        ('查詢和報價', '客人用 WhatsApp、電郵或表格查詢，系統整理好資料，寫好報價草稿。你在電話按批准才會發出。'),
+        ('預約和收款', '預約、改期、提醒和核對入數紙放在同一個地方，同事不用逐個對話翻查。'),
+        ('小型 iPhone app', '給客人用，或者給同事在外面用。由設計、開發到上架 App Store，由我一個人跟到底。'),
+        ('接手現有系統', '修正問題、加功能，或者把兩個不相通的系統連起來。'),
+    ]
+    steps = [('先談半小時', '你告訴我哪一步最花時間。'), ('先報價', '寫清楚做甚麼、幾時完成、多少錢，你同意才開工。'),
+             ('先試一小部分', '用你真實的工作試，合用才做下去。'), ('交付', '教會你和同事使用，程式碼和帳戶都歸你。')]
+    li = lambda rows: ''.join('<li><h3>%s</h3><p>%s</p></li>' % r for r in rows)
+    body = f"""      <!-- =+ PAGE HEAD =+ -->
+      <section class="page-head walk walk-work" data-walk="work">
+        <div class="walk-stage"><canvas role="img" aria-label="由粒子組成的人在粒子地球上行走"></canvas></div>
+        <div class="wrap">
+          <h1 class="page-title">重複的工作，<br>交給程式做</h1>
+          <p class="page-lede">我是 Michael，香港的軟件工程師。我可以幫中小企把報價、預約和對數自動化，亦開發小型 iPhone app。</p>
+        </div>
+      </section>
+
+      <!-- =+ TRY =+ -->
+      <section class="section section-alt" id="try">
+        <div class="wrap hire-try">
+          <div>
+            <h2>你只需要按批准</h2>
+            <p>系統先做好準備工夫，最後決定永遠是你。試試這三個查詢。</p>
+          </div>
+          {DEMO_HIRE}
+        </div>
+      </section>
+
+      <!-- =+ OFFER =+ -->
+      <section class="section" id="offer">
+        <div class="wrap">
+          <div class="sec-head"><h2>我可以幫你做</h2></div>
+          <ul class="hire-list">{li(offers)}</ul>
+        </div>
+      </section>
+
+      <!-- =+ PROOF =+ -->
+      <section class="section section-alt" id="proof">
+        <div class="wrap">
+          <div class="sec-head"><h2>我做過的</h2></div>
+          <ul class="hire-list">
+            <li><h3>八達通</h3><p>經 Appnovation 借調，參與開發八達通 iPhone app，包括智方便登入。<a href="work.html#octopus">看整個系統和我負責的部分</a></p></li>
+            <li><h3>恒生銀行</h3><p>經 GreenTomato 借調，由零開始寫 iPhone 版的概念驗證，並準時推出三個主要版本。<a href="work.html#hang-seng">看整個系統和我負責的部分</a></p></li>
+            <li><h3>StepFlow</h3><p>我自己的步態健康 app。<a href="https://apps.apple.com/hk/app/stepflow-step-by-step/id6758419430" target="_blank" rel="noopener">在 App Store 下載</a></p></li>
+            <li><h3>TripFlow</h3><p>我自己的旅行計劃 app。<a href="https://apps.apple.com/hk/app/trip-flow/id6848973380" target="_blank" rel="noopener">在 App Store 下載</a></p></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =+ STEPS =+ -->
+      <section class="section" id="steps">
+        <div class="wrap">
+          <div class="sec-head"><h2>怎樣開始</h2></div>
+          <ol class="hire-list">{li(steps)}</ol>
+        </div>
+      </section>
+
+      <!-- =+ CTA =+ -->
+      <section class="cta-band">
+        <div class="wrap cta-inner">
+          <div class="cta-copy">
+            <h2 class="cta-title">哪一步最花你時間？</h2>
+            <p class="cta-text">寫一兩句告訴我就可以，不用準備文件。</p>
+          </div>
+          <div class="cta-actions"><a class="btn" href="{MAILTO}">電郵給我</a></div>
+        </div>
+      </section>"""
+    return page('hire.html', '中小企自動化和 iPhone app 開發 | Michael Wu',
+                '香港軟件工程師，幫中小企把報價、預約和對數自動化，亦開發小型 iPhone app。先報價，後開工。',
+                body, lang='zh-HK')
+
+
 # ================================================================ write
 OUT = {
     'index.html': build_home(),
     'work.html': build_work(),
     'about.html': build_about(),
     'contact.html': build_contact(),
+    'hire.html': build_hire(),
 }
 
 for fn, content in OUT.items():

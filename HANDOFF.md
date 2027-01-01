@@ -16,7 +16,7 @@ cd /Users/macbookpro/project/portfolio
 python3 tools/site/run_pipeline.py
 ```
 
-For any visual change, also run `python3 tools/site/audit_style.py`. It renders the 4 pages in headless Chrome and checks them against the limits in `docs/STYLE-PLAN.md` §1. Exit 0 means pass.
+For any visual change, also run `python3 tools/site/audit_style.py`. It renders the 5 pages in headless Chrome and checks them against the limits in `docs/STYLE-PLAN.md` §1. Exit 0 means pass.
 
 `run_pipeline.py` runs the whole data chain and ends with a drift check. Expected output:
 
@@ -33,8 +33,8 @@ The individual steps, if you need just one:
 | `python3 tools/site/scan_chronology.py` | Walks each catalogue project's roots on disk and Git, writes `assets/js/data/chronology-evidence.json` |
 | `python3 tools/site/build_branch_tree.py` | Joins the CV + evidence + project catalogue into `assets/js/data/branch-tree.json` |
 | `python3 tools/site/check_design.py` | Checks that the stylesheets keep to the tokens in `docs/DESIGN.md` |
-| `python3 tools/site/check_drift.py` | Regenerates the four pages into a temp dir and diffs them against the committed files |
-| `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html` in place |
+| `python3 tools/site/check_drift.py` | Regenerates the five pages into a temp dir and diffs them against the committed files |
+| `python3 tools/site/build_pages_v3.py` | Regenerates `index.html`, `work.html`, `about.html`, `contact.html`, `hire.html` in place |
 
 `check_drift.py` exits `0` match, `1` drift (diff printed), `2` generator failed.
 Run it after any edit to a generated page, and before every commit.
@@ -50,14 +50,14 @@ tools/site/
   build_branch_tree.py     # CV + evidence + catalogue -> branch tree
   check_design.py          # design system guard
   check_drift.py           # generator reproducibility guard
-  build_pages_v3.py        # the four-page generator (self-contained)
+  build_pages_v3.py        # the page generator (self-contained)
   index.source.html        # the generator's single source
   source/
     master_cv.md           # frozen copy of the authoritative CV
     proof_points.md        # frozen copy of the project facts file
+assets/ts/                 # every script, in TypeScript; data/projects.ts is generated
 assets/js/data/
   projects.json            # the project catalogue (source of truth)
-  projects.js              # hand-maintained ES module (see §6, item 3)
   chronology-evidence.json # generated: dates + basis + origin per project
   branch-tree.json         # generated: CV spine -> projects, with evidence (About page)
 ```
@@ -71,7 +71,7 @@ without touching the working tree.
 ## 3. The walk (home page) and the career list (About)
 
 MK approved the particle Earth with a particle person on 2026-12-30. It replaced the
-globe, the project dial and the branch tree on the canvas. `assets/js/walk.js` runs
+globe, the project dial and the branch tree on the canvas. `assets/ts/walk.ts` runs
 it on every page through `data-walk="home|work|about|contact"`; see README, Design.
 
 `branch-tree.json` is still generated and still the source of the CV facts: the
@@ -84,8 +84,11 @@ texts at the home stops are written in `build_home()`.
 
 MK asked on 2026-12-30 for professional experience first, better app screenshots and more
 interaction than a list. `JOBS` and `OWN_DEMO` in the generator pair each job or project with
-a demo in `assets/js/play.js`. The job demos are models of an idea in the CV: never add an
-employer's screens, data or logo to them. App screens in `assets/img/apps/` are plain captures
+a demo in `assets/ts/play.ts`. The job demos are models of an idea in the CV: never add an
+employer's screens, data or logo to them. Octopus and Hang Seng also show the whole system with
+MK's parts in green (`SYSTEMS`, MK 2027-01-01): only what the CV says, and only public screens, or
+others the employer and client allow. `hire.html` is a Chinese page for small businesses, left out of
+the menu and sitemap because the other pages speak to employers. App screens in `assets/img/apps/` are plain captures
 from `gaitflow-ship/AppStore/raw` and `travel-planner/AppStore/screenshots`; the phone is CSS.
 
 ---
@@ -128,7 +131,7 @@ from `gaitflow-ship/AppStore/raw` and `travel-planner/AppStore/screenshots`; the
   so `p-04` is retired, not reused. `~/project/frienture_ios/.git` is
   damaged: its pack has no `.idx`, and HEAD/config are missing. It was left
   untouched.
-- The four pages are generated; `check_drift.py` was green before this commit.
+- The five pages are generated; `check_drift.py` was green before this commit.
   The stale copy lines in the builder (3 on Home, 1 on Contact) have been fixed.
 
 ---
@@ -142,17 +145,19 @@ panel, the Contact form and copy values, the mobile menu, `sitemap.xml`.
    once in a focused browser.
 2. **`robots.txt` and `sitemap.xml` sit under `/portfolio/`**, and crawlers read
    `robots.txt` only at the host root. Submit the sitemap in Google Search Console.
-3. **Module caching:** `main.js` passes its content stamp to every module, so there
-   is no version number to bump by hand. Regenerate the pages after any JS or CSS edit.
+3. **Script caching:** the scripts are one bundle with a stamp made from `assets/ts`, so
+   there is no version number to bump by hand. Regenerate the pages after any TypeScript
+   or CSS edit.
 
 ---
 
 ## 7. Constraints that are not negotiable
 
-- Black, white and grey only, never blue. Big condensed headings, no box grids.
+- White, near-black and pine green (MK, 2027-01-01). Never red or blue, no gradients, no box grids.
+- Every script is TypeScript (MK, 2027-01-01).
 - The person must look like a real, well-proportioned human (MK rejected a jointed figure).
 - The animation serves the content. No second AI landing-page effect.
-- Static, buildless, GitHub Pages compatible. Three.js is vendored locally
+- Static and GitHub Pages compatible; the deploy workflow builds only the scripts. Three.js is vendored locally
   (`assets/vendor/three.module.min.js` + `three.core.min.js`, both must ship).
 - Accessible and progressive: keyboard navigation, visible focus, reduced
   motion, a working no-WebGL path, direct-load support, browser Back/Forward,

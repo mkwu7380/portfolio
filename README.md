@@ -13,14 +13,18 @@ contact.html               contact details, CV, copy actions, role-condition for
 assets/css/style.css       tokens and base styles (ink dots: black, white, grey)
 assets/css/extensions.css  the walk scene and the page components
 docs/DESIGN.md             the design system: space, type, parts, scene rules
-assets/js/main.js          shared behaviour, page-aware via <body data-page="...">
-assets/js/page-transition.js  cross-page transition (Three.js sheet, native fallback)
-assets/js/walk.js          the particle Earth and the particle person, on all four pages
-assets/walk/               its data: body dots, land bitmap, joints, two app screens
-assets/js/palette.js       Cmd/Ctrl+K command palette across pages, actions and projects
-assets/js/play.js          the work you can try: panel switcher, phones, one demo per job or project
-assets/js/fit-form.js      role-condition form on the contact page
-assets/js/data/projects.js ES module export of the project catalogue (no runtime fetch)
+assets/css/theme.css       the look: pine green, glass, the sheet and the picture viewer (loads last)
+assets/ts/main.ts          shared behaviour, page-aware via <body data-page="...">
+assets/ts/head.ts          runs before the first paint: scripted look, incoming transition
+assets/ts/page-transition.ts  cross-page transition (Three.js sheet, native fallback)
+assets/ts/walk.ts          the particle Earth and the particle person
+assets/ts/palette.ts       Cmd/Ctrl+K search across pages, actions and projects
+assets/ts/play.ts          the work you can try: panel switcher, phones, one demo per job or project
+assets/ts/fit-form.ts      role-condition form on the contact page
+assets/ts/components/      shared parts: gestures (drag, pinch), sheet, zoom
+assets/ts/data/projects.ts generated: typed export of the project catalogue
+assets/js/*.js             built from assets/ts by `npm run build`; not in the repo
+assets/walk/               the Earth's data: body dots, land bitmap, joints, two app screens
 assets/js/data/projects.json   the project catalogue, source of truth
 assets/js/data/chronology-evidence.json   generated: verified dates + basis per project
 assets/js/data/branch-tree.json           generated: CV spine -> project tree
@@ -35,13 +39,13 @@ HANDOFF.md                 session handoff: state, commands, open work
 
 ## Design
 
-Black, white and grey only. The memorable thing is one scene, so the rest stays
-plain: big condensed headings (Sofia Sans Extra Condensed), open space instead of
-boxes, round controls. No build step, no package manager; Three.js is vendored and
+White, light grey and near-black with one pine green (MK, 2027-01-01). The memorable
+thing is one scene, so the rest stays flat; glass is only for what floats. Type is the
+system font, with Inter where there is no San Francisco. Three.js is vendored and
 `assets/vendor/three.module.min.js` always ships with `three.core.min.js`.
 
-`walk.js` draws everything as ink dots whose size stands for shade: black on light
-paper by day, light on black at night. On the home page, scrolling walks the person
+`walk.ts` draws everything as ink dots whose size stands for shade: green on white by
+day, light green on dark green at night. Two fingers bring the Earth closer. On the home page, scrolling walks the person
 from York and London to Hong Kong, then once round the Earth for each later job. The
 gait follows standard joint-angle curves; dragging the Earth walks a full lap. Work,
 About and Contact each show one quiet scene in the page head.
@@ -66,7 +70,7 @@ The share image `assets/img/og.png` is the home page's first screen at 1200x630.
 Navigation between pages is covered by a paper sheet that rises over the outgoing
 page and keeps rising off the top on the incoming one, so the two halves read as
 one continuous movement. The sheet carries the site's hairline grid and a dashed
-black measuring edge.
+green measuring edge.
 
 - Outgoing: a same-origin link click is intercepted, the sheet covers the page,
   then the navigation happens.
@@ -83,8 +87,9 @@ the visitor from navigating.
 
 ```bash
 cd ~/project/portfolio
-python3 -m http.server 8899 --bind 127.0.0.1
-# open http://127.0.0.1:8899/
+npm install      # once
+npm start        # builds the scripts, then serves http://127.0.0.1:8123/
+npm run check    # types
 ```
 
 ## Regenerating the CV PDF
@@ -108,7 +113,7 @@ consistent with the site:
 
 ## Site pipeline
 
-The four pages are generated. Everything runs from one command:
+The five pages are generated. Everything runs from one command:
 
 ```bash
 python3 tools/site/run_pipeline.py
@@ -142,15 +147,16 @@ verify.
 ## Deployment
 
 GitHub Pages via the `deploy.yml` workflow — push to `main` and the site
-publishes automatically. Repository settings: Pages → Source → GitHub Actions.
+publishes automatically. The workflow checks and builds the TypeScript first; if that
+fails, the live site stays as it was. Repository settings: Pages → Source → GitHub Actions.
 
 ## Notes
 
-- No build step, no dependencies, no framework — plain HTML/CSS/JS.
+- Every script is TypeScript (MK's rule, 2027-01-01). No framework, and the only
+  runtime dependency is the vendored Three.js.
 - The scroll-reveal animation degrades safely: without JavaScript (or in a
   background tab where `IntersectionObserver` never fires) all content stays
   visible.
 - `prefers-reduced-motion` disables the animation.
 - The open panel is in the address (`work.html#octopus`, `work.html#p-01`), so it can be shared.
-- Project data is an ES module rather than a runtime `fetch`, so the site still
-  works when opened directly from disk over `file://`.
+- Project data is built into the script, so there is no runtime `fetch` for it.
