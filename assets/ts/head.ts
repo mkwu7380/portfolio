@@ -12,12 +12,14 @@
     if (!window.__mkBooted) root.classList.remove('js');
   }, 1500);
 
-  // A page transition is on its way in: paint a flat panel first, so the new
-  // page never flashes underneath the sheet.
+  // A page transition is on its way in: paint the frame the last page ended on
+  // first, so the new page never flashes underneath the tree.
   try {
-    if (sessionStorage.getItem('mk-pt')) {
+    const still = sessionStorage.getItem('mk-pt');
+    if (still) {
       sessionStorage.removeItem('mk-pt');
       window.__ptArrive = true;
+      if (still.startsWith('data:image/')) root.style.setProperty('--pt-still', `url("${still}")`);
       root.classList.add('pt-boot');
     }
   } catch {

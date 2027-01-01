@@ -255,7 +255,8 @@ html.palette-open { overflow: hidden; }
 /* ------------------------------------------------- transition backdrop */
 /* The boot panel is set as a class on <html> by an inline script in the
    head, because that runs before <body> exists. It covers the page until
-   the transition sheet has drawn its first frame. */
+   the transition has drawn its first frame. --pt-still is the last
+   frame of the page before, set by the same script. */
 html.pt-boot, html.pt-boot body {
   background: var(--paper);
   overflow: hidden;
@@ -266,7 +267,7 @@ html.pt-boot body::after {
   position: fixed;
   inset: 0;
   z-index: 9997;
-  background: var(--paper);
+  background: var(--paper) var(--pt-still, none) center / 100% 100% no-repeat;
 }
 
 /* ---------------------------------------------------------- responsive */
