@@ -1,18 +1,18 @@
 /* Portfolio — page transition
  *
- * The particle Earth opens up into a wall of dots that closes over the page;
- * on the next page the wall breaks from the middle and the dots fly past the
- * reader. The two halves read as one movement through the Earth.
+ * The dots of the page's own Earth come loose and gather into a tree while
+ * the page fades to paper; on the next page the wind takes the tree apart
+ * and the page is there behind it.
  *
  * How it is wired:
- *   - Outgoing: a click on a same-origin link is intercepted, the wall
- *     covers the page, and only then does the navigation happen.
- *   - Incoming: the new document boots with a flat green panel (added by
- *     an inline script in the head, so it is painted before anything
- *     else), the WebGL wall takes over from it seamlessly, and the wall
- *     lifts off the top.
- *   - Back / forward: the same wall is drawn into the outgoing snapshot
- *     and lifted on the way back in.
+ *   - Outgoing: a click on a same-origin link is intercepted, the tree
+ *     grows, and only then does the navigation happen. The last frame is
+ *     left in sessionStorage for the next page.
+ *   - Incoming: the new document boots with that frame as its backdrop (set
+ *     by an inline script in the head, so it is painted before anything
+ *     else), then the WebGL tree takes its place and blows away.
+ *   - Back / forward: the same tree is drawn into the outgoing snapshot
+ *     and blows away on the way back in.
  *
  * Progressive enhancement throughout: without WebGL the visitor gets the
  * browser's own cross-document transition instead, and with reduced
@@ -21,80 +21,91 @@
 
 import type * as Three from 'three';
 import { closest } from './dom.js';
+import { growTree } from './tree.js';
 import { earthOnScreen } from './walk.js';
 
 const FLAG = 'mk-pt';          // sessionStorage marker: "a transition is coming"
-const DUR = { cover: 620, reveal: 720 };
+const DUR = { cover: 860, reveal: 860 };
 const EASE = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/** Distance between two dots of the wall, in CSS pixels. */
-const CELL = 18;
-
-// Every dot knows its place on the wall. Its place on the Earth is the same
-// point rolled round a ball, so the one unrolls into the other.
 const VERT = /* glsl */ `
-  attribute vec2 wall;       // -1..1 across the screen
+  attribute vec3 tree;       // root at 0, top at y = 1
+  attribute vec3 ball;       // the same dot's place on a ball of radius 1
+  attribute float leaf;      // 0 = wood, 1 = leaf
   attribute float seed;
   uniform vec2  uRes;        // CSS pixels
   uniform float uDpr;
+  uniform float uTall;       // height of the tree, CSS pixels
   uniform vec3  uEarth;      // where the page's own Earth is: x, y, radius
   uniform float uProgress;
-  uniform float uMode;       // 0 = the wall closes, 1 = it breaks open
+  uniform float uMode;       // 0 = the tree grows, 1 = the wind takes it
   varying float vShade;
+  varying float vLeaf;
+
+  vec3 spin(vec3 p, float a) {
+    return vec3(p.x * cos(a) + p.z * sin(a), p.y, p.z * cos(a) - p.x * sin(a));
+  }
 
   void main() {
-    vec2 flat_ = wall * uRes * 0.5;
-    vec3 at = vec3(flat_, 0.0);
-    float size;
-    vShade = 1.0;
+    float grow = uMode < 0.5 ? uProgress : 1.0;
+    vec3 stand = spin(tree, (1.0 - grow) * 1.5);
+    vec3 at = vec3(stand.x, stand.y - 0.5, stand.z) * uTall;
+    float size = mix(2.8, 2.6 + 2.8 * seed, leaf) * uTall / 480.0;
+    vShade = mix(0.45, 1.0, smoothstep(-0.35, 0.3, stand.z + 0.12 * seed));
+    vLeaf = leaf;
 
     if (uMode < 0.5) {
-      float open = smoothstep(0.22 + seed * 0.2, 0.78 + seed * 0.2, uProgress);
-      float left = max(1.0 - open, 0.02);   // how much of the roll is left
-      float lon = (wall.x + (seed - 0.5) * 0.3) * 3.14159 + uProgress * 1.6 * left;
-      float lat = asin(clamp(wall.y, -1.0, 1.0));
-      float r = uEarth.z * mix(1.0, 1.25, smoothstep(0.0, 0.6, uProgress));
-      // Unrolled like a map, so the far side swings out instead of folding through.
-      vec3 ball = r * vec3(cos(lat) * sin(lon * left) / left, sin(lat), cos(lat) * cos(lon * left));
-      at = mix(ball + vec3(uEarth.xy, 0.0), at, open);
-      vShade = mix(0.35 + 0.65 * smoothstep(-r, r, ball.z), 1.0, open);
-      size = mix(0.3 * smoothstep(0.0, 0.18, uProgress), 1.6, smoothstep(0.5, 1.0, uProgress));
-    } else {
-      float wait = 0.38 * length(flat_) / length(uRes * 0.5) + seed * 0.12;
+      // Wood first, from the ground up, then the leaves from the middle out.
+      float wait = mix(0.10 + 0.22 * tree.y, 0.26 + 0.16 * length(tree.xz) + 0.12 * seed, leaf);
       float go = smoothstep(wait, wait + 0.5, uProgress);
-      float turn = go * (seed - 0.5) * 1.6;
-      at.x += sin(turn) * 160.0 * go;
-      at.z = go * (260.0 + 420.0 * seed);
-      size = 1.6 * (1.0 - go);
+      vec3 earth = spin(ball, uProgress * 1.2) * uEarth.z + vec3(uEarth.xy, 0.0);
+      float loose = sin(go * 3.14159);
+      at = mix(earth, at, go);
+      at.x += loose * (seed - 0.5) * 0.35 * uTall;
+      at.z += loose * 0.35 * uTall * seed;
+      size *= smoothstep(0.0, 0.16, uProgress);
+      vShade = mix(smoothstep(-0.2, 0.6, ball.z), vShade, go);
+    } else {
+      // A gust from the left: the crown goes first, the trunk last.
+      float wait = mix(0.30 + 0.16 * (1.0 - tree.y), 0.16 * (stand.x + 0.5) + 0.24 * seed, leaf);
+      float go = smoothstep(wait, wait + 0.56, uProgress), t = go * go;
+      at.x += t * (0.7 + 0.8 * seed) * max(uRes.x, 700.0);
+      at.y += t * (fract(seed * 7.3) - 0.3) * 0.55 * uRes.y + sin(go * 7.0 + seed * 6.3) * go * 26.0;
+      at.z += t * 620.0 * fract(seed * 13.7);
+      size *= 1.0 - smoothstep(0.55, 1.0, go);
     }
 
-    float near = uMode < 0.5 ? 1.0 : 900.0 / (900.0 - at.z);
+    float near = 1400.0 / (1400.0 - min(at.z, 1000.0));
     gl_Position = vec4(at.xy * near / (uRes * 0.5), 0.0, 1.0);
-    gl_PointSize = size * near * ${CELL.toFixed(1)} * uDpr;
-    if (size < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = size * near * uDpr;
+    if (size < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
 
 const FRAG = /* glsl */ `
-  uniform vec3 uInk;
+  uniform vec3 uLeaf;
+  uniform vec3 uWood;
   varying float vShade;
+  varying float vLeaf;
   void main() {
     float r = length(gl_PointCoord - 0.5), w = fwidth(r);
     float a = (1.0 - smoothstep(0.5 - w, 0.5, r)) * vShade;
     if (a < 0.02) discard;
-    gl_FragColor = vec4(uInk, a);
+    gl_FragColor = vec4(mix(uWood, uLeaf, vLeaf), a);
   }
 `;
 
 interface Run { mode: number; from: number; to: number; duration: number; done?: () => void }
-interface Sheet {
+interface Stage {
   mount(): void;
   hide(): void;
   paint(mode: number, progress: number): void;
   run(opts: Run): void;
+  /** The finished tree on paper, as an image address. */
+  still(): string;
 }
 
-let stage: Sheet | null = null;
+let stage: Stage | null = null;
 let THREE: typeof Three | null = null;
 let revealed = false;
 
@@ -112,7 +123,7 @@ function hasWebGL() {
 }
 
 /* --------------------------------------------------------- the stage */
-function makeStage(): Sheet | null {
+function makeStage(): Stage | null {
   if (!THREE) return null;
 
   let renderer: Three.WebGLRenderer;
@@ -123,10 +134,14 @@ function makeStage(): Sheet | null {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute('aria-hidden', 'true');
   renderer.domElement.style.cssText =
     'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998;display:none';
+
+  const css = getComputedStyle(document.documentElement);
+  // Written to the screen as they are, so they match the page's own CSS colours.
+  const colour = (name: string) => new THREE!.Color().setStyle(css.getPropertyValue(name).trim(), THREE!.LinearSRGBColorSpace);
+  const paper = new THREE.Color(css.getPropertyValue('--paper').trim());
 
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
@@ -137,38 +152,35 @@ function makeStage(): Sheet | null {
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) },
       uDpr: { value: renderer.getPixelRatio() },
+      uTall: { value: 1 },
       uEarth: { value: new THREE.Vector3() },
       uProgress: { value: 0 },
       uMode: { value: 0 },
-      // Written to the screen as it is, so it matches the boot panel's CSS colour.
-      uInk: { value: new THREE.Color().setStyle(getComputedStyle(document.documentElement).getPropertyValue('--fill').trim(), THREE.LinearSRGBColorSpace) },
+      uLeaf: { value: colour('--fill') },
+      uWood: { value: colour('--bg-night') },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
   });
 
-  const { BufferGeometry, Float32BufferAttribute } = THREE;
-  const dots = new THREE.Points(new BufferGeometry(), material);
+  const tree = growTree(), count = tree.seed.length;
+  const ball = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    // Evenly over the ball, in an order that has nothing to do with the tree.
+    const k = (i * 7919) % count, y = 1 - (2 * k + 1) / count, r = Math.sqrt(1 - y * y), a = k * 2.399963;
+    ball.set([r * Math.cos(a), y, r * Math.sin(a)], i * 3);
+  }
+  const { BufferAttribute } = THREE, geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('tree', new BufferAttribute(tree.at, 3));
+  geometry.setAttribute('ball', new BufferAttribute(ball, 3));
+  geometry.setAttribute('leaf', new BufferAttribute(tree.leaf, 1));
+  geometry.setAttribute('seed', new BufferAttribute(tree.seed, 1));
+  // three.js counts the dots by this attribute.
+  geometry.setAttribute('position', new BufferAttribute(tree.at, 3));
+  const dots = new THREE.Points(geometry, material);
   // The vertex shader places the dots on the screen, so the camera must not cull them.
   dots.frustumCulled = false;
   scene.add(dots);
-
-  /** One dot for every cell of the screen, with one row to spare on each side. */
-  function fill(w: number, h: number) {
-    const cols = Math.ceil(w / CELL) + 2, rows = Math.ceil(h / CELL) + 2;
-    const wall: number[] = [], seed: number[] = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      wall.push(((i - (cols - 1) / 2) * CELL * 2) / w, ((j - (rows - 1) / 2) * CELL * 2) / h);
-      seed.push(Math.random());
-    }
-    const g = new BufferGeometry();
-    g.setAttribute('wall', new Float32BufferAttribute(wall, 2));
-    g.setAttribute('seed', new Float32BufferAttribute(seed, 1));
-    // three.js counts the dots by this attribute.
-    g.setAttribute('position', new Float32BufferAttribute(new Float32Array(seed.length * 3), 3));
-    dots.geometry.dispose();
-    dots.geometry = g;
-  }
 
   const u = material.uniforms;
   let raf = 0;
@@ -179,7 +191,7 @@ function makeStage(): Sheet | null {
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
     u.uRes.value.set(w, h);
-    fill(w, h);
+    u.uTall.value = Math.min(h * 0.72, (w * 0.46) / tree.reach);
   }
   resize();
 
@@ -192,6 +204,13 @@ function makeStage(): Sheet | null {
     renderer.domElement.style.display = 'none';
   }
 
+  /** One frame: the paper comes up behind the dots, or clears away. */
+  function draw() {
+    const p = u.uProgress.value, t = Math.min(1, Math.max(0, u.uMode.value ? (p - 0.12) / 0.5 : (p - 0.2) / 0.5));
+    renderer.setClearColor(paper, u.uMode.value ? 1 - t : t);
+    renderer.render(scene, camera);
+  }
+
   /* Paint a single frame at a given progress/mode. Used to draw the
      covered state into an outgoing snapshot for back/forward. */
   function paint(mode: number, progress: number) {
@@ -199,7 +218,7 @@ function makeStage(): Sheet | null {
     u.uProgress.value = progress;
     mount();
     renderer.domElement.style.display = 'block';
-    renderer.render(scene, camera);
+    draw();
   }
 
   /** Start from the page's own Earth, or from the middle when it is out of sight. */
@@ -220,7 +239,7 @@ function makeStage(): Sheet | null {
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / opts.duration);
       u.uProgress.value = opts.from + (opts.to - opts.from) * EASE(t);
-      renderer.render(scene, camera);
+      draw();
       if (t < 1) {
         raf = requestAnimationFrame(step);
       } else {
@@ -230,8 +249,14 @@ function makeStage(): Sheet | null {
     raf = requestAnimationFrame(step);
   }
 
+  function still() {
+    // The drawing buffer is only readable right after a draw.
+    paint(0, 1);
+    return renderer.domElement.toDataURL('image/jpeg', 0.9);
+  }
+
   window.addEventListener('resize', resize, { passive: true });
-  return { mount, hide, paint, run };
+  return { mount, hide, paint, run, still };
 }
 
 /* Load Three.js without letting a failure take the module down with it.
@@ -246,7 +271,7 @@ async function loadThree() {
 }
 
 /* --------------------------------------------------- native fallback */
-/* Where the browser cannot draw the wall, its own cross-document
+/* Where the browser cannot draw the tree, its own cross-document
    transition is used instead. It is injected rather than shipped in the
    stylesheet so that the two never fight each other. */
 function enableNativeTransition() {
@@ -310,6 +335,9 @@ function wireLinks() {
     const go = () => {
       if (navigated) return;
       navigated = true;
+      try {
+        sessionStorage.setItem(FLAG, stage!.still());
+      } catch { /* no room for the picture — the next page starts from plain paper */ }
       window.location.href = a.href;
     };
 
@@ -341,7 +369,7 @@ function playReveal() {
     return;
   }
 
-  // Draw the covered frame before dropping the flat boot panel, so the
+  // Draw the covered frame before dropping the boot panel, so the
   // handover never shows the page underneath.
   stage.paint(1, 0);
   clearBoot();
@@ -355,13 +383,13 @@ function playReveal() {
   });
 
   // Waking a backgrounded tab or losing the frame loop must never leave
-  // the wall parked over the page: force it off once reveal is due.
+  // the tree parked over the page: force it off once reveal is due.
   window.setTimeout(() => stage?.hide(), DUR.reveal + 500);
 }
 
 /* -------------------------------------------------------- back/forward */
-/* The wall is drawn into the outgoing snapshot, so going back looks
-   like the wall lifting off the page it came from. */
+/* The tree is drawn into the outgoing snapshot, so going back looks
+   like the wind taking it off the page it came from. */
 function wireHistory() {
   window.addEventListener('pageswap', (e) => {
     if (e.viewTransition) return;   // the browser is driving it
@@ -373,8 +401,8 @@ function wireHistory() {
     if (e.viewTransition) return;   // the browser is driving it
     if (reducedMotion()) { clearBoot(); return; }
     // pagereveal also fires on a plain first load, where nothing is
-    // travelling between documents. Without this guard the wall mounts
-    // and never lifts, leaving the whole page hidden behind it.
+    // travelling between documents. Without this guard the tree mounts
+    // and never goes, leaving the whole page hidden behind it.
     if (!window.__ptArrive) return;
     revealed = false;
     playReveal();
@@ -429,7 +457,7 @@ async function boot() {
   } else {
     // The canvas stays off screen until the first click needs it.
     stage.hide();
-      }
+  }
 
   wireLinks();
   wireHistory();
