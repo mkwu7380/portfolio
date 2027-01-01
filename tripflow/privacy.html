@@ -22,7 +22,7 @@
   </header>
 
   <h1>TripFlow 私隱政策</h1>
-  <p class="meta">生效日期：2026 年 12 月 28 日 · 適用於 TripFlow iOS app 1.2 或以上版本</p>
+  <p class="meta">生效日期：2027 年 1 月 1 日 · 適用於 TripFlow iOS app 1.2 或以上版本</p>
 
   <p class="lede">TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。</p>
 
@@ -33,6 +33,8 @@
       <tr><td>電郵地址同帳戶編號</td><td>你用 Apple 登入嗰陣。你可以揀 Apple 嘅「隱藏我的電郵」。</td><td>登入同認得你嘅帳戶</td></tr>
       <tr><td>行程名、日期、景點、時間同備註</td><td>登入之後自動同步。冇登入就唔會同步。</td><td>換機、同朋友一齊編輯</td></tr>
       <tr><td>旅伴名、有付款人嘅開支同找數記錄</td><td>有旅伴嘅行程，用 Apple 登入之後。其他開支唔會上傳。</td><td>計預算、同旅伴夾錢</td></tr>
+      <tr><td>推送編號</td><td>你開咗「朋友改行程通知我」嗰陣</td><td>通知你朋友加入、話會去或者改咗行程</td></tr>
+      <tr><td>你留低嘅名（唔使登入）</td><td>你喺邀請連結入面撳「我會去」嗰陣</td><td>話畀行程入面嘅人知你會去</td></tr>
       <tr><td>裝置位置</td><td>TripFlow 唔會讀取或者上傳。地圖上嘅藍點係 Apple 地圖畫嘅。</td><td>喺地圖顯示你喺邊</td></tr>
       <tr><td>探索嘅城市座標或者搜尋字眼</td><td>你用「探索」嗰陣</td><td>搵景點、餐廳同酒店</td></tr>
       <tr><td>當日行程中心點嘅座標同日期</td><td>你撳「AI 補齊」嗰陣</td><td>搵附近景點、營業時間同人流</td></tr>
@@ -48,6 +50,8 @@
     <li><strong>帳戶</strong>：電郵地址、帳戶編號同 Apple 登入編號。我哋唔會問 Apple 攞你個名。</li>
     <li><strong>已同步嘅行程</strong>：行程名、日期、交通方式，同埋每個景點嘅名、地址、座標、時間、備註同完成狀態。</li>
     <li><strong>夾錢資料</strong>：有旅伴嘅行程入面嘅旅伴名、有付款人嘅開支同找數記錄。</li>
+    <li><strong>推送編號</strong>：你開咗「朋友改行程通知我」，部機嘅推送編號會連住你個帳戶存喺伺服器（Supabase，新加坡），經 Apple 送通知。熄咗、登出或者刪除帳戶就會刪走；熄或者登出嗰陣連唔到網，就可能要遲啲先刪到。</li>
+    <li><strong>「我會去」</strong>：你喺邀請連結入面留低嘅名，會同一個隨機編號一齊存喺嗰個行程。行程入面嘅人睇到，亦可以刪走。</li>
     <li><strong>人流回報</strong>：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。</li>
     <li><strong>地點回報（「執咗」／「時間唔啱」）</strong>：撳咗先會傳送嗰個地點（名同座標，有代號就連埋代號）同一個隨機裝置編號。伺服器會保存地點、回報類別、編號嘅雜湊值同時間，只用嚟避免重複計算，唔會連去你嘅帳戶。</li>
     <li><strong>網絡地址雜湊</strong>：傳送人流或者地點回報時，伺服器會儲存你網絡地址嘅不可還原雜湊（用一條秘密密碼匙整），只用嚟分辨唔同嘅回報者同防止重複回報，唔會將地址本身同回報一齊儲存。</li>
@@ -82,7 +86,7 @@
     <li><strong>Frankfurter</strong>（api.frankfurter.dev）：夾錢同開支換算匯率。只會傳貨幣代號，唔會傳金額。</li>
     <li><strong>MET Norway</strong>：天氣預報。</li>
     <li><strong>Wikipedia 同 Wikimedia</strong>：景點相片。</li>
-    <li><strong>Klook、KKday、Trip.com、GetYourGuide</strong>：你撳購票連結之後，由嗰個網站嘅私隱政策規管。部分連結有聯盟參數，你買飛我哋可能有佣金，但唔會知道你買咗咩。</li>
+    <li><strong>Klook、KKday、Trip.com、GetYourGuide、Agoda</strong>：你撳購票連結之後，由嗰個網站嘅私隱政策規管。部分連結有聯盟參數，你買飛我哋可能有佣金，但唔會知道你買咗咩。</li>
   </ul>
 
   <h2>冇廣告、冇追蹤</h2>
@@ -98,6 +102,7 @@
     <h2>English summary</h2>
     <p>TripFlow has no advertising and no tracking. You can use it without an account, and your trips then stay on your device.</p>
     <p>If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Anyone who signs in and joins with your invite code can see and edit that trip. For trips with companions, once you sign in with Apple, companion names, expenses that have a payer (amount, currency, category, note, who shares it) and settle-up records are uploaded to our server (Supabase, Singapore). Everyone in the trip can see and change them. Other expenses stay on your phone. When you delete your account, you choose whether this data in shared trips stays, no longer linked to your account, or is deleted. Exchange rates come from Frankfurter, which receives only currency codes, never your expenses.</p>
+    <p>Notifications: if you turn on notices about friends’ changes, your phone’s push ID is kept with your account on our server (Supabase, Singapore) and notices are sent through Apple. It is deleted when you turn this off, sign out or delete your account; if the phone is offline when you turn this off or sign out, it may be deleted later. If you tap “I’m going” on an invite link, the name you leave is stored with that trip and a random ID, without an account. People in the trip can see it and remove it.</p>
     <p>TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.</p>
     <p>A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. If you tap “closed” or “wrong hours” on a place, the app sends that place (name, coordinates and ID if it has one) and the random per-install ID; our server keeps the place, the kind of report, a hash of that ID and the time. When you send a report, the server keeps a one-way hash of your network address, made with a secret key, only to tell reporters apart and stop repeats. The address itself is not stored with the report. These reports are not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.</p>
     <p>You can delete your account in Settings. This removes your account and the trips only you use. You choose whether shared trips stay with your friends or are deleted for everyone. Deleting the app alone does not delete synced trips.</p>
