@@ -16,7 +16,7 @@ docs/DESIGN.md             the design system: space, type, parts, scene rules
 assets/css/theme.css       the look: pine green, glass, the sheet and the picture viewer (loads last)
 assets/ts/main.ts          shared behaviour, page-aware via <body data-page="...">
 assets/ts/head.ts          runs before the first paint: scripted look, incoming transition
-assets/ts/page-transition.ts  cross-page transition (Three.js sheet, native fallback)
+assets/ts/page-transition.ts  cross-page transition (Three.js particle tree, native fallback)
 assets/ts/walk.ts          the particle Earth and the particle person
 assets/ts/palette.ts       Cmd/Ctrl+K search across pages, actions and projects
 assets/ts/play.ts          the work you can try: panel switcher, phones, one demo per job or project
@@ -67,16 +67,15 @@ The share image `assets/img/og.png` is the home page's first screen at 1200x630.
 
 ## Page transition
 
-Navigation between pages is covered by a paper sheet that rises over the outgoing
-page and keeps rising off the top on the incoming one, so the two halves read as
-one continuous movement. The sheet carries the site's hairline grid and a dashed
-green measuring edge.
+The dots of the page's own Earth come loose and gather into a tree while the page fades
+to paper. On the next page the wind takes the tree apart and the page is there behind it
+(`assets/ts/page-transition.ts`; the tree itself is grown in `assets/ts/tree.ts`).
 
-- Outgoing: a same-origin link click is intercepted, the sheet covers the page,
-  then the navigation happens.
-- Incoming: an inline script in the head paints a flat paper panel before the
-  first frame, the WebGL sheet takes over from it, and the sheet lifts away.
-- Back / forward: the same sheet is drawn into the outgoing snapshot.
+- Outgoing: a same-origin link click is intercepted, the tree grows, then the
+  navigation happens. The last frame is left in sessionStorage.
+- Incoming: an inline script in the head paints that frame first, then the WebGL
+  tree takes its place and blows away.
+- Back / forward: the same tree is drawn into the outgoing snapshot.
 - Fallbacks: without WebGL the browser's own cross-document transition is used;
   with `prefers-reduced-motion` the links behave like ordinary links.
 

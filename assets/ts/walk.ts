@@ -58,6 +58,9 @@ const SCENES: Record<string, Scene> = {
   contact: { at: 1.5, along: 2, night: true, view: (a, R) => [beside(a, 24, 0.1) + 1.2, R + 2.6, 3, 24] },
 };
 
+/** Where the Earth is on the screen right now, in CSS pixels, or null when it is not. */
+export let earthOnScreen: () => { x: number; y: number; r: number } | null = () => null;
+
 export async function initWalk() {
   const root = document.querySelector<HTMLElement>('[data-walk]');
   if (!root) return;
@@ -967,4 +970,14 @@ void body(out vec3 w,out vec3 n){mat4 m=B[int(bone.x+.5)]*wt.x+B[int(bone.y+.5)]
     R.setAnimationLoop(e.isIntersecting ? frame : null);
   }).observe(stage);
   root.classList.add('is-live');
+  earthOnScreen = () => {
+    const box = canvas.getBoundingClientRect();
+    if (box.bottom < 80 || box.top > innerHeight - 80) return null;
+    const spot = (v: Three.Vector3) => {
+      v.project(cam);
+      return { x: box.left + ((v.x + 1) / 2) * box.width, y: box.top + ((1 - v.y) / 2) * box.height };
+    };
+    const c = spot(new T.Vector3()), side = spot(new T.Vector3(RAD, 0, 0).applyQuaternion(cam.quaternion));
+    return { ...c, r: Math.hypot(side.x - c.x, side.y - c.y) };
+  };
 }
