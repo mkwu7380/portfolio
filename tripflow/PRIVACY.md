@@ -28,6 +28,9 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 - **夾錢資料**：有旅伴嘅行程入面嘅旅伴名、有付款人嘅開支同找數記錄。
 - **推送編號**：你開咗「朋友改行程通知我」，部機嘅推送編號會連住你個帳戶存喺伺服器（Supabase，新加坡），經 Apple 送通知。熄咗、登出或者刪除帳戶就會刪走；熄或者登出嗰陣連唔到網，就可能要遲啲先刪到。
 - **最後改動**：有人一齊編輯嘅行程，伺服器會為每個景點、航班同行程日期，記低最後一次係邊個帳戶加、改或者刪，同埋時間；只記最後一次，唔記改咗咩內容。同一行程嘅人先睇到。刪咗行程，app 入面就睇唔到，但記錄會留喺伺服器，直到管理行程嗰個人刪除帳戶。你刪除帳戶，交返俾朋友嘅行程只會留低「有人改過」，唔再同你有關；連同行程一齊刪嘅，記錄都會刪走。
+- **航班、每日開始同地區**：由 2.1 版起，登入之後，行程入面嘅航班（航班編號、航空公司、機場、時間同你寫嘅備註）、每日開始時間、每日去邊個地區、你定咗嘅時間同停留幾耐，都會同步去伺服器。同一行程嘅人都睇到，所以唔好喺備註寫唔想朋友見到嘅嘢，例如訂位編號。票據同 QR code 唔會上傳。
+- **你喺行程入面嘅名**：加入行程之後你揀或者打嘅名，會存喺伺服器，同一行程嘅人都睇到。離開行程或者刪除帳戶，會連你嘅成員記錄一齊刪除；旅伴名單同開支入面嘅名會留喺行程。
+- **聯絡我哋**：你用「聯絡我哋」寄電郵俾我哋，我哋會收到你嘅電郵地址、你寫嘅內容，同埋電郵入面列出嘅 app 版本、iOS 版本、手機型號同語言；回報地點錯處就仲有嗰個地點嘅名同位置。寄出之前你全部見到，亦可以刪走。呢啲資料只用嚟覆你同修正問題。
 - **「我會去」**：你喺邀請連結入面留低嘅名，會同一個隨機編號一齊存喺嗰個行程。行程入面嘅人睇到，亦可以刪走。
 - **人流回報**：地點、當地星期同鐘數、人流等級，同一個隨機編號嘅雜湊值。編號喺你第一次回報時產生，只用嚟防止重複回報，唔會連去你嘅帳戶。你傳嚟嘅原始座標唔會寫入資料庫。
 - **地點回報（「執咗」／「時間唔啱」）**：撳咗先會傳送嗰個地點（名同座標，有代號就連埋代號）同一個隨機裝置編號。伺服器會保存地點、回報類別、編號嘅雜湊值同時間，只用嚟避免重複計算，唔會連去你嘅帳戶。
@@ -88,6 +91,12 @@ If you sign in with Apple, we store your email address (which can be an Apple pr
 Notifications: if you turn on notices about friends’ changes, your phone’s push ID is kept with your account on our server (Supabase, Singapore) and notices are sent through Apple. It is deleted when you turn this off, sign out or delete your account; if the phone is offline when you turn this off or sign out, it may be deleted later. If you tap “I’m going” on an invite link, the name you leave is stored with that trip and a random ID, without an account. People in the trip can see it and remove it.
 
 For a trip that more than one person can edit, the server notes which account last added, changed or deleted each stop, each flight and the trip’s dates, and when. Only the last time is kept, and not what was changed. Only the people in that trip can see it. If the trip is deleted, it no longer shows in the app, but the notes stay on the server until the trip’s owner deletes their account. If you delete your account, trips left to friends keep a note that someone made the change, no longer linked to you; for trips deleted with your account, the notes are deleted too.
+
+From version 2.1, when you are signed in, the flights in a trip (number, airline, airports, times and any note you write), each day’s start time and town, the times you set and how long you plan to stay are synced to the server. Everyone in the trip can see them, so don’t put anything in a note that friends shouldn’t see, such as a booking number. Tickets and QR codes are not uploaded.
+
+The name you pick or type after joining a trip is kept on the server, and everyone in the trip can see it. It is deleted with your membership when you leave the trip or delete your account. Names in the trip’s list of companions and its expenses stay with the trip.
+
+If you email us from "Contact us", we receive your email address, what you write, and the app version, iOS version, phone model and language listed in the email; if you report a wrong place, also that place’s name and position. You see all of it before sending and can remove any of it. We use it only to answer you and fix problems.
 
 TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
 
