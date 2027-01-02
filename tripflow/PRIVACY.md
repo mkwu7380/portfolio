@@ -13,7 +13,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 | 旅伴名、有付款人嘅開支同找數記錄 | 有旅伴嘅行程，用 Apple 登入之後。其他開支唔會上傳。 | 計預算、同旅伴夾錢 |
 | 推送編號 | 你開咗「朋友改行程通知我」嗰陣 | 通知你朋友加入、話會去或者改咗行程 |
 | 你留低嘅名（唔使登入） | 你喺邀請連結入面撳「我會去」嗰陣 | 話畀行程入面嘅人知你會去 |
-| 裝置位置 | TripFlow 唔會讀取或者上傳。地圖上嘅藍點係 Apple 地圖畫嘅。 | 喺地圖顯示你喺邊 |
+| 裝置位置 | 你撳「我嘅位置」並批准之後先會讀取，只喺部機用，唔會傳去我哋嘅伺服器。喺你附近搵地方，會將位置傳去 Apple 地圖；你撳開 Google Maps 就會傳去 Google。 | 喺地圖顯示你喺邊、計距離同幾時出發、搵附近地方 |
 | 探索嘅城市座標或者搜尋字眼 | 你用「探索」嗰陣 | 搵景點、餐廳同酒店 |
 | 當日行程中心點嘅座標同日期 | 你撳「AI 補齊」嗰陣 | 搵附近景點、營業時間同人流 |
 | 人流回報 | 你撳「少／中／多」嗰陣 | 校準人流估計 |
@@ -98,7 +98,7 @@ The name you pick or type after joining a trip is kept on the server, and everyo
 
 If you email us from "Contact us", we receive your email address, what you write, and the app version, iOS version, phone model and language listed in the email; if you report a wrong place, also that place’s name and position. You see all of it before sending and can remove any of it. We use it only to answer you and fix problems.
 
-TripFlow never reads device GPS. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
+TripFlow reads your phone’s position only after you tap “My location” and allow it. It is used on your phone, for the map, distances and when to leave, and is never sent to our server. Searching for places near you sends it to Apple Maps, and to Google if you open Google Maps. Explore sends a city’s coordinates or your search words to our server. “AI 補齊” sends the centre of that day’s stops and the date. Place coordinates also go to MET Norway for weather, and place names and coordinates to Wikipedia and Wikimedia for photos.
 
 A crowd report stores the place, the local weekday and hour, the crowd level and a hash of a random per-install ID. If you tap “closed” or “wrong hours” on a place, the app sends that place (name, coordinates and ID if it has one) and the random per-install ID; our server keeps the place, the kind of report, a hash of that ID and the time. When you send a report, the server keeps a one-way hash of your network address, made with a secret key, only to tell reporters apart and stop repeats. The address itself is not stored with the report. These reports are not linked to your account. Our server provider, Supabase, may briefly keep connection logs that can include IP addresses, search words and coordinates.
 
