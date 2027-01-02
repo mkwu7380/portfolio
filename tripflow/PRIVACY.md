@@ -1,6 +1,6 @@
 # TripFlow 私隱政策
 
-生效日期：2027 年 1 月 1 日 · 適用於 TripFlow iOS app 1.2 或以上版本
+生效日期：2027 年 1 月 2 日 · 適用於 TripFlow iOS app 1.2 或以上版本
 
 TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺你部機。用 Apple 登入之後，行程會同步去我哋嘅伺服器，等你換機或者同朋友一齊改。
 
@@ -44,7 +44,7 @@ TripFlow 冇廣告，亦唔會追蹤你。唔登入都用得，行程會留喺�
 
 ## 同朋友共用行程
 
-有邀請碼嘅人登入之後就可以加入行程，睇到同改到入面嘅景點、時間同備註。邀請碼最多 14 日有效。唔想朋友見到嘅嘢，唔好寫喺共用行程嘅備註。
+有邀請連結嘅人，唔使登入都睇到行程名、日期同每日嘅地點名。有邀請碼嘅人登入之後就可以加入行程，睇到同改到入面嘅景點、時間同備註。邀請碼最多 14 日有效。唔想朋友見到嘅嘢，唔好寫喺共用行程嘅備註。
 
 ## 同旅伴夾錢
 
@@ -83,7 +83,7 @@ TripFlow 唔係為 13 歲以下兒童設計，我哋亦唔會明知而收集兒�
 
 TripFlow has no advertising and no tracking. You can use it without an account, and your trips then stay on your device.
 
-If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Anyone who signs in and joins with your invite code can see and edit that trip. For trips with companions, once you sign in with Apple, companion names, expenses that have a payer (amount, currency, category, note, who shares it) and settle-up records are uploaded to our server (Supabase, Singapore). Everyone in the trip can see and change them. Other expenses stay on your phone. When you delete your account, you choose whether this data in shared trips stays, no longer linked to your account, or is deleted. Exchange rates come from Frankfurter, which receives only currency codes, never your expenses.
+If you sign in with Apple, we store your email address (which can be an Apple private relay address), account IDs and synced trips: names, dates, stops, coordinates, times and notes. Anyone with an invite link can see the trip’s name, dates and the names of its places without signing in. Anyone who signs in and joins with your invite code can see and edit that trip. For trips with companions, once you sign in with Apple, companion names, expenses that have a payer (amount, currency, category, note, who shares it) and settle-up records are uploaded to our server (Supabase, Singapore). Everyone in the trip can see and change them. Other expenses stay on your phone. When you delete your account, you choose whether this data in shared trips stays, no longer linked to your account, or is deleted. Exchange rates come from Frankfurter, which receives only currency codes, never your expenses.
 
 Notifications: if you turn on notices about friends’ changes, your phone’s push ID is kept with your account on our server (Supabase, Singapore) and notices are sent through Apple. It is deleted when you turn this off, sign out or delete your account; if the phone is offline when you turn this off or sign out, it may be deleted later. If you tap “I’m going” on an invite link, the name you leave is stored with that trip and a random ID, without an account. People in the trip can see it and remove it.
 
